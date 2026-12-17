@@ -206,7 +206,7 @@ final class ArcadeDialogs {
         LinearLayout.LayoutParams panelParams = new LinearLayout.LayoutParams(-1, -2);
         panelParams.bottomMargin = ArcadeStyle.dp(a, 12);
         list.addView(panel, panelParams);
-        panel.addView(eloText(a, "STOCKFISH 17.1", 13, 0xff78c6e6, true));
+        panel.addView(eloText(a, "STOCKFISH 17.1", 13, ArcadeStyle.ACCENT, true));
         final TextView value = eloText(a, holder.rating+" ELO", 36, ArcadeStyle.FG, true);
         value.setGravity(Gravity.CENTER);
         panel.addView(value, new LinearLayout.LayoutParams(-1, -2));
@@ -214,8 +214,8 @@ final class ArcadeDialogs {
         seek.setContentDescription("Stockfish target Elo");
         seek.setMax((StockfishEngine.MAX-StockfishEngine.MIN)/10);
         seek.setProgress((holder.rating-StockfishEngine.MIN)/10);
-        seek.setProgressTintList(android.content.res.ColorStateList.valueOf(0xff78c6e6));
-        seek.setThumbTintList(android.content.res.ColorStateList.valueOf(0xff78c6e6));
+        seek.setProgressTintList(android.content.res.ColorStateList.valueOf(ArcadeStyle.ACCENT));
+        seek.setThumbTintList(android.content.res.ColorStateList.valueOf(ArcadeStyle.ACCENT));
         seek.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff565b65));
         panel.addView(seek, new LinearLayout.LayoutParams(-1, ArcadeStyle.dp(a, 52)));
         LinearLayout limits = new LinearLayout(a);
@@ -248,7 +248,7 @@ final class ArcadeDialogs {
             final int n = i;
             TextView button = eloText(a, names[i], 14, i == 0 ? ArcadeStyle.BG:ArcadeStyle.FG, true);
             button.setGravity(Gravity.CENTER);
-            int color = i == 0 ? 0xff78c6e6:0xff293849;
+            int color = i == 0 ? ArcadeStyle.ACCENT:ArcadeStyle.PANEL;
             ArcadeStyle.clickable(button, color, color, 10);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, ArcadeStyle.dp(a,
                 48));

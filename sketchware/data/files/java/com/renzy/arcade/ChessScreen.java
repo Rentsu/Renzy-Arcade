@@ -114,9 +114,10 @@ public final class ChessScreen {
     private void build() {
         root.removeAllViews();
         root.setOrientation(1);
-        root.setBackgroundColor(0xff302e2b);
+        root.setBackgroundColor(BG);
         ArcadeStyle.screenPadding(root);
         View page = ArcadeLayouts.inflate(a, "arcade_chess", root);
+        ArcadeStyle.chessChrome(page);
         root.addView(page, new LinearLayout.LayoutParams(-1, -1));
         ArcadeStyle.screenPadding(root);
         ArcadeLayouts.view(page, "chess_back").setOnClickListener(new View.OnClickListener() {
@@ -132,6 +133,7 @@ public final class ChessScreen {
             }
         });
         final View settingsPage = ArcadeLayouts.inflate(a, "arcade_chess_settings", null);
+        ArcadeStyle.chessSettingsChrome(settingsPage);
         settingsDialog = new Dialog(a);
         settingsDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         settingsDialog.setContentView(settingsPage);
@@ -238,7 +240,7 @@ public final class ChessScreen {
         settingsDialog.show();
         Window w = settingsDialog.getWindow();
         if (w != null) {
-            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xff151d29));
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(BG));
             int width = Math.min(dp(520), Math.max(dp(180), root.getWidth()-dp(24)));
             int height = Math.min(dp(680), Math.max(dp(160), root.getHeight()-dp(32)));
             w.setLayout(width, height);
@@ -360,7 +362,7 @@ public final class ChessScreen {
         return rows.toString();
     }
     private void skinPlayer(TextView t, boolean active) {
-        t.setTextColor(active ? 0xffd6edaf:0xfff0eee9);
+        t.setTextColor(active ? ACCENT:FG);
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
     }

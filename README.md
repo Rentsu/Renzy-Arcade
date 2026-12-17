@@ -48,6 +48,10 @@
 
 <sub>Pre-release screenshots; game counts and test progress reflect the earlier build.</sub>
 
+## UI candidate
+
+This branch adapts the existing MagicPath prototype to native Android. See the [UI notes](docs/UI_THEME.md). The screenshots above are from the previous build.
+
 ## Development
 
 See the [build guide](docs/BUILD.md) to build from source.

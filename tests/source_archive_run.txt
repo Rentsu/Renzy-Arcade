@@ -10,6 +10,7 @@ Single corrupt save isolation: 359 assertions passed (10 game/mode representativ
 Default-only state: 3 assertions passed
 Merge precedence: 13 assertions passed
 PASS 449 edge assertions
+PASS 2334 catalog and responsive breakpoint assertions
 PASS Geometry writes before delayed presentation
 PASS Geometry idempotent save and normal-only flag
 PASS Geometry terminal threshold considered

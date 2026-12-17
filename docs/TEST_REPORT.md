@@ -50,3 +50,7 @@ Five additional catalog, version, native-free packaging, optional ABI header and
 engine-absent UI tests passed. Java syntax and XML validation also passed.
 Android compilation, signed APK metadata, install compatibility, and actual
 Stockfish execution on each ABI remain device-test gates for this revision.
+
+## MagicPath UI candidate
+
+Re-ran all 18,099 existing non-Geometry JVM assertions, 2,334 catalogue / responsive breakpoint assertions, nine source-order checks and six packaging/source tests. Parsed 63 Java files and validated XML and Sketchware metadata. The UI adapter itself requires Android compilation and real-device validation; no runtime/device parity is claimed.
