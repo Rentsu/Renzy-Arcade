@@ -325,6 +325,7 @@ public final class ArcadeScreen {
         homeShell.animate().cancel();
         homeShell.setAlpha(1f);
         homeShell.setTranslationY(0f);
+        set(homeShell, "home_count", GameHistory.NAMES.length + " GAMES");
         set(homeShell, "home_progress_level", String.valueOf(profile.level()));
         set(homeShell, "home_progress_xp", (profile.xp%100)+" / 100 XP\n"+profile.achievements()+" / "
             +(ArcadeMilestones.LABELS.length + (DapithayaMilestone.unlocked(profile.xp) ? 1 : 0))+" achievements");
@@ -681,25 +682,33 @@ public final class ArcadeScreen {
     private void chessLobby() {
         LinearLayout content = lobby("Chess");
         int savedElo = prefs.getInt("chess_elo", 0);
+        final boolean engineAvailable = StockfishEngine.available(
+            new java.io.File(activity.getApplicationInfo().nativeLibraryDir, "libstockfish.so"));
         ArcadeDialogs.eloPanel(activity, content, savedElo, new ArcadeDialogs.Pick() {
             public void selected(int rating) {
                 startChessChoice(rating);
             }
         });
-        modeCard(content, "Powered by Stockfish 17.1", "GPLv3 or later · Source and license", "View",
+        modeCard(content, engineAvailable ? "Powered by Stockfish 17.1" : "Optional Stockfish 17.1",
+            "GPLv3 or later · Source and license", "View",
             new View.OnClickListener() {
             public void onClick(View v) {
                 ArcadeLicenses.showStockfish(activity);
             }
         });
-        if (prefs.contains("chess_fen")) modeCard(content, "Saved match", prefs.getBoolean("chess_ai",
-            true) ?(StockfishEngine.valid(savedElo) ? StockfishEngine.label(savedElo):"Classic AI - "
-            +new String[] {
-            "Easy", "Normal", "Hard"
-        }
-        [Math.max(1, Math.min(3, prefs.getInt("chess_depth", 2)))-1]):"Local multiplayer", chessSaveAction(),
+        final boolean needsEngine = prefs.getBoolean("chess_ai", true) && StockfishEngine.valid(savedElo);
+        if (prefs.contains("chess_fen")) modeCard(content, "Saved match", needsEngine && !engineAvailable
+            ? "Stockfish required · Saved match kept"
+            : prefs.getBoolean("chess_ai", true) ? (needsEngine ? StockfishEngine.label(savedElo) : "Classic AI - "
+            + new String[]{"Easy", "Normal", "Hard"}[Math.max(1, Math.min(3, prefs.getInt("chess_depth", 2)))-1])
+            : "Local multiplayer", needsEngine && !engineAvailable ? "Details" : chessSaveAction(),
             new View.OnClickListener() {
             public void onClick(View v) {
+                if (needsEngine && !engineAvailable) {
+                    ArcadeDialogs.info(activity, "Stockfish required",
+                        "This saved match needs Stockfish. It will remain saved until you install a compatible engine build or explicitly start a different match.");
+                    return;
+                }
                 openChess(-1);
             }
         });

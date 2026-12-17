@@ -2,13 +2,43 @@
 
 Requires Sketchware Pro with the configured JBox2D dependency.
 
+## Compatibility build (no native engine)
+
 ```bash
 python3 tools/repack_swb.py
 ```
 
-Import the resulting `RenzyArcade_v1.0_compact.swb` into Sketchware Pro, then build and sign your APK.
+Import `RenzyArcade_v1.0_compact.swb` into Sketchware Pro. Build and sign the
+APK. This native-free variant contains all ten games, including Chess with
+local multiplayer and Classic AI. It avoids an ARM64-only native dependency.
 
-The compact project excludes the Stockfish executable. The `readable_metadata/` directory is for inspection; the canonical project is in `sketchware/`.
+## Optional Stockfish build
 
+The previous full build bundled Stockfish 17.1 for `arm64-v8a` only. Other
+architectures require their own correctly built engine executable. For example:
 
-Check the final APK version and verify its signing certificate before distribution. The project version code is 29. See [licensing and distribution requirements](LICENSING.md).
+```bash
+python3 tools/repack_swb.py RenzyArcade_v1.0_multiabi.swb \
+  --stockfish arm64-v8a=/path/to/arm64-stockfish \
+  --stockfish armeabi-v7a=/path/to/armv7-stockfish \
+  --stockfish x86_64=/path/to/x86_64-stockfish \
+  --stockfish x86=/path/to/x86-stockfish
+```
+
+Supply only ABIs for which you have Android-compatible Stockfish binaries.
+The tool checks each ELF header and packages the executable in its own ABI
+directory. It does not compile Stockfish or certify engine execution.
+Before distribution, obtain and provide each binary's exact corresponding
+source, build inputs, license and updated notices; see [licensing](LICENSING.md).
+Otherwise use the native-free variant.
+
+## Release metadata
+
+Package: `com.renzy.arcade` · Version: `1.0` · Version code: `29`.
+
+Import the updated project before generating the APK; an older exported
+APK with code 28 will not acquire code 29 by re-signing. Use the same
+release key for updates. Test installation and game execution on each
+target ABI, including a 32-bit ARM device.
+
+The canonical project is in `sketchware/`; `readable_metadata/` is for inspection.

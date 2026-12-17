@@ -1,24 +1,65 @@
 #!/usr/bin/env python3
-"""Repackage the canonical source tree into a compact Sketchware backup."""
+"""Repackage the source as a native-free SWB, or add local ABI-specific engines."""
+from argparse import ArgumentParser
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
-import sys
+import struct
+
 root = Path(__file__).resolve().parent.parent
 source = root / "sketchware"
-target = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "RenzyArcade_v1.0_compact.swb"
-if target.exists():
-    raise SystemExit("Output already exists; choose a new path.")
-if not (source / "project").is_file():
-    raise SystemExit("Missing canonical Sketchware project.")
-if source.resolve() in target.resolve().parents:
-    raise SystemExit("Place the output outside the sketchware source directory.")
-files = sorted(p for p in source.rglob("*") if p.is_file())
-with ZipFile(target, "x", compression=ZIP_DEFLATED, compresslevel=6) as z:
-    for path in files:
-        z.write(path, path.relative_to(source).as_posix())
-with ZipFile(target) as z:
-    if z.testzip() is not None:
-        raise SystemExit("Archive validation failed.")
-    if any(z.read(p.relative_to(source).as_posix()) != p.read_bytes() for p in files):
-        raise SystemExit("Archive validation failed.")
-print("Created", target, "with", len(files), "entries.")
+abis = {"armeabi-v7a": (1, 40), "arm64-v8a": (2, 183),
+        "x86": (1, 3), "x86_64": (2, 62)}
+
+def engine_entry(spec):
+    abi, sep, filename = spec.partition("=")
+    if not sep or abi not in abis:
+        raise ValueError("Expected ABI=PATH; supported ABIs: " + ", ".join(abis))
+    path = Path(filename)
+    with path.open("rb") as f:
+        h = f.read(64)
+    elf_class, machine = abis[abi]
+    if (len(h) < (52 if elf_class == 1 else 64) or
+            h[:4] != b"\x7fELF" or h[4:7] != bytes([elf_class, 1, 1]) or
+            struct.unpack_from("<H", h, 18)[0] != machine or
+            struct.unpack_from("<H", h, 16)[0] not in (2, 3)):
+        raise ValueError(f"Engine ELF type or architecture does not match {abi}: {path}")
+    return f"data/files/native_libs/{abi}/libstockfish.so", path
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("output", nargs="?", type=Path)
+    parser.add_argument("--stockfish", action="append", default=[], metavar="ABI=PATH",
+                        help="Optional locally built Stockfish executable; repeat per ABI")
+    args = parser.parse_args()
+    target = args.output or root / "RenzyArcade_v1.0_compact.swb"
+    if target.exists():
+        parser.error("Output already exists; choose a new path.")
+    if not (source / "project").is_file():
+        parser.error("Missing canonical Sketchware project.")
+    if source.resolve() in target.resolve().parents:
+        parser.error("Place the output outside the sketchware source directory.")
+    files = {p.relative_to(source).as_posix(): p for p in sorted(source.rglob("*")) if p.is_file()}
+    if any(n.startswith("data/files/native_libs/") for n in files):
+        parser.error("Canonical source must be native-free; pass engines explicitly.")
+    try:
+        for spec in args.stockfish:
+            name, path = engine_entry(spec)
+            if name in files:
+                raise ValueError("Duplicate engine ABI: " + name)
+            files[name] = path
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+    if args.stockfish:
+        print("Local engine build: ELF architecture checked only; execution and licensing still need review.")
+    with ZipFile(target, "x", compression=ZIP_DEFLATED, compresslevel=6) as z:
+        for name, path in sorted(files.items()):
+            z.write(path, name)
+    with ZipFile(target) as z:
+        if z.testzip() is not None or set(z.namelist()) != set(files):
+            raise SystemExit("Archive validation failed.")
+        if any(z.read(name) != p.read_bytes() for name, p in files.items()):
+            raise SystemExit("Archive validation failed.")
+    print("Created", target, "with", len(files), "entries.")
+
+if __name__ == "__main__":
+    main()

@@ -67,3 +67,10 @@ and use test progress where possible.
 - [ ] Signing and version upgrade verified; third-party source and license obligations reviewed.
 - [ ] App owner approves own-code license and intended distribution.
 - [ ] If store publishing is intended, separately verify current store SDK and distribution rules.
+
+## Release compatibility
+- [ ] Confirm Playroom and Games show 10 games and all ten cards open.
+- [ ] Confirm signed APK reports version 1.0, version code 29.
+- [ ] Install native-free build on 32-bit and 64-bit devices.
+- [ ] Verify Classic AI works without Stockfish; a saved Stockfish match is preserved.
+- [ ] For engine builds, test execution on each packaged ABI and verify corresponding source.

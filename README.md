@@ -34,6 +34,20 @@
 - Portable progress backups using `.rab`
 - Unified dark theme and responsive Android layouts
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/playroom.jpg" alt="Playroom" width="180">
+  <img src="docs/screenshots/games.jpg" alt="Game library" width="180">
+  <img src="docs/screenshots/records.jpg" alt="Records" width="180">
+</p>
+<p align="center">
+  <img src="docs/screenshots/profile.jpg" alt="Profile and daily challenges" width="180">
+  <img src="docs/screenshots/progress.jpg" alt="Achievements and progress backup" width="180">
+</p>
+
+<sub>Pre-release screenshots; game counts and test progress reflect the earlier build.</sub>
+
 ## Development
 
 See the [build guide](docs/BUILD.md) to build from source.

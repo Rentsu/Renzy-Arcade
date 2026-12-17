@@ -189,6 +189,13 @@ final class ArcadeDialogs {
     }
     static void eloPanel(final Activity a, LinearLayout list, int initial, final Pick pick) {
         final java.io.File engine = new java.io.File(a.getApplicationInfo().nativeLibraryDir, "libstockfish.so");
+        if (!StockfishEngine.available(engine)) {
+            TextView note = eloText(a, "Stockfish is not included in this build. Classic AI is available offline.",
+                14, ArcadeStyle.MUTED, false);
+            note.setPadding(0, ArcadeStyle.dp(a, 8), 0, ArcadeStyle.dp(a, 8));
+            list.addView(note);
+            return;
+        }
         final SharedPreferencesHolder holder = new SharedPreferencesHolder(a, initial);
         LinearLayout panel = new LinearLayout(a);
         panel.setOrientation(LinearLayout.VERTICAL);

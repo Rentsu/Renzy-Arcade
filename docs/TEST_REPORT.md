@@ -39,3 +39,14 @@ lifecycle, process-death recovery, engine execution and launcher/rendering
 must be verified on-device. The user reported beta acceptance; the actual
 device checklist records are not available. Public distribution has not been
 performed and licensing clearance remains a separate owner responsibility.
+
+## Pre-release compatibility correction (December 17, 2026)
+
+The earlier checks apply to the original v1.0 promotion above. Source changes
+afterward derive the visible count from the ten-game catalog and provide safe
+Chess UI behavior when the optional native engine is absent. Re-ran the
+18,099 non-Geometry Java assertions and nine source-order checks successfully.
+Five additional catalog, version, native-free packaging, optional ABI header and
+engine-absent UI tests passed. Java syntax and XML validation also passed.
+Android compilation, signed APK metadata, install compatibility, and actual
+Stockfish execution on each ABI remain device-test gates for this revision.

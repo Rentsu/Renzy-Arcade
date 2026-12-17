@@ -13,8 +13,8 @@ lime R, controller, sunset and crescent mark is retained from Build 032.
 The v1.0 promotion is a metadata-only change following reported beta
 acceptance; gameplay is unchanged.
 
-Keep the full backup if you use the bundled ARM64 Stockfish chess engine.
-The compact distribution omits the engine.
+The native-free compatibility build supports all ten games with Classic AI.
+Stockfish is optional and must be packaged separately for each supported ABI.
 
 Package: com.renzy.arcade
 Version: 1.0
