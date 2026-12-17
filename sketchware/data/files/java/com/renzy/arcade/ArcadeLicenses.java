@@ -18,7 +18,8 @@ final class ArcadeLicenses {
         "Font Awesome Free icons - CC BY 4.0",
         "Kenney assets - CC0",
         "OpenGameArt 2048 assets - CC0",
-        "Phosphor Icons - MIT", "Board game source adaptations - MIT", "Pascal Pons Connect4 - AGPLv3 or later", "Orbit SudokuSolver - MIT", "Ashley Allen Solitaire - MIT", "Satie / Mutopia piano excerpt - CC0"
+        "Phosphor Icons - MIT", "Board game source adaptations - MIT", "Pascal Pons Connect4 - AGPLv3 or later",
+                "Orbit SudokuSolver - MIT", "Ashley Allen Solitaire - MIT", "Satie / Mutopia piano excerpt - CC0"
     };
 
     private static final String[][] FILES = {
@@ -30,7 +31,10 @@ final class ArcadeLicenses {
             "kenney/space.txt", "kenney/ui54.txt", "kenney/adventure54.txt"},
         {"opengameart/NOTICE.txt"},
         {"phosphor/LICENSE.txt"}, {"boardgames/NOTICE.txt", "boardgames/tictactoe.txt", "boardgames/connect4.txt"},
-        {"pons/NOTICE.txt", "pons/LICENSE.txt"}, {"sudoku/NOTICE.txt", "sudoku/LICENSE.txt"}, {"solitaire/NOTICE.txt", "solitaire/LICENSE.txt"}, {"music/NOTICE.txt"}
+        {
+            "pons/NOTICE.txt", "pons/LICENSE.txt"
+        }, {"sudoku/NOTICE.txt", "sudoku/LICENSE.txt"}, {"solitaire/NOTICE.txt", "solitaire/LICENSE.txt"},
+                {"music/NOTICE.txt"}
     };
 
     private static final String[] FALLBACK = {

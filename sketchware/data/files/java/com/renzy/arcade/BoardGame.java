@@ -59,7 +59,10 @@ final class BoardGame implements java.io.Serializable {
                 boolean same = true;
                 for (int i = 0; i < target; i++) {
                     line[i] = (r + i * d[0]) * cols + c + i * d[1];
-                    if (cells[line[i]] != value) { same = false; break; }
+                    if (cells[line[i]] != value) {
+                        same = false;
+                        break;
+                    }
                 }
                 if (same) return line;
             }
@@ -90,7 +93,10 @@ final class BoardGame implements java.io.Serializable {
             cells[i] = turn;
             int score = -search(3 - turn, depth - 1, -1000000, -bestScore, moves + 1);
             cells[i] = 0;
-            if (score > bestScore) { bestScore = score; best = a; }
+            if (score > bestScore) {
+                bestScore = score;
+                best = a;
+            }
         }
         return best;
     }

@@ -13,7 +13,8 @@ final class ArcadeBeatAudio {
     private final Set<Integer> ready = new HashSet<Integer>();
     private boolean released;
     ArcadeBeatAudio(Context context) {
-        AudioAttributes attributes = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+        AudioAttributes attributes =
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
             .build();
         pool = new SoundPool.Builder().setMaxStreams(3).setAudioAttributes(attributes).build();
         pool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener() {

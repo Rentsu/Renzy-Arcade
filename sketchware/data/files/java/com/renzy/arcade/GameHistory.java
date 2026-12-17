@@ -7,8 +7,10 @@ import java.util.List;
 /** Local completed-session ledger. Lifetime totals are independent of the bounded recent list. */
 final class GameHistory {
     static final int LIMIT = 200;
-    static final String[] IDS = {"2048", "chess", "tictactoe", "connect4", "mine", "sudoku", "solitaire", "rush", "rhythm", "tower"};
-    static final String[] NAMES = {"2048", "Chess", "Tic Tac Toe", "Connect 4", "Minesweeper", "Sudoku", "Solitaire", "Geometry Rush", "Rhythm Rush", "Tower Defense"};
+    static final String[] IDS = {"2048", "chess", "tictactoe", "connect4", "mine", "sudoku", "solitaire", "rush",
+            "rhythm", "tower"};
+    static final String[] NAMES = {"2048", "Chess", "Tic Tac Toe", "Connect 4", "Minesweeper", "Sudoku", "Solitaire",
+            "Geometry Rush", "Rhythm Rush", "Tower Defense"};
     enum Outcome { WIN, LOSS, DRAW, COMPLETED, LOCAL, PRACTICE }
     static final class Entry {
         final long time;
@@ -16,9 +18,14 @@ final class GameHistory {
         final Outcome outcome;
         final String mode, result, metric;
         Entry(long time, int game, Outcome outcome, String mode, String result, String metric) {
-            if (game < 0 || game >= IDS.length || time < 0 || outcome == null) throw new IllegalArgumentException("Invalid history entry");
-            this.time = time; this.game = game; this.outcome = outcome;
-            this.mode = clean(mode); this.result = clean(result); this.metric = clean(metric);
+            if (game < 0 || game >= IDS.length || time < 0
+                    || outcome == null) throw new IllegalArgumentException("Invalid history entry");
+            this.time = time;
+            this.game = game;
+            this.outcome = outcome;
+            this.mode = clean(mode);
+            this.result = clean(result);
+            this.metric = clean(metric);
         }
     }
     private final long[][] totals = new long[IDS.length][Outcome.values().length];
@@ -32,7 +39,9 @@ final class GameHistory {
         s = s.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ');
         return s.length() > 160 ? s.substring(0, 160) : s;
     }
-    private static long add(long a, long b) { return a > Long.MAX_VALUE-b ? Long.MAX_VALUE : a+b; }
+    private static long add(long a, long b) {
+        return a > Long.MAX_VALUE-b ? Long.MAX_VALUE : a+b;
+    }
     void append(Entry e) {
         int o = e.outcome.ordinal();
         totals[e.game][o] = add(totals[e.game][o], 1);
@@ -72,11 +81,15 @@ final class GameHistory {
         if (s == null || s.length() > 250000 || !s.startsWith("GH1\n")) return h;
         boolean entries = false;
         for (String line : s.substring(4).split("\n")) {
-            if (line.equals("--")) { entries = true; continue; }
+            if (line.equals("--")) {
+                entries = true;
+                continue;
+            }
             String[] p = line.split("\t", -1);
             try {
                 if (!entries && p.length == 1 + Outcome.values().length) {
-                    int g = game(p[0]); long[] values = new long[Outcome.values().length];
+                    int g = game(p[0]);
+                    long[] values = new long[Outcome.values().length];
                     for (int i = 0; i < values.length; i++) values[i] = Math.max(0, Long.parseLong(p[i+1]));
                     h.totals[g] = values;
                 } else if (entries && p.length == 6 && h.recent.size() < LIMIT) {
@@ -89,5 +102,7 @@ final class GameHistory {
     static Outcome competitive(int winner, boolean ai) {
         return winner == 3 ? Outcome.DRAW : !ai ? Outcome.LOCAL : winner == 1 ? Outcome.WIN : Outcome.LOSS;
     }
-    static Outcome run(boolean win, boolean practice) { return practice ? Outcome.PRACTICE : win ? Outcome.WIN : Outcome.LOSS; }
+    static Outcome run(boolean win, boolean practice) {
+        return practice ? Outcome.PRACTICE : win ? Outcome.WIN : Outcome.LOSS;
+    }
 }

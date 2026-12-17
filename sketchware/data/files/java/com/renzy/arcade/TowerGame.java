@@ -157,7 +157,8 @@ public final class TowerGame implements java.io.Serializable {
     public boolean route(int x, int y) {
         for (int i = 1; i<path.length; i++) {
             int[] a = path[i-1], b = path[i];
-            if (x >= Math.min(a[0], b[0]) && x <= Math.max(a[0], b[0]) && y >= Math.min(a[1], b[1]) && y <= Math.max(a[1],
+            if (x >= Math.min(a[0], b[0]) && x <= Math.max(a[0], b[0]) && y >= Math.min(a[1],
+                    b[1]) && y <= Math.max(a[1],
                 b[1])) return true;
         }
         return false;

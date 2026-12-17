@@ -39,7 +39,10 @@ final class SudokuDlx {
             int n = next++;
             choice[n] = id;
             column[n] = h;
-            up[n] = up[h]; down[n] = h; down[up[h]] = n; up[h] = n;
+            up[n] = up[h];
+            down[n] = h;
+            down[up[h]] = n;
+            up[h] = n;
             size[h]++;
             left[n] = n == first ? first + 3 : n - 1;
             right[n] = n == first + 3 ? first : n + 1;
@@ -47,10 +50,13 @@ final class SudokuDlx {
     }
 
     private void cover(int h) {
-        right[left[h]] = right[h]; left[right[h]] = left[h];
+        right[left[h]] = right[h];
+        left[right[h]] = left[h];
         for (int r = down[h]; r != h; r = down[r]) {
             for (int n = right[r]; n != r; n = right[n]) {
-                down[up[n]] = down[n]; up[down[n]] = up[n]; size[column[n]]--;
+                down[up[n]] = down[n];
+                up[down[n]] = up[n];
+                size[column[n]]--;
             }
         }
     }
@@ -58,19 +64,25 @@ final class SudokuDlx {
     private void uncover(int h) {
         for (int r = up[h]; r != h; r = up[r]) {
             for (int n = left[r]; n != r; n = left[n]) {
-                size[column[n]]++; down[up[n]] = n; up[down[n]] = n;
+                size[column[n]]++;
+                down[up[n]] = n;
+                up[down[n]] = n;
             }
         }
-        right[left[h]] = h; left[right[h]] = h;
+        right[left[h]] = h;
+        left[right[h]] = h;
     }
 
     int search(int limit, Random random) {
-        count = 0; answer = null;
+        count = 0;
+        answer = null;
         visit(0, limit, random);
         return count;
     }
 
-    int[] solution() { return answer == null ? null : answer.clone(); }
+    int[] solution() {
+        return answer == null ? null : answer.clone();
+    }
 
     private void visit(int depth, int limit, Random random) {
         if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException();

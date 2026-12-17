@@ -196,7 +196,8 @@ public final class ChessScreen {
             public void onClick(View v) {
                 if (milestonePending || thinking || board.busy()) return;
                 settingsDialog.dismiss();
-                ArcadeDialogs.info(ChessScreen.this.a, "Chess rules", "White moves first. Select a piece and a legal destination. Gold marks the last "
+                ArcadeDialogs.info(ChessScreen.this.a, "Chess rules",
+                        "White moves first. Select a piece and a legal destination. Gold marks the last "
                     + "move; red marks a king in check. Castling, en passant and all four promotion "
                     + "choices are supported. Checkmate wins; stalemate and basic insufficient material "
                     + "draw. This edition automatically draws at 50 moves without a pawn move or "
@@ -376,7 +377,8 @@ public final class ChessScreen {
         } else matchDisplay.replay(moves, game.encode());
     }
     private boolean clockRunning() {
-        return !closed && !paused && !milestonePending && board != null && board.isAttachedToWindow() && board.hasWindowFocus()
+        return !closed && !paused && !milestonePending && board != null && board.isAttachedToWindow()
+                && board.hasWindowFocus()
             && !a.isFinishing() && !a.isDestroyed() && !displayTerminal && !board.busy();
     }
     private void tickDisplay() {
@@ -459,7 +461,8 @@ public final class ChessScreen {
     }
     private void save() {
         SharedPreferences.Editor e = prefs.edit().putString("chess_fen", game.encode()).putBoolean("chess_ai",
-            vsAI).putInt("chess_depth", depth).putInt("chess_elo", elo).putInt("chess_from", lastFrom).putInt("chess_to",
+            vsAI).putInt("chess_depth", depth).putInt("chess_elo", elo).putInt("chess_from",
+                    lastFrom).putInt("chess_to",
             lastTo).putString("chess_history_053", moves);
         putDisplay(e);
         ChessGame.Status s = game.status();
@@ -468,11 +471,13 @@ public final class ChessScreen {
             int winner = s == ChessGame.Status.WHITE_WINS ? 1 : s == ChessGame.Status.BLACK_WINS ? 2 : 3;
             ArcadeHistory.record(prefs, e, profile, "chess", GameHistory.competitive(winner, vsAI),
                 vsAI ? (elo != 0 ? StockfishEngine.label(elo) : "Classic AI · Level "+depth) : "Local",
-                winner == 3 ? "Draw" : vsAI ? (winner == 1 ? "Victory" : "Defeat") : (winner == 1 ? "White wins" : "Black wins"),
+                winner == 3 ? "Draw" : vsAI ? (winner == 1 ? "Victory" : "Defeat") : (winner == 1 ? "White wins"
+                        : "Black wins"),
                 game.pliesPlayed()+" plies");
             if (vsAI) {
                 long streak = ArcadeResults.nextStreak(prefs.getLong("chess_streak", 0), s, true);
-                e.putLong("chess_streak", streak).putLong("chess_best_streak", Math.max(streak, prefs.getLong("chess_best_streak",
+                e.putLong("chess_streak", streak).putLong("chess_best_streak", Math.max(streak,
+                        prefs.getLong("chess_best_streak",
                     0)));
             }
             long n = prefs.getLong("chess_finished", 0);
@@ -490,7 +495,8 @@ public final class ChessScreen {
                 e.putLong("chess_draws", draws == Long.MAX_VALUE ? draws:draws+1);
             }
         }
-        e.putInt("chess_achievements", profile.chessFlags).putBoolean("chess_counted", counted).putInt("chess_match_flags",
+        e.putInt("chess_achievements", profile.chessFlags).putBoolean("chess_counted",
+                counted).putInt("chess_match_flags",
             matchFlags).apply();
     }
     private void tap(int i) {
@@ -548,7 +554,8 @@ public final class ChessScreen {
         reviewCache.append(m.toString(), game.pliesPlayed());
         ChessGame.Status result = game.status();
         profile.chessFlags = ArcadeMilestones.chessFlags(profile.chessFlags, !vsAI || mover == 1,
-            game.inCheck(game.turn()), motion.rookFrom >= 0, m.promotion != 0, vsAI && result == ChessGame.Status.WHITE_WINS);
+            game.inCheck(game.turn()), motion.rookFrom >= 0, m.promotion != 0,
+                    vsAI && result == ChessGame.Status.WHITE_WINS);
         final int flags = ArcadeMilestones.newFlags(oldFlags, profile.achievementFlags());
         matchFlags|=flags;
         milestonePending = flags != 0 || ChessGame.terminal(result);
@@ -629,7 +636,8 @@ public final class ChessScreen {
         if (obsolete != null) obsolete.interrupt();
     }
     private void scheduleAI() {
-        if (closed || paused || thinking || milestonePending || board == null || !board.hasWindowFocus() || !vsAI || game.turn() != -1 || ChessGame.terminal(game.status())) return;
+        if (closed || paused || thinking || milestonePending || board == null || !board.hasWindowFocus() || !vsAI
+                || game.turn() != -1 || ChessGame.terminal(game.status())) return;
         thinking = true;
         refresh();
         final int job = ++token, level = depth, rating = elo;
@@ -653,7 +661,8 @@ public final class ChessScreen {
                 final ChessGame.Move answer = pick;
                 a.runOnUiThread(new Runnable() {
                     public void run() {
-                        if (closed || paused || job != token || a.isFinishing() || a.isDestroyed() || !board.isAttachedToWindow() || !board.hasWindowFocus()) return;
+                        if (closed || paused || job != token || a.isFinishing() || a.isDestroyed()
+                                || !board.isAttachedToWindow() || !board.hasWindowFocus()) return;
                         aiThread = null;
                         thinking = false;
                         if (answer != null) {
@@ -695,7 +704,9 @@ public final class ChessScreen {
             super(c);
             for (int side:new int[] {
                 -1, 1
-            }) for (int i = 1; i <= 6; i++) {
+            }) for (int i = 1;
+            i <= 6;
+            i++) {
                 int id = c.getResources().getIdentifier("arc_piece_"+(side>0 ? "w":"b")+i, "drawable",
                     c.getPackageName());
                 if (id != 0) sprites[6+side*i] = ArcadeBitmapCache.get(c.getResources(), id, false);

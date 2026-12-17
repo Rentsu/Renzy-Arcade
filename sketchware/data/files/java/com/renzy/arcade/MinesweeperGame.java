@@ -27,7 +27,9 @@ public final class MinesweeperGame implements java.io.Serializable {
         flag = new boolean[size * size];
         adjacent = new int[size * size];
     }
-    private boolean valid(int i) { return i >= 0 && i < open.length; }
+    private boolean valid(int i) {
+        return i >= 0 && i < open.length;
+    }
     private ArrayList<Integer> neighbors(int i) {
         ArrayList<Integer> cells = new ArrayList<Integer>();
         int r = i / size, c = i % size;
@@ -63,7 +65,11 @@ public final class MinesweeperGame implements java.io.Serializable {
         if (!valid(i) || won || lost || open[i] || flag[i]) return false;
         if (!started) generate(i);
         moves++;
-        if (hiddenMark[i]) { lost = true; hit = i; return true; }
+        if (hiddenMark[i]) {
+            lost = true;
+            hit = i;
+            return true;
+        }
         ArrayDeque<Integer> pending = new ArrayDeque<Integer>();
         pending.add(i);
         while (!pending.isEmpty()) {

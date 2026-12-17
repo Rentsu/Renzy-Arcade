@@ -29,12 +29,15 @@ final class GeometryScreen {
     private long crashAt;
     private final RushAudio audio;
     private long lastHud, lastCheckpoint;
-    private String slot() { return ArcadeSessions.key("rush",ArcadeSessions.runMode(level,practice)); }
+    private String slot() {
+        return ArcadeSessions.key("rush", ArcadeSessions.runMode(level, practice));
+    }
     private void checkpoint() {
         if(g.state()==GeometryGame.State.READY || g.state()==GeometryGame.State.RUNNING) {
             SharedPreferences.Editor e = prefs.edit();
             storeProgress(e);
-            ArcadeSessions.put(e,slot(),new SessionSnapshot(g.snapshot(), countdown>0?Math.max(1,countdown-SystemClock.uptimeMillis()):pausedCountdown,record?1:0));
+            ArcadeSessions.put(e,slot(),new SessionSnapshot(g.snapshot(), countdown>0?Math.max(1,
+                    countdown-SystemClock.uptimeMillis()):pausedCountdown,record?1:0));
             e.apply();
         }
     }
@@ -55,8 +58,13 @@ final class GeometryScreen {
         if(snapshot!=null) try {
             GeometryGame.Snapshot state=(GeometryGame.Snapshot)snapshot.game;
             if(state.level!=level || state.practice!=practice) throw new IllegalArgumentException("Wrong mode");
-            g=GeometryGame.restore(state); paused=true; pausedCountdown=snapshot.elapsed; record=snapshot.extra(0)!=0;
-        } catch(RuntimeException ex) { prefs.edit().remove(slot()).apply(); }
+            g = GeometryGame.restore(state);
+            paused = true;
+            pausedCountdown = snapshot.elapsed;
+            record = snapshot.extra(0) != 0;
+        } catch (RuntimeException ex) {
+            prefs.edit().remove(slot()).apply();
+        }
         sound = prefs.getBoolean("rush_sound", true);
         page = ArcadeLayouts.inflate(a, "arcade_rush_game", root);
         root.addView(page, new LinearLayout.LayoutParams(-1, -1));
@@ -78,7 +86,11 @@ final class GeometryScreen {
                 if (!modal && (paused || g.state() == GeometryGame.State.RUNNING || countdown>0)) {
                     paused = !paused;
                     g.press(false);
-                    if (paused) { freezeCountdown(); stopSound(); checkpoint(); }
+                    if (paused) {
+                        freezeCountdown();
+                        stopSound();
+                        checkpoint();
+                    }
                     else resumeCountdown();
                     resetClock();
                     refresh();
@@ -108,12 +120,22 @@ final class GeometryScreen {
                 freezeCountdown();
                 g.press(false);
                 stopSound();
-                resetClock(); checkpoint();
+                resetClock();
+                checkpoint();
                 refresh();
-                ArcadeDialogs.choices(a, "Settings", (practice ? "Practice" : "Normal") + " · " + GeometryGame.BPM[level] + " BPM", new String[]{sound ? "Sound: ON (toggle)" : "Sound: OFF (toggle)", "How to play"}, new ArcadeDialogs.Pick() {
+                ArcadeDialogs.choices(a, "Settings",
+                        (practice ? "Practice" : "Normal") + " · " + GeometryGame.BPM[level] + " BPM",
+                        new String[]{sound ? "Sound: ON (toggle)" : "Sound: OFF (toggle)", "How to play"},
+                        new ArcadeDialogs.Pick() {
                     public void selected(int n) {
-                        if (n == 0) { sound = !sound; prefs.edit().putBoolean("rush_sound", sound).apply(); if (!sound) stopSound(); refresh(); }
-                        else ArcadeDialogs.info(a, "How to play", "Cube: tap or hold to jump.\nShip: hold to climb, release to descend.\nWave: hold to angle up, release to angle down.\nYellow pads boost automatically; tap near a yellow orb to boost again. Portals switch forms. Practice checkpoints are saved and do not earn XP.");
+                        if (n == 0) {
+                            sound = !sound;
+                            prefs.edit().putBoolean("rush_sound", sound).apply();
+                            if (!sound) stopSound();
+                            refresh();
+                        }
+                        else ArcadeDialogs.info(a, "How to play",
+                                "Cube: tap or hold to jump.\nShip: hold to climb, release to descend.\nWave: hold to angle up, release to angle down.\nYellow pads boost automatically; tap near a yellow orb to boost again. Portals switch forms. Practice checkpoints are saved and do not earn XP.");
                     }
                 });
             }
@@ -200,7 +222,8 @@ final class GeometryScreen {
         if (g.state() == GeometryGame.State.READY) {
             if (countdown == 0) {
                 countdown = SystemClock.uptimeMillis()+2000;
-                checkpoint(); refresh();
+                checkpoint();
+                refresh();
             }
             return;
         }
@@ -213,7 +236,8 @@ final class GeometryScreen {
         ((TextView) v("rush_mode")).setText((practice ? "PRACTICE":"NORMAL")+(sound ? " · SOUND ON":" · SOUND OFF"));
         ((TextView) v("rush_jump")).setText(g.mode() == GeometryGame.Mode.CUBE ? "JUMP":"HOLD ↑  /  RELEASE ↓");
         status.setText(paused ? "Paused · Tap to resume":g.state() == GeometryGame.State.READY ?(countdown>0
-            ? "Get ready":"Tap to start"):g.mode().name()+" · "+(practice ? "Checkpoint "+(int)(100*g.checkpoint()/g.length())
+            ? "Get ready":"Tap to start"):g.mode().name()+" · "+(practice ? "Checkpoint "
+                    +(int)(100*g.checkpoint()/g.length())
             +"%":GeometryGame.BPM[level]+" BPM"));
         track.invalidate();
     }
@@ -261,7 +285,10 @@ final class GeometryScreen {
             recordResult();
             stopSound();
             crashAt=SystemClock.uptimeMillis();
-            if(sound) { if(g.state()==GeometryGame.State.CRASHED) audio.crash(); else audio.clear(); }
+            if (sound) {
+                if (g.state() == GeometryGame.State.CRASHED) audio.crash();
+                else audio.clear();
+            }
             track.invalidate();
             track.postDelayed(new Runnable() {
                 public void run() {
@@ -291,7 +318,10 @@ final class GeometryScreen {
                     });
                 }
             });
-        } else if(now-lastCheckpoint>=1000) { lastCheckpoint=now; checkpoint(); }
+        } else if (now-lastCheckpoint >= 1000) {
+            lastCheckpoint = now;
+            checkpoint();
+        }
     }
     private void recordResult() {
         if (historyRecorded) return;
@@ -307,7 +337,8 @@ final class GeometryScreen {
         profile.xp = Math.min(Long.MAX_VALUE-xp, profile.xp)+xp;
         e.putInt("rush_clears", next).putInt("rush_flags", profile.rushFlags).putLong("xp", profile.xp);
         boolean clear = g.state() == GeometryGame.State.CLEARED;
-        ArcadeHistory.record(prefs, e, profile, "rush", GameHistory.run(clear, practice), GeometryGame.LEVELS[level]+(practice ? " · Practice" : " · Normal"),
+        ArcadeHistory.record(prefs, e, profile, "rush", GameHistory.run(clear, practice),
+                GeometryGame.LEVELS[level]+(practice ? " · Practice" : " · Normal"),
             clear ? "Level complete" : "Crash", g.percent()+"% · Attempt "+g.attempts());
         e.apply();
     }
@@ -378,7 +409,8 @@ final class GeometryScreen {
                 freezeCountdown();
                 g.press(false);
                 stopSound();
-                resetClock(); checkpoint();
+                resetClock();
+                checkpoint();
                 refresh();
             }
         }
@@ -418,10 +450,12 @@ final class GeometryScreen {
             if (w <= 0 || h <= 0) return;
             float scale = Math.min(w/450f, h/330f), vw = w/scale, vh = h/scale, ground = vh*.5f+120,
                 roof = ground-GeometryGame.CEILING, anchor = Math.min(100, Math.max(52, vw*.17f));
-            float px =(float) g.x(), cx = anchor+GeometryGame.SIZE/2f, cy = ground-g.centerY()-(g.mode() == GeometryGame.Mode.CUBE
+            float px =(float) g.x(), cx = anchor+GeometryGame.SIZE/2f,
+                    cy = ground-g.centerY()-(g.mode() == GeometryGame.Mode.CUBE
                 ? 3.5f:0);
             int accent = 0xffb9f66c;
-            int modeColor = g.mode()==GeometryGame.Mode.SHIP ? 0xff70dfe7 : g.mode()==GeometryGame.Mode.WAVE ? 0xffc9a3ff : accent;
+            int modeColor = g.mode()==GeometryGame.Mode.SHIP ? 0xff70dfe7 : g.mode()==GeometryGame.Mode.WAVE
+                    ? 0xffc9a3ff : accent;
             c.drawColor(0xff101318);
             c.save();
             c.scale(scale, scale);
@@ -431,8 +465,12 @@ final class GeometryScreen {
             // Flat layered geometry and beat markers; keep hazards the brightest objects.
             for(float i=-(px*.18f%150);i<vw;i+=150) {
                 color(0xff202831);
-                shape.reset(); shape.moveTo(i,ground); shape.lineTo(i+52,roof+76);
-                shape.lineTo(i+116,ground); shape.close(); c.drawPath(shape,p);
+                shape.reset();
+                shape.moveTo(i, ground);
+                shape.lineTo(i+52, roof+76);
+                shape.lineTo(i+116, ground);
+                shape.close();
+                c.drawPath(shape, p);
             }
             for(float i=anchor-(px%g.beatDistance());i<vw;i+=g.beatDistance()) {
                 if(i>=0) line(c,i,roof,i,ground,0xff303942,1);
@@ -510,9 +548,15 @@ final class GeometryScreen {
                     rect(c, cx-5, cy+5, cx+5, cy+7, accent);
                 } else if(g.mode()==GeometryGame.Mode.WAVE) {
                     color(modeColor);
-                    shape.reset(); shape.moveTo(cx+15,cy); shape.lineTo(cx-10,cy-10);
-                    shape.lineTo(cx-4,cy); shape.lineTo(cx-10,cy+10); shape.close(); c.drawPath(shape,p);
-                    color(0xff101318); c.drawCircle(cx+3,cy,3,p);
+                    shape.reset();
+                    shape.moveTo(cx+15, cy);
+                    shape.lineTo(cx-10, cy-10);
+                    shape.lineTo(cx-4, cy);
+                    shape.lineTo(cx-10, cy+10);
+                    shape.close();
+                    c.drawPath(shape, p);
+                    color(0xff101318);
+                    c.drawCircle(cx+3, cy, 3, p);
                 } else {
                     color(modeColor);
                     shape.reset();
@@ -559,12 +603,15 @@ final class GeometryScreen {
                 p.setTextSize(countdown>0 ? 38:18);
                 p.setTextAlign(Paint.Align.CENTER);
                 c.drawText(label, vw/2, roof+120, p);
-                p.setTextSize(10); p.setColor(0xffa6b0bf);
+                p.setTextSize(10);
+                p.setColor(0xffa6b0bf);
                 c.drawText(paused ? "TAP TO RESUME" : "FOLLOW THE BEAT",vw/2,roof+144,p);
                 p.setTextAlign(Paint.Align.LEFT);
             }
             c.restore();
-            if ((!paused && !modal &&(g.state() == GeometryGame.State.RUNNING || countdown>0)) || (g.state()==GeometryGame.State.CRASHED && SystemClock.uptimeMillis()-crashAt<350)) postInvalidateOnAnimation();
+            if ((!paused && !modal &&(g.state() == GeometryGame.State.RUNNING || countdown>0))
+                    || (g.state()==GeometryGame.State.CRASHED
+                    && SystemClock.uptimeMillis()-crashAt<350)) postInvalidateOnAnimation();
         }
     }
 }

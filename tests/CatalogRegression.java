@@ -2,7 +2,10 @@ package com.renzy.arcade;
 import java.util.Arrays;
 public final class CatalogRegression {
     private static int checks;
-    private static void check(boolean ok){checks++;if(!ok)throw new AssertionError("catalog check "+checks);}
+    private static void check(boolean ok) {
+        checks++;
+        if (!ok)throw new AssertionError("catalog check "+checks);
+    }
     public static void main(String[] args){
         check(ArcadeCatalog.ART.length==GameHistory.NAMES.length);
         check(ArcadeCatalog.CATEGORY.length==GameHistory.NAMES.length);

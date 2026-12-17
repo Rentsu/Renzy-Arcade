@@ -29,7 +29,10 @@ final class MinesweeperScreen {
     private final Runnable tick = new Runnable() {
         public void run() {
             if (!attached() || paused || resultShown) return;
-            if (SystemClock.elapsedRealtime()-lastCheckpoint>=5000) { lastCheckpoint=SystemClock.elapsedRealtime(); checkpoint(); }
+            if (SystemClock.elapsedRealtime()-lastCheckpoint >= 5000) {
+                lastCheckpoint = SystemClock.elapsedRealtime();
+                checkpoint();
+            }
             refresh();
             handler.postDelayed(this, 250);
         }
@@ -60,22 +63,33 @@ final class MinesweeperScreen {
         mode.setContentDescription("Settings");
         mode.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
-                ArcadeDialogs.info(MinesweeperScreen.this.a, "Settings", MinesweeperGame.LEVELS[level] + " · " + g.size + " × " + g.size
-                    + "\n\nHow to play\nTap a tile to reveal it. Switch to flag mode or long press to mark a mine. Clear every safe tile to win.");
+                ArcadeDialogs.info(MinesweeperScreen.this.a, "Settings",
+                        MinesweeperGame.LEVELS[level] + " · " + g.size + " × " + g.size
+                    +
+                            "\n\nHow to play\nTap a tile to reveal it. Switch to flag mode or long press to mark a mine. Clear every safe tile to win.");
             }
         });
         rules.setContentDescription("Switch between reveal and flag mode");
         rules.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
-                if (!paused && !resultShown) { flagMode = !flagMode; refresh(); }
+                if (!paused && !resultShown) {
+                    flagMode = !flagMode;
+                    refresh();
+                }
             }
         });
         if (!restore()) start();
         ArcadeStyle.enter(page);
     }
-    private <T extends View> T v(String id) { return ArcadeLayouts.view(page, id); }
-    private int dp(float n) { return ArcadeStyle.dp(a, n); }
-    private boolean attached() { return !closed && page.getParent() == root && !a.isFinishing() && !a.isDestroyed(); }
+    private <T extends View> T v(String id) {
+        return ArcadeLayouts.view(page, id);
+    }
+    private int dp(float n) {
+        return ArcadeStyle.dp(a, n);
+    }
+    private boolean attached() {
+        return !closed && page.getParent() == root && !a.isFinishing() && !a.isDestroyed();
+    }
     private void icon(String id, String asset, String desc) {
         TextView t = v(id);
         t.setText("");
@@ -86,21 +100,34 @@ final class MinesweeperScreen {
         t.setContentDescription(desc);
         ArcadeStyle.clickable(t, ArcadeStyle.PANEL, ArcadeStyle.PANEL, 12);
         t.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View view) { pause(); }
+            public void onClick(View view) {
+                pause();
+            }
         });
     }
-    private String slot() { return ArcadeSessions.key("mine",level); }
+    private String slot() {
+        return ArcadeSessions.key("mine", level);
+    }
     private void checkpoint(SharedPreferences.Editor e) {
         if(g!=null && !(g.won || g.lost)) ArcadeSessions.put(e,slot(),new SessionSnapshot(g,elapsed(),flagMode?1:0));
     }
-    private void checkpoint() { SharedPreferences.Editor e=prefs.edit(); checkpoint(e); e.apply(); }
+    private void checkpoint() {
+        SharedPreferences.Editor e = prefs.edit();
+        checkpoint(e);
+        e.apply();
+    }
     private boolean restore() {
         SessionSnapshot s=ArcadeSessions.read(prefs,slot(),MinesweeperGame.class);
         if(s==null) return false;
         g=(MinesweeperGame)s.game;
         if(g.size != MinesweeperGame.SIZES[level] || g.won || g.lost) return false;
-        accumulated=s.elapsed; since=g.started ? SystemClock.elapsedRealtime() : 0; flagMode=s.extra(0)!=0;
-        refresh(); handler.removeCallbacks(tick); handler.post(tick); return true;
+        accumulated = s.elapsed;
+        since = g.started ? SystemClock.elapsedRealtime() : 0;
+        flagMode = s.extra(0) != 0;
+        refresh();
+        handler.removeCallbacks(tick);
+        handler.post(tick);
+        return true;
     }
     private void start() {
         handler.removeCallbacks(tick);
@@ -108,14 +135,21 @@ final class MinesweeperScreen {
         paused = resultShown = flagMode = false;
         accumulated = since = 0;
         profile.gamesStarted = ArcadeProfile.add(profile.gamesStarted, 1);
-        SharedPreferences.Editor e=prefs.edit().putLong("started",profile.gamesStarted); checkpoint(e); e.apply();
+        SharedPreferences.Editor e = prefs.edit().putLong("started", profile.gamesStarted);
+        checkpoint(e);
+        e.apply();
         refresh();
-        handler.removeCallbacks(tick); handler.post(tick);
+        handler.removeCallbacks(tick);
+        handler.post(tick);
     }
     private long elapsed() {
         return accumulated + (since == 0 ? 0 : SystemClock.elapsedRealtime() - since);
     }
-    private void freeze() { accumulated = elapsed(); since = 0; handler.removeCallbacks(tick); }
+    private void freeze() {
+        accumulated = elapsed();
+        since = 0;
+        handler.removeCallbacks(tick);
+    }
     private String time() {
         long s = elapsed()/1000;
         return String.format(java.util.Locale.US, "%02d:%02d", s/60, s%60);
@@ -123,7 +157,8 @@ final class MinesweeperScreen {
     private void refresh() {
         mode.setText("⚙");
         progress.setText("MARKS " + (g.count - g.flags) + "     TIME " + time());
-        status.setText(paused ? "Paused" : g.won ? "Board cleared" : g.lost ? "Try again" : "Cleared " + g.revealed + " / " + (g.open.length-g.count));
+        status.setText(paused ? "Paused" : g.won ? "Board cleared" : g.lost ? "Try again" : "Cleared " + g.revealed
+                + " / " + (g.open.length-g.count));
         rules.setText(flagMode ? "Flag mode" : "Reveal mode");
         rules.setTextColor(flagMode ? 0xff101318 : ArcadeStyle.FG);
         int color = flagMode ? ArcadeStyle.ACCENT : ArcadeStyle.PANEL;
@@ -136,16 +171,24 @@ final class MinesweeperScreen {
         if (!changed) return;
         if (g.started && since == 0) since = SystemClock.elapsedRealtime();
         profile.totalMoves = ArcadeProfile.add(profile.totalMoves, 1);
-        SharedPreferences.Editor e=prefs.edit().putLong("moves",profile.totalMoves); if(!(g.won || g.lost)) { checkpoint(e); e.apply(); }
+        SharedPreferences.Editor e = prefs.edit().putLong("moves", profile.totalMoves);
+        if (!(g.won || g.lost)) {
+            checkpoint(e);
+            e.apply();
+        }
         refresh();
         if (g.won || g.lost) finish();
         else GamePolish.sound(a, prefs, flag ? "ch53_move" : "pu53_slide");
     }
     private void pause() {
         if (!attached() || paused) return;
-        if (resultShown) { leave(lobby); return; }
+        if (resultShown) {
+            leave(lobby);
+            return;
+        }
         paused = true;
-        freeze(); checkpoint();
+        freeze();
+        checkpoint();
         refresh();
         ArcadeDialogs.pauseGame(a, "Return to the lobby? Your unfinished puzzle is saved.", new Runnable() {
             public void run() {
@@ -153,12 +196,18 @@ final class MinesweeperScreen {
                 paused = false;
                 if (g.started) since = SystemClock.elapsedRealtime();
                 refresh();
-                handler.removeCallbacks(tick); handler.post(tick);
+                handler.removeCallbacks(tick);
+                handler.post(tick);
             }
-        }, new Runnable() { public void run() { leave(lobby); } });
+        }, new Runnable() {
+            public void run() {
+                leave(lobby);
+            }
+        });
     }
     private void leave(Runnable target) {
-        freeze(); checkpoint();
+        freeze();
+        checkpoint();
         closed = true;
         target.run();
     }
@@ -185,15 +234,32 @@ final class MinesweeperScreen {
         refresh();
         ArcadeResults r = ArcadeResults.mines(g.won, MinesweeperGame.LEVELS[level], time(), g.moves, xp, flags);
         ArcadeDialogs.result(a, r, "arcade_mines", "Play again", new Runnable() {
-            public void run() { if (attached()) start(); }
-        }, new Runnable() { public void run() { leave(home); } }, new Runnable() { public void run() { leave(lobby); } });
+            public void run() {
+                if (attached()) start();
+            }
+        }, new Runnable() {
+            public void run() {
+                leave(home);
+            }
+        }, new Runnable() {
+            public void run() {
+                leave(lobby);
+            }
+        });
     }
     private final class Grid extends View {
         @Override public void onWindowFocusChanged(boolean focused) {
             super.onWindowFocusChanged(focused);
             if (!attached() || g==null || resultShown || paused) return;
-            if (!focused) { freeze(); checkpoint(); }
-            else { if (g.started && since==0) since=SystemClock.elapsedRealtime(); handler.removeCallbacks(tick); handler.post(tick); }
+            if (!focused) {
+                freeze();
+                checkpoint();
+            }
+            else {
+                if (g.started && since == 0) since = SystemClock.elapsedRealtime();
+                handler.removeCallbacks(tick);
+                handler.post(tick);
+            }
             refresh();
         }
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -202,7 +268,8 @@ final class MinesweeperScreen {
         private float cell, left, top;
         private long down;
         private int downIndex;
-        private final int[] colors = {0, 0xff89b8ff, 0xffb9f66c, 0xffffa97d, 0xffc9a4ff, 0xffffcf75, 0xff80ddd8, 0xffff8ca1, 0xffe9eaf0};
+        private final int[] colors = {0, 0xff89b8ff, 0xffb9f66c, 0xffffa97d, 0xffc9a4ff, 0xffffcf75, 0xff80ddd8,
+                0xffff8ca1, 0xffe9eaf0};
         Grid() {
             super(MinesweeperScreen.this.a);
             marker = ArcadeBitmapCache.get(getResources(), ArcadeLayouts.id(a, "drawable", "mine_flag"), true);
@@ -222,8 +289,14 @@ final class MinesweeperScreen {
                 p.setColor(i == g.hit ? 0xff773a45 : g.open[i] ? 0xff161a20 : 0xff394453);
                 c.drawRoundRect(x+gap, y+gap, x+cell-gap, y+cell-gap, cell*.12f, cell*.12f, p);
                 dest.set(x+cell*.2f, y+cell*.2f, x+cell*.8f, y+cell*.8f);
-                if (g.lost && g.hiddenMark[i]) { p.setColor(Color.WHITE); c.drawBitmap(cross, null, dest, p); }
-                else if (g.flag[i]) { p.setColor(Color.WHITE); c.drawBitmap(marker, null, dest, p); }
+                if (g.lost && g.hiddenMark[i]) {
+                    p.setColor(Color.WHITE);
+                    c.drawBitmap(cross, null, dest, p);
+                }
+                else if (g.flag[i]) {
+                    p.setColor(Color.WHITE);
+                    c.drawBitmap(marker, null, dest, p);
+                }
                 else if (g.open[i] && g.adjacent[i] > 0) {
                     p.setColor(colors[g.adjacent[i]]);
                     p.setTypeface(Typeface.DEFAULT_BOLD);
@@ -239,7 +312,11 @@ final class MinesweeperScreen {
             return x < g.size && y < g.size ? y*g.size+x : -1;
         }
         public boolean onTouchEvent(MotionEvent e) {
-            if (e.getAction() == MotionEvent.ACTION_DOWN) { down = SystemClock.elapsedRealtime(); downIndex = index(e); return true; }
+            if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                down = SystemClock.elapsedRealtime();
+                downIndex = index(e);
+                return true;
+            }
             if (e.getAction() == MotionEvent.ACTION_UP) {
                 int i = index(e);
                 if (i >= 0 && i == downIndex) action(i, flagMode || SystemClock.elapsedRealtime()-down >= 450);
@@ -247,7 +324,10 @@ final class MinesweeperScreen {
             }
             return true;
         }
-        public boolean performClick() { super.performClick(); return true; }
+        public boolean performClick() {
+            super.performClick();
+            return true;
+        }
         @Override protected void onDetachedFromWindow() {
             freeze();
             if (!closed) checkpoint();

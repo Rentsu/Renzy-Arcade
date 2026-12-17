@@ -35,7 +35,9 @@ final class DailyClock {
     boolean differs(long wall, ZoneId currentZone) {
         return wall < millis - TOLERANCE || wall > millis + TOLERANCE || !zone.equals(currentZone);
     }
-    String encode() { return "CLK1|" + millis + "|" + elapsed + "|" + zone.getId(); }
+    String encode() {
+        return "CLK1|" + millis + "|" + elapsed + "|" + zone.getId();
+    }
     private static DailyClock decode(String saved) {
         if (saved == null || saved.length() > 160) return null;
         try {
@@ -44,7 +46,9 @@ final class DailyClock {
             long m = Long.parseLong(p[1]), e = Long.parseLong(p[2]);
             if (m < 0 || m > MAX || e < 0) return null;
             return new DailyClock(m, e, ZoneId.of(p[3]));
-        } catch (RuntimeException bad) { return null; }
+        } catch (RuntimeException bad) {
+            return null;
+        }
     }
     static DailyClock record(SharedPreferences prefs, SharedPreferences.Editor editor) {
         DailyClock next = observe(prefs.getString(KEY, null), System.currentTimeMillis(),

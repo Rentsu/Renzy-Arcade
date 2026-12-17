@@ -25,14 +25,18 @@ final class ConnectReview {
         return executor;
     }
     private boolean closed;
-    ConnectReview() { positions.add(new BoardGame(true)); }
+    ConnectReview() {
+        positions.add(new BoardGame(true));
+    }
     synchronized void append(final int column) {
         if (closed) return;
         final BoardGame before = positions.get(positions.size() - 1).copy();
         BoardGame after = before.copy();
         if (!after.play(column)) throw new IllegalArgumentException("Invalid replay move");
         final int index = moves.size();
-        moves.add(column); positions.add(after); results.add(null);
+        moves.add(column);
+        positions.add(after);
+        results.add(null);
         worker.submit(new Runnable() {
             public void run() {
                 PonsSolver.Analysis value = PonsSolver.analyze(before);
@@ -42,16 +46,27 @@ final class ConnectReview {
             }
         });
     }
-    synchronized int size() { return moves.size(); }
-    synchronized int column(int index) { return moves.get(index); }
-    synchronized BoardGame position(int ply) { return positions.get(ply).copy(); }
-    synchronized PonsSolver.Analysis analysis(int index) { return results.get(index); }
+    synchronized int size() {
+        return moves.size();
+    }
+    synchronized int column(int index) {
+        return moves.get(index);
+    }
+    synchronized BoardGame position(int ply) {
+        return positions.get(ply).copy();
+    }
+    synchronized PonsSolver.Analysis analysis(int index) {
+        return results.get(index);
+    }
     synchronized int ready() {
         int count = 0;
         for (PonsSolver.Analysis a : results) if (a != null) count++;
         return count;
     }
-    synchronized void close() { closed = true; worker.shutdownNow(); }
+    synchronized void close() {
+        closed = true;
+        worker.shutdownNow();
+    }
     static String label(PonsSolver.Analysis a, int column) {
         if (a == null) return "Pending";
         int best = a.scores[a.best], actual = a.scores[column];

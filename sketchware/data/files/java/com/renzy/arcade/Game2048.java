@@ -61,7 +61,8 @@ public final class Game2048 {
         return m;
     }
     public void restore(int[] values, long points, long turns) {
-        if (values == null || values.length != 16 || points<0 || turns<0) throw new IllegalArgumentException("Invalid save");
+        if (values == null || values.length != 16 || points<0
+                || turns<0) throw new IllegalArgumentException("Invalid save");
         boolean any = false;
         for (int v:values) {
             if (v != 0) {

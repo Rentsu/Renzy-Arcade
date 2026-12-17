@@ -51,27 +51,33 @@ final class ArcadeStyle {
     }
     static void puzzleChrome(View page) {
         page.setBackgroundColor(BG);
-        colors(page,FG,"puzzle_back","puzzle_title","puzzle_new","puzzle_best_value","puzzle_left","puzzle_up","puzzle_down","puzzle_right","puzzle_theme","puzzle_rules");
+        colors(page,FG,"puzzle_back","puzzle_title","puzzle_new","puzzle_best_value","puzzle_left","puzzle_up",
+                "puzzle_down","puzzle_right","puzzle_theme","puzzle_rules");
         colors(page,MUTED,"puzzle_score_label","puzzle_best_label","puzzle_status");
         colors(page,ACCENT,"puzzle_score_value","puzzle_gain","puzzle_mode","puzzle_goal");
-        surface(page,"gameui_button","puzzle_back","puzzle_new","puzzle_left","puzzle_up","puzzle_down","puzzle_right","puzzle_theme","puzzle_rules");
+        surface(page,"gameui_button","puzzle_back","puzzle_new","puzzle_left","puzzle_up","puzzle_down","puzzle_right",
+                "puzzle_theme","puzzle_rules");
         surface(page,"gameui_panel","puzzle_score","puzzle_best");
         surface(page,"gameui_active","puzzle_mode");
         touchHeader(page,"puzzle_back","puzzle_new");
     }
     static void chessChrome(View page) {
         page.setBackgroundColor(BG);
-        colors(page,FG,"chess_back","chess_title","chess_new","chess_black_player","chess_white_player","chess_black_clock","chess_white_clock");
+        colors(page,FG,"chess_back","chess_title","chess_new","chess_black_player","chess_white_player",
+                "chess_black_clock","chess_white_clock");
         surface(page,"gameui_button","chess_back","chess_new","chess_black_clock","chess_white_clock");
         surface(page,"gameui_panel","chess_black_row","chess_white_row");
         touchHeader(page,"chess_back","chess_new");
     }
     static void chessSettingsChrome(View page) {
         page.setBackgroundColor(BG);
-        colors(page,FG,"chess_settings_title","chess_settings_new","chess_status","chess_last_move","chess_material","chess_history_title","chess_history","chess_appearance_title","chess_theme","chess_piece_theme","chess_rules","chess_settings_close");
+        colors(page,FG,"chess_settings_title","chess_settings_new","chess_status","chess_last_move","chess_material",
+                "chess_history_title","chess_history","chess_appearance_title","chess_theme","chess_piece_theme",
+                "chess_rules","chess_settings_close");
         colors(page,MUTED,"chess_history_hint");
         colors(page,ACCENT,"chess_mode");
-        surface(page,"gameui_button","chess_settings_new","chess_theme","chess_piece_theme","chess_rules","chess_settings_close");
+        surface(page,"gameui_button","chess_settings_new","chess_theme","chess_piece_theme","chess_rules",
+                "chess_settings_close");
         surface(page,"gameui_panel","chess_state","chess_last_move","chess_material","chess_history_panel");
     }
     static void enter(View v) {
@@ -149,9 +155,13 @@ final class ArcadeStyle {
         int chessId = c.getResources().getIdentifier("chess_root", "id", c.getPackageName());
         boolean chess = chessId != 0 && root.findViewById(chessId) != null;
         boolean gameplay = chess;
-        for (String name : new String[]{"puzzle_root", "line_root", "sudoku_root", "solitaire_root", "rush_root", "rhythm_root", "tower_root"}) {
+        for (String name : new String[]{"puzzle_root", "line_root", "sudoku_root", "solitaire_root", "rush_root",
+                "rhythm_root", "tower_root"}) {
             int id = c.getResources().getIdentifier(name, "id", c.getPackageName());
-            if (id != 0 && root.findViewById(id) != null) { gameplay = true; break; }
+            if (id != 0 && root.findViewById(id) != null) {
+                gameplay = true;
+                break;
+            }
         }
         int horizontal = chess ? 0 : dp(c, gameplay ? 4 : 16);
         int vertical = dp(c, gameplay ? 4 : 8);

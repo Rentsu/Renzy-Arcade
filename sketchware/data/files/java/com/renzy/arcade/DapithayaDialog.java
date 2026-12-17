@@ -208,8 +208,12 @@ final class DapithayaDialog {
                         focused = true;
                         updatePlayback();
                     } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
-                        try { if (player != null && ready) player.setVolume(0.12f, 0.12f); }
-                        catch (RuntimeException e) { release(); }
+                        try {
+                            if (player != null && ready) player.setVolume(0.12f, 0.12f);
+                        }
+                        catch (RuntimeException e) {
+                            release();
+                        }
                     } else {
                         focused = false;
                         pause();
@@ -221,8 +225,12 @@ final class DapithayaDialog {
 
         private void pause() {
             if (player == null || !ready) return;
-            try { if (player.isPlaying()) player.pause(); }
-            catch (RuntimeException e) { release(); }
+            try {
+                if (player.isPlaying()) player.pause();
+            }
+            catch (RuntimeException e) {
+                release();
+            }
         }
 
         private void abandonFocus() {

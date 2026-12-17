@@ -7,13 +7,15 @@ public final class ArcadeMilestones {
     public static final int TILE128 = 1, TILE512 = 2, TILE2048 = 4, MOVES100 = 8, CHECK = 16, CASTLE = 32,
         PROMOTION = 64, AI_WIN = 128, CHESS_MASK = 240, RUSH_HALF = 256, RUSH_CLEAR = 512, RUSH_ALL = 1024,
         RUSH_MASK = 1792, RHYTHM_COMBO = 2048, RHYTHM_CLEAR = 4096, RHYTHM_PERFECT = 8192, RHYTHM_MASK = 14336,
-        TOWER_FIRST = 16384, TOWER_HALF = 32768, TOWER_CLEAR = 65536, TOWER_MASK = 114688, TIC_WIN = 131072, CONNECT_WIN = 262144, MINE_WIN = 524288, SUDOKU_WIN = 1048576, SOLITAIRE_WIN = 2097152, ALL = 4194303;
+        TOWER_FIRST = 16384, TOWER_HALF = 32768, TOWER_CLEAR = 65536, TOWER_MASK = 114688, TIC_WIN = 131072,
+                CONNECT_WIN = 262144, MINE_WIN = 524288, SUDOKU_WIN = 1048576, SOLITAIRE_WIN = 2097152, ALL = 4194303;
     public static final String[] LABELS = {
         "Reach 128", "Reach 512", "Reach 2048", "Make 100 valid moves", "Give check", "Castle in chess",
             "Promote a pawn", "Win against chess AI", "Reach 50% in Geometry Rush", "Clear a Geometry Rush level",
             "Clear all Geometry Rush levels", "Reach a 20-note rhythm combo", "Clear a Rhythm Rush chart",
             "Get 100% rhythm accuracy", "Clear your first defense wave", "Clear 6 defense waves",
-            "Complete a defense map", "Win against Tic Tac Toe AI", "Win against Connect 4 AI", "Clear a Minesweeper puzzle", "Solve a Sudoku puzzle", "Complete a Solitaire deal"
+            "Complete a defense map", "Win against Tic Tac Toe AI", "Win against Connect 4 AI",
+                    "Clear a Minesweeper puzzle", "Solve a Sudoku puzzle", "Complete a Solitaire deal"
     };
     // Display groups follow GameHistory.NAMES; flags and persistence stay unchanged.
     private static final int[] DISPLAY_GROUPS = {

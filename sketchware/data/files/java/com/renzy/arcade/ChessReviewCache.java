@@ -48,7 +48,9 @@ final class ChessReviewCache {
         if (worker == null) {
             error = "";
             worker = new Thread(new Runnable() {
-                public void run() { analyze(); }
+                public void run() {
+                    analyze();
+                }
             }, "ChessReviewCache");
             worker.setPriority(Thread.MIN_PRIORITY);
             worker.start();
@@ -62,7 +64,9 @@ final class ChessReviewCache {
         return report;
     }
 
-    synchronized String error() { return error; }
+    synchronized String error() {
+        return error;
+    }
 
     synchronized void close() {
         closed = true;
@@ -116,7 +120,9 @@ final class ChessReviewCache {
                 // An offer can arrive just as the idle timeout closes the session.
                 if (!closed && error.isEmpty() && entries.size() < moves.size()) {
                     worker = new Thread(new Runnable() {
-                        public void run() { analyze(); }
+                        public void run() {
+                            analyze();
+                        }
                     }, "ChessReviewCache");
                     worker.setPriority(Thread.MIN_PRIORITY);
                     worker.start();

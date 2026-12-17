@@ -25,7 +25,10 @@ class ReleasePackaging(unittest.TestCase):
         count = next(row for row in rows if row.get("id") == "home_count")
         self.assertEqual(count["text"]["text"], "10 GAMES")
         ids = {row.get("id") for row in rows}
-        for game in ("puzzle", "chess", "rush", "rhythm", "tower", "tictactoe", "connect4", "mines", "sudoku", "solitaire"):
+        for game in (
+            "puzzle", "chess", "rush", "rhythm", "tower",
+            "tictactoe", "connect4", "mines", "sudoku", "solitaire",
+        ):
             self.assertIn("cover_" + game, ids)
         self.assertIn('set(homeShell, "home_count", GameHistory.NAMES.length + " GAMES")',
                       (JAVA / "ArcadeScreen.java").read_text())

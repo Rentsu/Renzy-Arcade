@@ -7,7 +7,8 @@ import java.util.Locale;
 final class ArcadeCatalog {
     static final String[] ART = {"arcade_2048","arcade_chess","arcade_tictactoe","arcade_connect4",
         "arcade_mines","arcade_sudoku","arcade_solitaire","arcade_rush","arcade_rhythm","arcade_tower"};
-    static final String[] CATEGORY = {"Puzzle","Strategy","Strategy","Strategy","Puzzle","Puzzle","Cards","Action","Action","Strategy"};
+    static final String[] CATEGORY = {"Puzzle","Strategy","Strategy","Strategy","Puzzle","Puzzle","Cards","Action",
+            "Action","Strategy"};
     static final String[] FILTERS = {"All","Puzzle","Strategy","Action","Cards"};
     static final String[] DETAIL = {"Number puzzle","Local and AI chess","Three in a row","Four in a row",
         "Logic puzzle","Number puzzle","Klondike","Platformer","Rhythm arcade","Tactical defense"};
@@ -25,7 +26,11 @@ final class ArcadeCatalog {
         return result;
     }
 
-    static int columns(int widthDp) { return widthDp >= 900 ? 4 : widthDp >= 680 ? 3 : 2; }
-    static int homeLimit(int widthDp) { return widthDp >= 600 ? GameHistory.NAMES.length : 4; }
+    static int columns(int widthDp) {
+        return widthDp >= 900 ? 4 : widthDp >= 680 ? 3 : 2;
+    }
+    static int homeLimit(int widthDp) {
+        return widthDp >= 600 ? GameHistory.NAMES.length : 4;
+    }
     private ArcadeCatalog() {}
 }

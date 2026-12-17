@@ -24,14 +24,20 @@ final class PonsSolver {
     private final int limit;
     private int nodes;
     private static final class Stop extends RuntimeException {
-        public synchronized Throwable fillInStackTrace() { return this; }
+        public synchronized Throwable fillInStackTrace() {
+            return this;
+        }
     }
     private PonsSolver(int difficulty) {
         limit = difficulty == 1 ? 4000 : difficulty == 2 ? 60000 : 1500000;
         deadline = System.nanoTime() + (difficulty == 1 ? 100L : difficulty == 2 ? 350L : 1800L) * 1000000L;
     }
-    private static long column(int c) { return 63L << (7 * c); }
-    private static long possible(long mask) { return (mask + BOTTOM) & BOARD; }
+    private static long column(int c) {
+        return 63L << (7 * c);
+    }
+    private static long possible(long mask) {
+        return (mask + BOTTOM) & BOARD;
+    }
     // Pons: bit positions that would complete four, including future spots.
     private static long winning(long p, long mask) {
         long r = (p << 1) & (p << 2) & (p << 3);
@@ -62,8 +68,12 @@ final class PonsSolver {
     private static int index(long key) {
         return (int)((key * 0x9e3779b97f4a7c15L) >>> (64 - 17));
     }
-    private static int winScore(int n) { return ((43 - n) / 2) * 1000; }
-    private static int lossScore(int n) { return -((42 - n) / 2) * 1000; }
+    private static int winScore(int n) {
+        return ((43 - n) / 2) * 1000;
+    }
+    private static int lossScore(int n) {
+        return -((42 - n) / 2) * 1000;
+    }
     private static int heuristic(long p, long mask) {
         long opponent = p ^ mask;
         return 12 * (Long.bitCount(winning(p, mask)) - Long.bitCount(winning(opponent, mask)))
@@ -94,7 +104,10 @@ final class PonsSolver {
                 long move = options & column(c);
                 if (move == 0) continue;
                 int rank = Long.bitCount(winning(p | move, mask | move));
-                if (rank > priority) { priority = rank; next = move; }
+                if (rank > priority) {
+                    priority = rank;
+                    next = move;
+                }
             }
             options ^= next;
             int value = -search(p ^ mask, mask | next, n + 1, depth - 1, -beta, -alpha);
@@ -116,7 +129,10 @@ final class PonsSolver {
             long move = options & column(c);
             if (move == 0) continue;
             int value = -search(p ^ mask, mask | move, n + 1, depth - 1, -INF, -best);
-            if (value > best) { best = value; choice = c; }
+            if (value > best) {
+                best = value;
+                choice = c;
+            }
         }
         return choice;
     }
@@ -156,7 +172,9 @@ final class PonsSolver {
         final int[] scores;
         final int best, depth;
         Analysis(int[] scores, int best, int depth) {
-            this.scores = scores; this.best = best; this.depth = depth;
+            this.scores = scores;
+            this.best = best;
+            this.depth = depth;
         }
     }
     static final int ILLEGAL = Integer.MIN_VALUE;
@@ -185,7 +203,10 @@ final class PonsSolver {
                     int score = (move & wins) != 0 ? winScore(g.moves) :
                         -solver.search(p ^ mask, mask | move, g.moves + 1, depth - 1, -INF, INF);
                     scores[c] = score;
-                    if (score > value) { value = score; best = c; }
+                    if (score > value) {
+                        value = score;
+                        best = c;
+                    }
                 }
                 completed = new Analysis(scores, best, depth);
             }

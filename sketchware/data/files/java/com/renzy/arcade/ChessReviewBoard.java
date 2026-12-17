@@ -142,10 +142,22 @@ final class ChessReviewBoard extends View {
     private void drawQuality(Canvas canvas, float left, float top, float cell, int to) {
         int color = 0xff80b64a;
         String symbol = "✓";
-        if (quality.equals("Blunder")) { color = 0xffbd4541; symbol = "??"; }
-        else if (quality.equals("Mistake")) { color = 0xffd77e36; symbol = "?"; }
-        else if (quality.equals("Inaccuracy")) { color = 0xffb59829; symbol = "?!"; }
-        else if (quality.equals("Good")) { color = 0xff6595b3; symbol = "✓"; }
+        if (quality.equals("Blunder")) {
+            color = 0xffbd4541;
+            symbol = "??";
+        }
+        else if (quality.equals("Mistake")) {
+            color = 0xffd77e36;
+            symbol = "?";
+        }
+        else if (quality.equals("Inaccuracy")) {
+            color = 0xffb59829;
+            symbol = "?!";
+        }
+        else if (quality.equals("Good")) {
+            color = 0xff6595b3;
+            symbol = "✓";
+        }
         float x = left + (to % 8 + .80f) * cell;
         float y = top + (to / 8 + .20f) * cell;
         paint.setColor(color);

@@ -211,9 +211,15 @@ final class ChessReview {
         }
 
         public void close() {
-            try { send("quit"); } catch (IOException ignored) { }
+            try {
+                send("quit");
+                } catch (IOException ignored) {
+            }
             process.destroy();
-            try { input.close(); } catch (IOException ignored) { }
+            try {
+                input.close();
+                } catch (IOException ignored) {
+            }
         }
     }
 
