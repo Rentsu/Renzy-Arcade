@@ -38,14 +38,6 @@
 
 See the [build guide](docs/BUILD.md) to build from source.
 
-## Verification
-
-```bash
-bash tests/run_non_geometry_jvm.sh sketchware
-```
-
-18,099 JVM assertions passed. See the [test report](docs/TEST_REPORT.md) and [release notes](docs/RELEASE_NOTES.md) for scope and device-testing status.
-
 ## License
 
 [AGPL-3.0-or-later](LICENSE) · [Third-party notices](NOTICE.md) · [Distribution requirements](docs/LICENSING.md)
