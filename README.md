@@ -12,6 +12,12 @@
   <strong>v1.0</strong> · Java 8+ · Android 8.0+ · <a href="LICENSE">AGPL-3.0-or-later</a>
 </p>
 
+## Download
+
+**First public release:** December 20, 2026 (planned).
+
+[GitHub Releases](https://github.com/Rentsu/Renzy-Arcade/releases) — APK downloads will be listed here when published.
+
 ## Games
 
 | Strategy | Puzzle & Cards | Arcade |
@@ -28,17 +34,9 @@
 - Portable progress backups using `.rab`
 - Unified dark theme and responsive Android layouts
 
-## Build
+## Development
 
-Requires Sketchware Pro with the configured JBox2D dependency.
-
-```bash
-python3 tools/repack_swb.py
-```
-
-Import the resulting `RenzyArcade_v1.0_compact.swb` into Sketchware Pro, then build and sign your APK.
-
-The compact project excludes the Stockfish executable. The `readable_metadata/` directory is for inspection; the canonical project is in `sketchware/`.
+See the [build guide](docs/BUILD.md) to build from source.
 
 ## Verification
 
