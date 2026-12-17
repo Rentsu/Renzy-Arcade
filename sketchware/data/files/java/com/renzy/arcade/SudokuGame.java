@@ -32,8 +32,12 @@ final class SudokuGame implements java.io.Serializable {
 
     /** Only used after the portable codec has validated every field. */
     SudokuGame(int[] given,int[] solution,int[] cells,int[] notes,int moves,int hints) {
-        this.given=given.clone(); this.solution=solution.clone(); this.cells=cells.clone();
-        System.arraycopy(notes,0,this.notes,0,81); this.moves=moves; this.hints=hints;
+        this.given = given.clone();
+        this.solution = solution.clone();
+        this.cells = cells.clone();
+        System.arraycopy(notes, 0, this.notes, 0, 81);
+        this.moves = moves;
+        this.hints = hints;
     }
 
     boolean input(int i, int digit, boolean pencil) {
@@ -68,6 +72,12 @@ final class SudokuGame implements java.io.Serializable {
         return false;
     }
 
-    int filled() { int n = 0; for (int x : cells) if (x != 0) n++; return n; }
-    boolean solved() { return java.util.Arrays.equals(cells, solution); }
+    int filled() {
+        int n = 0;
+        for (int x : cells) if (x != 0) n++;
+        return n;
+    }
+    boolean solved() {
+        return java.util.Arrays.equals(cells, solution);
+    }
 }

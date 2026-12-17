@@ -9,7 +9,9 @@ import android.view.View;
 
 /** Scrubbable graph of recorded White-perspective engine scores. */
 final class ReviewGraph extends View {
-    interface Selection { void select(int ply); }
+    interface Selection {
+        void select(int ply);
+    }
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path line = new Path();
@@ -100,5 +102,7 @@ final class ReviewGraph extends View {
         return action == MotionEvent.ACTION_CANCEL || super.onTouchEvent(event);
     }
 
-    @Override public boolean performClick() { return super.performClick(); }
+    @Override public boolean performClick() {
+        return super.performClick();
+    }
 }

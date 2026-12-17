@@ -65,13 +65,18 @@ final class ArcadeDialogs {
         }
         text(page, "choices_cancel", "Back to games");
         ArcadeLayouts.view(page, "choices_cancel").setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { d.dismiss(); back.run(); }
+            public void onClick(View v) {
+                d.dismiss();
+                back.run();
+            }
         });
         d.setOnCancelListener(new android.content.DialogInterface.OnCancelListener() {
             public void onCancel(android.content.DialogInterface dialog) {
                 // Let the old dialog finish before showing the game picker again.
                 a.getWindow().getDecorView().post(new Runnable() {
-                    public void run() { if (!a.isFinishing() && !a.isDestroyed()) back.run(); }
+                    public void run() {
+                        if (!a.isFinishing() && !a.isDestroyed()) back.run();
+                    }
                 });
             }
         });
@@ -237,7 +242,9 @@ final class ArcadeDialogs {
                 if (user) holder.save();
             }
         });
-        TextView note = eloText(a, StockfishEngine.available(engine) ? "Engine file detected | Offline | Approximate rating":"Engine unavailable | You can still select a rating",
+        TextView note = eloText(a,
+                StockfishEngine.available(engine) ? "Engine file detected | Offline | Approximate rating"
+                :"Engine unavailable | You can still select a rating",
             12, StockfishEngine.available(engine) ? ArcadeStyle.MUTED:0xffffc078, false);
         note.setPadding(0, ArcadeStyle.dp(a, 10), 0, ArcadeStyle.dp(a, 8));
         panel.addView(note, new LinearLayout.LayoutParams(-1, -2));
@@ -258,8 +265,10 @@ final class ArcadeDialogs {
                 public void onClick(View v) {
                     holder.save();
                     if (!StockfishEngine.available(engine)) {
-                        info(a, "Stockfish unavailable", "The engine file is "+(!engine.isFile() ? "missing":"not executable")
-                            +".\nExpected: "+engine.getAbsolutePath()+"\nDevice ABIs: "+java.util.Arrays.toString(android.os.Build.SUPPORTED_ABIS)
+                        info(a, "Stockfish unavailable",
+                                "The engine file is "+(!engine.isFile() ? "missing":"not executable")
+                            +".\nExpected: "+engine.getAbsolutePath()+"\nDevice ABIs: "
+                                    +java.util.Arrays.toString(android.os.Build.SUPPORTED_ABIS)
                             +"\nCheck native library packaging and extraction. Classic AI remains available.");
                         return;
                     }
@@ -385,7 +394,8 @@ final class ArcadeDialogs {
         }
         if (tile>0 && String.valueOf(tile).length()>6)((TextView) ArcadeLayouts.view(page, "milestone_value"))
             .setTextSize(28);
-        text(page, "milestone_title", tile>0 ?(lifetimeBest ? "New personal best!":"New tile reached!"):(Integer.bitCount(flags)>1
+        text(page, "milestone_title",
+                tile>0 ?(lifetimeBest ? "New personal best!":"New tile reached!"):(Integer.bitCount(flags)>1
             ? "Achievements unlocked!":"Achievement unlocked!"));
         String message = ArcadeMilestones.message(flags);
         text(page, "milestone_message", flags == 0 ? "Keep going!":(tile>0 ? "Achievement unlocked\n\n":"")
@@ -442,7 +452,8 @@ final class ArcadeDialogs {
         heading.setTextColor(tone == ResultTone.Tone.SUCCESS ? ArcadeStyle.ACCENT :
             tone == ResultTone.Tone.LOSS ? 0xffffc078 : ArcadeStyle.FG);
         if (android.os.Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
-        text(page, "result_detail", result.detail.length() > 36 ? result.detail.replace(" · ", "\n").replace(" | ", "\n") : result.detail);
+        text(page, "result_detail", result.detail.length() > 36 ? result.detail.replace(" · ", "\n").replace(" | ",
+                "\n") : result.detail);
         String[] labels = {
             result.label1, result.label2, result.label3
         }, values = {
@@ -467,7 +478,8 @@ final class ArcadeDialogs {
                 v.setAutoSizeTextTypeUniformWithConfiguration(11, 23, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
             }
         }
-        text(page, "result_banner", result.banner.length() > 36 ? result.banner.replace(" · ", "\n").replace(" | ", "\n") : result.banner);
+        text(page, "result_banner", result.banner.length() > 36 ? result.banner.replace(" · ", "\n").replace(" | ",
+                "\n") : result.banner);
         ArcadeLayouts.view(page, "result_banner").setVisibility(result.banner.isEmpty() ? View.GONE:View.VISIBLE);
         // Back from a completed match means return to its mode selection.
         // Never simply dismiss: the underlying game is locked at its result.
@@ -516,7 +528,8 @@ final class ArcadeDialogs {
     private static void styleResultAction(View page, String id, boolean primary) {
         TextView v = ArcadeLayouts.view(page, id);
         int l = v.getPaddingLeft(), t = v.getPaddingTop(), r = v.getPaddingRight(), b = v.getPaddingBottom();
-        v.setBackgroundResource(ArcadeLayouts.id(page.getContext(), "drawable", primary ? "result29_primary" : "result29_secondary"));
+        v.setBackgroundResource(ArcadeLayouts.id(page.getContext(), "drawable",
+                primary ? "result29_primary" : "result29_secondary"));
         v.setPadding(l, t, r, b);
         v.setTextColor(primary ? ArcadeStyle.BG : ArcadeStyle.FG);
         v.setMinimumHeight(ArcadeStyle.dp(page.getContext(), 48));

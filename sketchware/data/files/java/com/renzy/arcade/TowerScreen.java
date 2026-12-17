@@ -29,11 +29,18 @@ final class TowerScreen {
     private int type = 0, rate = 1, sx = -1, sy = -1, rewardedWaves;
     private boolean paused, modal, recorded, historyRecorded;
     private long last, lastCheckpoint;
-    private String slot() { return ArcadeSessions.key("tower",g.map); }
-    private void checkpoint(SharedPreferences.Editor e) {
-        if(g.finished) e.remove(slot()); else ArcadeSessions.put(e,slot(),new SessionSnapshot(g,0,rewardedWaves,type,rate,sx,sy));
+    private String slot() {
+        return ArcadeSessions.key("tower", g.map);
     }
-    private void checkpoint() { SharedPreferences.Editor e=prefs.edit(); checkpoint(e); e.apply(); }
+    private void checkpoint(SharedPreferences.Editor e) {
+        if (g.finished) e.remove(slot());
+        else ArcadeSessions.put(e, slot(), new SessionSnapshot(g, 0, rewardedWaves, type, rate, sx, sy));
+    }
+    private void checkpoint() {
+        SharedPreferences.Editor e = prefs.edit();
+        checkpoint(e);
+        e.apply();
+    }
     private float debt;
     private String notice = "Select a node";
     TowerScreen(Activity a, LinearLayout root, SharedPreferences prefs, ArcadeProfile profile, int map,
@@ -47,7 +54,15 @@ final class TowerScreen {
         SessionSnapshot s=ArcadeSessions.read(prefs,ArcadeSessions.key("tower",map),TowerGame.class);
         TowerGame old=s==null?null:(TowerGame)s.game;
         g=old!=null && old.map==map && !old.finished?old:new TowerGame(map);
-        if(g==old) { rewardedWaves=s.extra(0); type=s.extra(1); rate=Math.max(1,s.extra(2)); sx=s.extra(3); sy=s.extra(4); paused=g.active; notice="Saved run restored."; }
+        if (g == old) {
+            rewardedWaves = s.extra(0);
+            type = s.extra(1);
+            rate = Math.max(1, s.extra(2));
+            sx = s.extra(3);
+            sy = s.extra(4);
+            paused = g.active;
+            notice = "Saved run restored.";
+        }
         art = new TowerArt(a, prefs.getBoolean("tower_sound_enabled", true));
         page = ArcadeLayouts.inflate(a, "arcade_tower_game", root);
         root.addView(page, new LinearLayout.LayoutParams(-1, -1));
@@ -110,7 +125,8 @@ final class TowerScreen {
                 if (t != null && g.sell(t)) {
                     art.play("sell");
                     sx = sy = -1;
-                    notice = "Node recycled."; checkpoint();
+                    notice = "Node recycled.";
+                    checkpoint();
                 }
                 refresh();
             }
@@ -144,7 +160,8 @@ final class TowerScreen {
                     art.play("wave");
                     paused = false;
                     last = 0;
-                    notice = "Wave active"; checkpoint();
+                    notice = "Wave active";
+                    checkpoint();
                     refresh();
                 }
             }
@@ -156,10 +173,13 @@ final class TowerScreen {
                 if (modal || g.finished) return;
                 paused = g.active;
                 refresh();
-                ArcadeDialogs.choices(a, "Settings", TowerGame.MAPS[g.map], new String[]{art.enabled ? "Sound: ON (toggle)" : "Sound: OFF (toggle)", "How to play"}, new ArcadeDialogs.Pick() {
+                ArcadeDialogs.choices(a, "Settings", TowerGame.MAPS[g.map],
+                        new String[]{art.enabled ? "Sound: ON (toggle)" : "Sound: OFF (toggle)", "How to play"},
+                        new ArcadeDialogs.Pick() {
                     public void selected(int n) {
                         if (n == 0) sound.performClick();
-                        else ArcadeDialogs.info(a, "How to play", "Protect the relay for 12 waves.\nPulse: fast. Frost: slows. Prism: high power.\nTap an empty tile to place a node. Tap an existing node to upgrade or recycle it. Recycled nodes return 70% of invested energy. Start each wave when ready. Resume after reading this guide.");
+                        else ArcadeDialogs.info(a, "How to play",
+                                "Protect the relay for 12 waves.\nPulse: fast. Frost: slows. Prism: high power.\nTap an empty tile to place a node. Tap an existing node to upgrade or recycle it. Recycled nodes return 70% of invested energy. Start each wave when ready. Resume after reading this guide.");
                     }
                 });
             }
@@ -181,7 +201,8 @@ final class TowerScreen {
         });
     }
     private void style(TextView t, int color, boolean active) {
-        String name = active ?(color == COLORS[1] ? "td_panel_blue":color == COLORS[2] ? "td_panel_yellow":"td_panel_green"):"td_panel_grey";
+        String name = active ?(color == COLORS[1] ? "td_panel_blue":color == COLORS[2] ? "td_panel_yellow"
+                :"td_panel_green"):"td_panel_grey";
         if (!name.equals(t.getTag())) {
             android.graphics.drawable.Drawable d = art.drawable(name);
             if (d == null) {
@@ -232,7 +253,8 @@ final class TowerScreen {
         modal = true;
         last = 0;
         debt = 0;
-        art.stop(); checkpoint();
+        art.stop();
+        checkpoint();
         refresh();
         ArcadeDialogs.pauseGame(a,
             "Your tower layout and wave progress are saved.",
@@ -262,7 +284,8 @@ final class TowerScreen {
             art.play("place");
             sx = x;
             sy = y;
-            notice = TowerGame.TYPES[type]+" placed."; checkpoint();
+            notice = TowerGame.TYPES[type]+" placed.";
+            checkpoint();
         } else {
             art.play("error");
             sx = sy = -1;
@@ -289,7 +312,8 @@ final class TowerScreen {
             ArcadeHistory.record(prefs, e, profile, "tower", GameHistory.run(g.won, false), TowerGame.MAPS[g.map],
                 g.won ? "Relay secured" : "Core depleted", g.score+" pts · "+g.cleared+" / "+TowerGame.WAVES+" waves");
         }
-        checkpoint(e); e.apply();
+        checkpoint(e);
+        e.apply();
         if (!g.finished && (flags != 0 || DapithayaDialog.pending(a))) {
             modal = true;
             if (flags == 0) {
@@ -391,7 +415,13 @@ final class TowerScreen {
                             if (isAttachedToWindow()) result();
                         }
                     });
-                } else { if(now-lastCheckpoint>=1000) {lastCheckpoint=now; checkpoint();} if (++update%8 == 0) refresh(); }
+                } else {
+                    if (now-lastCheckpoint >= 1000) {
+                        lastCheckpoint = now;
+                        checkpoint();
+                    }
+                    if (++update%8 == 0) refresh();
+                }
             } else {
                 last = 0;
                 debt = 0;
@@ -461,7 +491,8 @@ final class TowerScreen {
             last = 0;
             debt = 0;
             if (!f && g.active && !modal && !g.finished) {
-                paused = true; checkpoint();
+                paused = true;
+                checkpoint();
                 refresh();
             }
             if (f) invalidate();

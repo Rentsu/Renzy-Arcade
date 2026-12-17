@@ -84,37 +84,60 @@ public final class GeometryGame {
     // Beat-authored courses. Leave a recovery gap after each portal.
     private void buildLevel() {
         if (level == 0) {
-            spike(4, 1); spike(7, 2); spike(10, 1);
+            spike(4, 1);
+            spike(7, 2);
+            spike(10, 1);
             add(BLOCK, 13*beat, 0, 48, 28);
-            spike(16, 2); spike(19, 1);
+            spike(16, 2);
+            spike(19, 1);
             add(PAD, 21*beat+30, 0, 24, 7);
-            spike(22, 2); spike(25, 1);
+            spike(22, 2);
+            spike(25, 1);
             add(BLOCK, 28*beat, 0, 48, 34);
-            spike(31, 2); spike(34, 3); spike(37, 1);
+            spike(31, 2);
+            spike(34, 3);
+            spike(37, 1);
         } else if (level == 1) {
-            spike(4, 2); spike(7, 3);
+            spike(4, 2);
+            spike(7, 3);
             add(BLOCK, 10*beat, 0, 48, 32);
             spike(13, 2);
             add(PAD, 15*beat+30, 0, 24, 7);
-            spike(16, 2); spike(19, 2);
+            spike(16, 2);
+            spike(19, 2);
             portal(22, Mode.SHIP);
-            gate(25, 70, 38); gate(27, 100, 25);
-            gate(29, 45, 82); gate(31, 24, 105);
-            gate(33, 65, 60); gate(35, 90, 32);
+            gate(25, 70, 38);
+            gate(27, 100, 25);
+            gate(29, 45, 82);
+            gate(31, 24, 105);
+            gate(33, 65, 60);
+            gate(35, 90, 32);
             portal(38, Mode.CUBE);
-            spike(41, 3); spike(44, 2); spike(46, 1);
+            spike(41, 3);
+            spike(44, 2);
+            spike(46, 1);
         } else {
-            spike(4, 3); spike(7, 2);
+            spike(4, 3);
+            spike(7, 2);
             add(BLOCK, 10*beat, 0, 52, 38);
-            spike(13, 3); add(ORB, 13*beat+30, 70, 16, 16);
-            spike(16, 2); portal(19, Mode.WAVE);
-            gate(22, 70, 45); gate(24, 95, 25);
-            gate(26, 35, 95); gate(28, 75, 50);
-            gate(30, 100, 25); gate(32, 30, 100);
-            gate(34, 75, 55); portal(37, Mode.SHIP);
-            gate(40, 75, 45); gate(42, 35, 95);
-            gate(44, 90, 30); portal(47, Mode.CUBE);
-            spike(50, 3); spike(53, 2);
+            spike(13, 3);
+            add(ORB, 13*beat+30, 70, 16, 16);
+            spike(16, 2);
+            portal(19, Mode.WAVE);
+            gate(22, 70, 45);
+            gate(24, 95, 25);
+            gate(26, 35, 95);
+            gate(28, 75, 50);
+            gate(30, 100, 25);
+            gate(32, 30, 100);
+            gate(34, 75, 55);
+            portal(37, Mode.SHIP);
+            gate(40, 75, 45);
+            gate(42, 35, 95);
+            gate(44, 90, 30);
+            portal(47, Mode.CUBE);
+            spike(50, 3);
+            spike(53, 2);
         }
     }
     private Body staticBody(float x, float y) {
@@ -183,26 +206,47 @@ public final class GeometryGame {
     static final class Snapshot implements java.io.Serializable {
         private static final long serialVersionUID=1L;
         int level, mode, state, attempts, jumps, beatNumber, checkpointMode;
-        boolean practice; boolean[] used;
+        boolean practice;
+        boolean[] used;
         float x,y,vx,vy,checkpoint,rotation;
     }
     Snapshot snapshot() {
-        Snapshot s=new Snapshot(); s.level=level; s.practice=practice; s.mode=mode.ordinal(); s.state=state.ordinal();
-        s.attempts=attempts; s.jumps=jumps; s.beatNumber=beatNumber; s.checkpointMode=checkpointMode.ordinal();
-        s.x=player.getPosition().x; s.y=player.getPosition().y;
-        s.vx=player.getLinearVelocity().x; s.vy=player.getLinearVelocity().y;
-        s.checkpoint=checkpoint; s.rotation=rotation; s.used=used.clone(); return s;
+        Snapshot s = new Snapshot();
+        s.level = level;
+        s.practice = practice;
+        s.mode = mode.ordinal();
+        s.state = state.ordinal();
+        s.attempts = attempts;
+        s.jumps = jumps;
+        s.beatNumber = beatNumber;
+        s.checkpointMode = checkpointMode.ordinal();
+        s.x = player.getPosition().x;
+        s.y = player.getPosition().y;
+        s.vx = player.getLinearVelocity().x;
+        s.vy = player.getLinearVelocity().y;
+        s.checkpoint = checkpoint;
+        s.rotation = rotation;
+        s.used = used.clone();
+        return s;
     }
     static GeometryGame restore(Snapshot s) {
         GeometryGame g=new GeometryGame(s.level,s.practice);
         if(s.state<0 || s.state>1 || s.used.length!=g.items.size() || s.mode<0 || s.mode>=Mode.values().length
             || s.checkpointMode<0 || s.checkpointMode>=Mode.values().length || Float.isNaN(s.x) || Float.isNaN(s.y)
-            || Float.isInfinite(s.x) || Float.isInfinite(s.y)) throw new IllegalArgumentException("Invalid geometry save");
+            || Float.isInfinite(s.x)
+                    || Float.isInfinite(s.y)) throw new IllegalArgumentException("Invalid geometry save");
         g.reset(s.x*UNIT-SIZE/2f,Mode.values()[s.mode]);
-        g.player.setTransform(new Vec2(s.x,s.y),0); g.player.setLinearVelocity(new Vec2(s.vx,s.vy));
-        g.state=State.values()[s.state]; g.used=s.used.clone(); g.checkpoint=s.checkpoint;
-        g.checkpointMode=Mode.values()[s.checkpointMode]; g.rotation=s.rotation; g.attempts=s.attempts;
-        g.jumps=s.jumps; g.beatNumber=s.beatNumber; return g;
+        g.player.setTransform(new Vec2(s.x, s.y), 0);
+        g.player.setLinearVelocity(new Vec2(s.vx, s.vy));
+        g.state = State.values()[s.state];
+        g.used = s.used.clone();
+        g.checkpoint = s.checkpoint;
+        g.checkpointMode = Mode.values()[s.checkpointMode];
+        g.rotation = s.rotation;
+        g.attempts = s.attempts;
+        g.jumps = s.jumps;
+        g.beatNumber = s.beatNumber;
+        return g;
     }
     private void hit(Contact c) {
         Fixture a = c.getFixtureA(), b = c.getFixtureB();
@@ -323,7 +367,8 @@ public final class GeometryGame {
                 used[n] = true;
                 boost(430);
                 vy = 430;
-            } else if (i.kind == ORB && mode == Mode.CUBE && pressed && Math.abs(px-(i.x+i.w/2))<32 && Math.abs(centerY()
+            } else if (i.kind == ORB && mode == Mode.CUBE && pressed && Math.abs(px-(i.x+i.w/2))<32
+                    && Math.abs(centerY()
                 -(i.y+i.h/2))<42) {
                 used[n] = true;
                 boost(370);

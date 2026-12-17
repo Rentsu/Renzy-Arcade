@@ -109,9 +109,13 @@ final class ArcadeStyle {
         int chessId = c.getResources().getIdentifier("chess_root", "id", c.getPackageName());
         boolean chess = chessId != 0 && root.findViewById(chessId) != null;
         boolean gameplay = chess;
-        for (String name : new String[]{"puzzle_root", "line_root", "sudoku_root", "solitaire_root", "rush_root", "rhythm_root", "tower_root"}) {
+        for (String name : new String[]{"puzzle_root", "line_root", "sudoku_root", "solitaire_root", "rush_root",
+                "rhythm_root", "tower_root"}) {
             int id = c.getResources().getIdentifier(name, "id", c.getPackageName());
-            if (id != 0 && root.findViewById(id) != null) { gameplay = true; break; }
+            if (id != 0 && root.findViewById(id) != null) {
+                gameplay = true;
+                break;
+            }
         }
         int horizontal = chess ? 0 : dp(c, gameplay ? 4 : 16);
         int vertical = dp(c, gameplay ? 4 : 8);

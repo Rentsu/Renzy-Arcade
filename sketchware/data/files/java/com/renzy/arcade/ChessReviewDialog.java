@@ -54,8 +54,14 @@ final class ChessReviewDialog {
     private boolean playing;
     private final Runnable tick = new Runnable() {
         public void run() {
-            if (!visible() || !playing) { stopPlaying(); return; }
-            if (ply >= moves.size()) { stopPlaying(); return; }
+            if (!visible() || !playing) {
+                stopPlaying();
+                return;
+            }
+            if (ply >= moves.size()) {
+                stopPlaying();
+                return;
+            }
             select(ply + 1);
             if (ply >= moves.size()) stopPlaying();
             else handler.postDelayed(this, 950);
@@ -134,14 +140,18 @@ final class ChessReviewDialog {
         LinearLayout header = row();
         header.addView(icon(ReviewIcons.CLOSE, "Close review",
             new View.OnClickListener() {
-                public void onClick(View v) { dialog.dismiss(); }
+                public void onClick(View v) {
+                    dialog.dismiss();
+                }
             }), new LinearLayout.LayoutParams(dp(48), dp(48)));
         TextView title = text("Game Review", 18, FG, true);
         title.setGravity(Gravity.CENTER);
         header.addView(title, new LinearLayout.LayoutParams(0, -1, 1));
         summary = icon(ReviewIcons.SUMMARY, "Match summary",
             new View.OnClickListener() {
-                public void onClick(View v) { if (report != null) showSummary(); }
+                public void onClick(View v) {
+                    if (report != null) showSummary();
+                }
             });
         enabled(summary, false);
         header.addView(summary, new LinearLayout.LayoutParams(dp(48), dp(48)));
@@ -299,10 +309,18 @@ final class ChessReviewDialog {
         detail.setEllipsize(TextUtils.TruncateAt.END);
         compare.addView(detail, new LinearLayout.LayoutParams(0, -2, 1));
         beforeButton = icon(ReviewIcons.BEFORE, "Before move", new View.OnClickListener() {
-            public void onClick(View v) { stopPlaying(); mode = mode == 1 ? 0 : 1; refresh(); }
+            public void onClick(View v) {
+                stopPlaying();
+                mode = mode == 1 ? 0 : 1;
+                refresh();
+            }
         });
         bestButton = icon(ReviewIcons.BEST, "Best move", new View.OnClickListener() {
-            public void onClick(View v) { stopPlaying(); mode = mode == 2 ? 0 : 2; refresh(); }
+            public void onClick(View v) {
+                stopPlaying();
+                mode = mode == 2 ? 0 : 2;
+                refresh();
+            }
         });
         compare.addView(beforeButton, new LinearLayout.LayoutParams(dp(44), dp(44)));
         compare.addView(bestButton, new LinearLayout.LayoutParams(dp(44), dp(44)));
@@ -339,7 +357,10 @@ final class ChessReviewDialog {
             controls.addView(recent, new LinearLayout.LayoutParams(-1, dp(30)));
         }
         graph = new ReviewGraph(activity, report, moves.size(), new ReviewGraph.Selection() {
-            public void select(int value) { stopPlaying(); ChessReviewDialog.this.select(value); }
+            public void select(int value) {
+                stopPlaying();
+                ChessReviewDialog.this.select(value);
+            }
         });
         graph.setBackground(ArcadeStyle.panel(activity, PANEL, PANEL, 8));
         if (wide) controls.addView(graph, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -351,23 +372,37 @@ final class ChessReviewDialog {
         timeline.setContentDescription("Select move in game history");
         timeline.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
-                if (fromUser && !updating) { stopPlaying(); select(value); }
+                if (fromUser && !updating) {
+                    stopPlaying();
+                    select(value);
+                }
             }
-            public void onStartTrackingTouch(SeekBar bar) { stopPlaying(); }
+            public void onStartTrackingTouch(SeekBar bar) {
+                stopPlaying();
+            }
             public void onStopTrackingTouch(SeekBar bar) { }
         });
         controls.addView(timeline, new LinearLayout.LayoutParams(-1, dp(30)));
 
         LinearLayout navigation = row();
         first = icon(ReviewIcons.FIRST, "First position", new View.OnClickListener() {
-            public void onClick(View v) { stopPlaying(); select(0); }
+            public void onClick(View v) {
+                stopPlaying();
+                select(0);
+            }
         });
         previous = icon(ReviewIcons.LEFT, "Previous move", new View.OnClickListener() {
-            public void onClick(View v) { stopPlaying(); select(ply - 1); }
+            public void onClick(View v) {
+                stopPlaying();
+                select(ply - 1);
+            }
         });
         autoplay = icon(ReviewIcons.PLAY, "Autoplay", new View.OnClickListener() {
             public void onClick(View v) {
-                if (playing) { stopPlaying(); return; }
+                if (playing) {
+                    stopPlaying();
+                    return;
+                }
                 if (ply >= moves.size()) select(0);
                 playing = true;
                 autoplay.setImageDrawable(new ReviewIcons(ReviewIcons.PAUSE, dp(24)));
@@ -378,10 +413,16 @@ final class ChessReviewDialog {
         autoplay.setColorFilter(0xff182213);
         ArcadeStyle.clickable(autoplay, 0xff9ac75e, 0xff9ac75e, 22);
         next = icon(ReviewIcons.RIGHT, "Next move", new View.OnClickListener() {
-            public void onClick(View v) { stopPlaying(); select(ply + 1); }
+            public void onClick(View v) {
+                stopPlaying();
+                select(ply + 1);
+            }
         });
         last = icon(ReviewIcons.LAST, "Final position", new View.OnClickListener() {
-            public void onClick(View v) { stopPlaying(); select(moves.size()); }
+            public void onClick(View v) {
+                stopPlaying();
+                select(moves.size());
+            }
         });
         for (ImageButton button : new ImageButton[] {first, previous, autoplay, next, last}) {
             addIcon(navigation, button);
@@ -441,7 +482,10 @@ final class ChessReviewDialog {
             if (cell == null) continue;
             int index = Math.max(1, ply - 1) + i;
             enabled(cell, index <= total);
-            if (index > total) { cell.setText("—"); continue; }
+            if (index > total) {
+                cell.setText("—");
+                continue;
+            }
             String number = ((index + 1) / 2) + (index % 2 == 1 ? ". " : "... ");
             cell.setText(number + labels[index - 1]);
             cell.setTextColor(index == ply ? ACCENT : FG);
@@ -532,7 +576,8 @@ final class ChessReviewDialog {
             int w = 0, b = 0;
             for (ChessReview.Entry e : report.entries) {
                 if (!quality.equals(e.quality)) continue;
-                if (e.side == 1) w++; else b++;
+                if (e.side == 1) w++;
+                else b++;
             }
             LinearLayout line = row();
             TextView white = text(String.valueOf(w), 16, 0xff44413b, true);

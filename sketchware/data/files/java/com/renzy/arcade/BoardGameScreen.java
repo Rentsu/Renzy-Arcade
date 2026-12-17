@@ -35,7 +35,9 @@ final class BoardGameScreen {
     private boolean paused, closed, resultShown;
     private int generation;
     private final java.util.ArrayList<Integer> history = new java.util.ArrayList<Integer>();
-    private String slot() { return ArcadeSessions.key(key, difficulty); }
+    private String slot() {
+        return ArcadeSessions.key(key, difficulty);
+    }
     private void checkpoint(SharedPreferences.Editor e) {
         int[] moves = new int[history.size()];
         for (int i=0;i<moves.length;i++) moves[i]=history.get(i);
@@ -48,9 +50,15 @@ final class BoardGameScreen {
         if(stored.connect!=connect || stored.outcome()!=0) return false;
         for(int m:s.extra) if(!replay.play(m)) return false;
         if(replay.moves!=stored.moves || !java.util.Arrays.equals(replay.cells,stored.cells)) return false;
-        g=replay; review=connect?new ConnectReview():null;
-        for(int m:s.extra) { history.add(m); if(review!=null) review.append(m); }
-        refresh(); queueAI(); return true;
+        g = replay;
+        review = connect?new ConnectReview():null;
+        for (int m:s.extra) {
+            history.add(m);
+            if (review != null) review.append(m);
+        }
+        refresh();
+        queueAI();
+        return true;
     }
 
     BoardGameScreen(Activity a, LinearLayout root, SharedPreferences prefs, ArcadeProfile profile,
@@ -75,10 +83,14 @@ final class BoardGameScreen {
         board = new Board();
         ((LinearLayout) v("line_board")).addView(board, new LinearLayout.LayoutParams(-1, -1));
         icon("line_back", "bg_arrow_left", "Back", new Runnable() {
-            public void run() { pause(); }
+            public void run() {
+                pause();
+            }
         });
         icon("line_pause", "bg_pause", "Pause", new Runnable() {
-            public void run() { pause(); }
+            public void run() {
+                pause();
+            }
         });
         v("line_rules").setVisibility(View.GONE);
         score.setVisibility(View.GONE);
@@ -87,18 +99,26 @@ final class BoardGameScreen {
         mode.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
                 String[] levels = {"Local 2 player", "Easy AI", "Normal AI", "Hard AI"};
-                ArcadeDialogs.info(BoardGameScreen.this.a, "Settings", levels[difficulty] + (connect && difficulty > 0 ? " / Pons" : "")
+                ArcadeDialogs.info(BoardGameScreen.this.a, "Settings",
+                        levels[difficulty] + (connect && difficulty > 0 ? " / Pons" : "")
                     + "\n\nWins: " + prefs.getLong(key + "_wins", 0) + " · Draws: " + prefs.getLong(key + "_draws", 0)
                     + " · Losses: " + prefs.getLong(key + "_losses", 0) + "\n\nHow to play\n"
-                    + (connect ? "Tap a column to drop a token. Connect four to win." : "Tap an empty square. Get three in a row to win."));
+                    + (connect ? "Tap a column to drop a token. Connect four to win."
+                            : "Tap an empty square. Get three in a row to win."));
             }
         });
         if (!restore()) start();
         ArcadeStyle.enter(page);
     }
-    private <T extends View> T v(String id) { return ArcadeLayouts.view(page, id); }
-    private int dp(float n) { return ArcadeStyle.dp(a, n); }
-    private boolean attached() { return !closed && page.getParent() == root && !a.isFinishing() && !a.isDestroyed(); }
+    private <T extends View> T v(String id) {
+        return ArcadeLayouts.view(page, id);
+    }
+    private int dp(float n) {
+        return ArcadeStyle.dp(a, n);
+    }
+    private boolean attached() {
+        return !closed && page.getParent() == root && !a.isFinishing() && !a.isDestroyed();
+    }
     private void icon(String id, String asset, String description, final Runnable action) {
         TextView t = v(id);
         t.setText("");
@@ -108,7 +128,9 @@ final class BoardGameScreen {
         t.setPadding(0, dp(10), 0, 0);
         t.setContentDescription(description);
         t.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View view) { action.run(); }
+            public void onClick(View view) {
+                action.run();
+            }
         });
         ArcadeStyle.clickable(t, ArcadeStyle.PANEL, ArcadeStyle.PANEL, 12);
     }
@@ -121,7 +143,9 @@ final class BoardGameScreen {
         resultShown = false;
         paused = false;
         profile.gamesStarted = ArcadeProfile.add(profile.gamesStarted, 1);
-        SharedPreferences.Editor e=prefs.edit().putLong("started",profile.gamesStarted); checkpoint(e); e.apply();
+        SharedPreferences.Editor e = prefs.edit().putLong("started", profile.gamesStarted);
+        checkpoint(e);
+        e.apply();
         refresh();
     }
     private void refresh() {
@@ -132,7 +156,8 @@ final class BoardGameScreen {
             + "    L " + prefs.getLong(key + "_losses", 0));
         int out = g.outcome();
         String who = difficulty > 0 ? (g.turn == 1 ? "Your turn" : "AI thinking") : "Player " + g.turn + "'s turn";
-        status.setText(paused ? "Paused" : out == 3 ? "Draw" : out > 0 ? (difficulty == 0 ? "Player " + out + " wins" : out == 1 ? "Victory" : "Defeat") : who);
+        status.setText(paused ? "Paused" : out == 3 ? "Draw" : out > 0 ? (difficulty == 0 ? "Player " + out + " wins"
+                : out == 1 ? "Victory" : "Defeat") : who);
         status.setTextColor(g.turn == 1 ? 0xffb9f66c : 0xfff9c96a);
         board.invalidate();
     }
@@ -142,7 +167,8 @@ final class BoardGameScreen {
         task = null;
     }
     private void queueAI() {
-        if (!attached() || !board.hasWindowFocus() || paused || difficulty == 0 || g.turn != 2 || g.outcome() != 0 || task != null) return;
+        if (!attached() || !board.hasWindowFocus() || paused || difficulty == 0 || g.turn != 2 || g.outcome() != 0
+                || task != null) return;
         final BoardGame snapshot = g.copy();
         final int token = generation;
         task = worker.submit(new Runnable() {
@@ -166,14 +192,23 @@ final class BoardGameScreen {
         }
         profile.totalMoves = ArcadeProfile.add(profile.totalMoves, 1);
         SharedPreferences.Editor e=prefs.edit().putLong("moves",profile.totalMoves);
-        if(g.outcome()==0) { checkpoint(e); e.apply(); }
+        if (g.outcome() == 0) {
+            checkpoint(e);
+            e.apply();
+        }
         refresh();
         if (g.outcome() != 0) finish();
-        else { GamePolish.sound(a, prefs, "ch53_move"); queueAI(); }
+        else {
+            GamePolish.sound(a, prefs, "ch53_move");
+            queueAI();
+        }
     }
     private void pause() {
         if (!attached() || paused) return;
-        if (g.outcome() != 0) { leave(lobby); return; }
+        if (g.outcome() != 0) {
+            leave(lobby);
+            return;
+        }
         paused = true;
         cancelAI();
         refresh();
@@ -185,7 +220,9 @@ final class BoardGameScreen {
                 queueAI();
             }
         }, new Runnable() {
-            public void run() { leave(lobby); }
+            public void run() {
+                leave(lobby);
+            }
         });
     }
     private void leave(Runnable target) {
@@ -218,20 +255,30 @@ final class BoardGameScreen {
         }
         ArcadeHistory.record(prefs, e, profile, key, GameHistory.competitive(out, difficulty > 0),
             new String[]{"Local", "Easy AI", "Normal AI", "Hard AI"}[difficulty],
-            out == 3 ? "Draw" : difficulty > 0 ? (out == 1 ? "Victory" : "Defeat") : "Player "+out+" wins", g.moves+" moves");
+            out == 3 ? "Draw" : difficulty > 0 ? (out == 1 ? "Victory" : "Defeat") : "Player "+out+" wins",
+                    g.moves+" moves");
         e.apply();
         refresh();
-        String outcome = out == 3 ? "Draw" : difficulty > 0 ? (out == 1 ? "Victory" : "Defeat") : "Player " + out + " wins";
+        String outcome = out == 3 ? "Draw" : difficulty > 0 ? (out == 1 ? "Victory" : "Defeat") : "Player " + out
+                + " wins";
         ArcadeResults r = ArcadeResults.board(outcome, title, g.moves,
             difficulty == 0 ? "Local" : "AI", xp, flags);
         ArcadeDialogs.result(a, r, "arcade_" + key, "Play again", new Runnable() {
-            public void run() { if (attached()) start(); }
+            public void run() {
+                if (attached()) start();
+            }
         }, new Runnable() {
-            public void run() { leave(home); }
+            public void run() {
+                leave(home);
+            }
         }, new Runnable() {
-            public void run() { leave(lobby); }
+            public void run() {
+                leave(lobby);
+            }
         }, connect ? new Runnable() {
-            public void run() { if (attached()) ConnectReviewDialog.show(a, review, difficulty); }
+            public void run() {
+                if (attached()) ConnectReviewDialog.show(a, review, difficulty);
+            }
         } : null);
     }
     private final class Board extends View {
@@ -241,11 +288,16 @@ final class BoardGameScreen {
         private float cell, left, top;
         Board() {
             super(BoardGameScreen.this.a);
-            x = bmp("bg_x"); o = bmp("bg_o"); red = bmp("bg_token_red"); yellow = bmp("bg_token_yellow");
+            x = bmp("bg_x");
+            o = bmp("bg_o");
+            red = bmp("bg_token_red");
+            yellow = bmp("bg_token_yellow");
             setContentDescription(title + " interactive board");
             setFocusable(true);
         }
-        private Bitmap bmp(String name) { return ArcadeBitmapCache.get(getResources(), ArcadeLayouts.id(a, "drawable", name), true); }
+        private Bitmap bmp(String name) {
+            return ArcadeBitmapCache.get(getResources(), ArcadeLayouts.id(a, "drawable", name), true);
+        }
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
             if (g == null) return;
@@ -297,7 +349,10 @@ final class BoardGameScreen {
             }
             return true;
         }
-        public boolean performClick() { super.performClick(); return true; }
+        public boolean performClick() {
+            super.performClick();
+            return true;
+        }
         @Override public void onWindowFocusChanged(boolean focused) {
             super.onWindowFocusChanged(focused);
             if (!attached() || g == null || BoardGameScreen.this.board != this) return;

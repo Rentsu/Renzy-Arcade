@@ -10,7 +10,9 @@ import android.util.LruCache;
 final class ArcadeBitmapCache {
     static final int MAX_BYTES = 8 * 1024 * 1024;
     private static final LruCache<Long, Bitmap> CACHE = new LruCache<Long, Bitmap>(MAX_BYTES) {
-        @Override protected int sizeOf(Long key, Bitmap value) { return value.getAllocationByteCount(); }
+        @Override protected int sizeOf(Long key, Bitmap value) {
+            return value.getAllocationByteCount();
+        }
     };
     private static Resources resources;
     private static Configuration configuration;
@@ -19,7 +21,8 @@ final class ArcadeBitmapCache {
     static synchronized Bitmap get(Resources res, int id, boolean scaled) {
         if (id == 0) return null;
         int dpi = res.getDisplayMetrics().densityDpi;
-        if (resources != res || configuration == null || !configuration.equals(res.getConfiguration()) || density != dpi) {
+        if (resources != res || configuration == null || !configuration.equals(res.getConfiguration())
+                || density != dpi) {
             CACHE.evictAll();
             resources = res;
             configuration = new Configuration(res.getConfiguration());

@@ -21,8 +21,12 @@ final class RhythmScreen {
     private TextView progress, status, start, pause;
     private final ArcadeBeatAudio audio;
     private long lastHud, lastCheckpoint;
-    private String slot() { return ArcadeSessions.key("rhythm",ArcadeSessions.runMode(level,practice)); }
-    private void checkpoint() { if(!g.finished) ArcadeSessions.save(prefs,slot(),new SessionSnapshot(g,g.time,runFlags)); }
+    private String slot() {
+        return ArcadeSessions.key("rhythm", ArcadeSessions.runMode(level, practice));
+    }
+    private void checkpoint() {
+        if (!g.finished) ArcadeSessions.save(prefs, slot(), new SessionSnapshot(g, g.time, runFlags));
+    }
     private long anchor, base;
     private int lastBeat = Integer.MIN_VALUE, runFlags;
     private boolean running, modal, saved, muted, resultShown;
@@ -41,7 +45,14 @@ final class RhythmScreen {
         audio = new ArcadeBeatAudio(a);
         g = new RhythmGame(level, practice);
         SessionSnapshot s=ArcadeSessions.read(prefs,slot(),RhythmGame.class);
-        if(s!=null) { RhythmGame prior=(RhythmGame)s.game; if(prior.level==level && prior.practice==practice && !prior.finished) {g=prior;base=g.time;runFlags=s.extra(0);} }
+        if (s != null) {
+            RhythmGame prior = (RhythmGame)s.game;
+            if (prior.level == level && prior.practice == practice && !prior.finished) {
+                g = prior;
+                base = g.time;
+                runFlags = s.extra(0);
+            }
+        }
         page = ArcadeLayouts.inflate(a, "arcade_rhythm_game", root);
         root.addView(page, new LinearLayout.LayoutParams(-1, -1));
         ArcadeStyle.screenPadding(root);
@@ -86,10 +97,19 @@ final class RhythmScreen {
                 if (modal) return;
                 freeze();
                 refresh();
-                ArcadeDialogs.choices(a, "Settings", (practice ? "Practice" : "Normal") + " · " + RhythmGame.BPM[level] + " BPM", new String[]{muted ? "Sound: OFF (toggle)" : "Sound: ON (toggle)", "How to play"}, new ArcadeDialogs.Pick() {
+                ArcadeDialogs.choices(a, "Settings",
+                        (practice ? "Practice" : "Normal") + " · " + RhythmGame.BPM[level] + " BPM",
+                        new String[]{muted ? "Sound: OFF (toggle)" : "Sound: ON (toggle)", "How to play"},
+                        new ArcadeDialogs.Pick() {
                     public void selected(int n) {
-                        if (n == 0) { muted = !muted; prefs.edit().putBoolean("rhythm_muted", muted).apply(); if (muted) audio.stop(); refresh(); }
-                        else ArcadeDialogs.info(a, "How to play", "Tap a lane when its note reaches the lime line.\nPerfect: ±65 ms. Good: ±140 ms.\nMisses reset combo. Get 60% accuracy to clear. Practice does not save records or earn XP.");
+                        if (n == 0) {
+                            muted = !muted;
+                            prefs.edit().putBoolean("rhythm_muted", muted).apply();
+                            if (muted) audio.stop();
+                            refresh();
+                        }
+                        else ArcadeDialogs.info(a, "How to play",
+                                "Tap a lane when its note reaches the lime line.\nPerfect: ±65 ms. Good: ±140 ms.\nMisses reset combo. Get 60% accuracy to clear. Practice does not save records or earn XP.");
                     }
                 });
             }
@@ -141,7 +161,8 @@ final class RhythmScreen {
             base = g.time;
             running = false;
         }
-        audio.stop(); checkpoint();
+        audio.stop();
+        checkpoint();
     }
     private void sound(int beat) {
         if (!muted) audio.play(beat%4 == 0 ? 0:1, .8f);
@@ -176,7 +197,10 @@ final class RhythmScreen {
             return;
         }
         long wall = SystemClock.uptimeMillis();
-        if (wall-lastCheckpoint >= 1000) { lastCheckpoint=wall; checkpoint(); }
+        if (wall-lastCheckpoint >= 1000) {
+            lastCheckpoint = wall;
+            checkpoint();
+        }
         if (wall-lastHud >= 100) {
             lastHud = wall;
             refresh();
@@ -203,8 +227,15 @@ final class RhythmScreen {
                 }
             });
         }
-        if (g.finished) { freeze(); modal=true; recordResult(); finish(); return; }
-        checkpoint(); refresh();
+        if (g.finished) {
+            freeze();
+            modal = true;
+            recordResult();
+            finish();
+            return;
+        }
+        checkpoint();
+        refresh();
     }
     private void recordResult() {
         if (saved) return;
@@ -230,8 +261,10 @@ final class RhythmScreen {
                 prefs.getInt("rhythm_combo", 0))).putInt("rhythm_clears", mask).putInt("rhythm_flags",
                 profile.rhythmFlags).putLong("xp", profile.xp);
         }
-        ArcadeHistory.record(prefs, e, profile, "rhythm", GameHistory.run(g.cleared(), practice), RhythmGame.LEVELS[level]+(practice ? " · Practice" : " · Normal"),
-            g.cleared() ? "Chart cleared" : "Game over", g.score+" pts · "+g.accuracy()+"% accuracy · Grade "+g.grade());
+        ArcadeHistory.record(prefs, e, profile, "rhythm", GameHistory.run(g.cleared(), practice),
+                RhythmGame.LEVELS[level]+(practice ? " · Practice" : " · Normal"),
+            g.cleared() ? "Chart cleared" : "Game over",
+                    g.score+" pts · "+g.accuracy()+"% accuracy · Grade "+g.grade());
         e.apply();
         resultBest = best;
         resultXp = xp;

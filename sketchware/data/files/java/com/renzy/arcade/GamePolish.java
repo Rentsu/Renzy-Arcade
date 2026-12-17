@@ -11,7 +11,10 @@ final class GamePolish {
     private static void releaseCue(MediaPlayer cue) {
         if (activeCue != cue) return;
         activeCue = null;
-        try { cue.release(); } catch (RuntimeException ignored) { }
+        try {
+            cue.release();
+            } catch (RuntimeException ignored) {
+        }
     }
     static void sound(Context c, SharedPreferences prefs, String name) {
         if (activeCue != null) releaseCue(activeCue);
@@ -23,7 +26,9 @@ final class GamePolish {
             if (p == null) return;
             activeCue = p;
             p.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-                public void onCompletion(MediaPlayer m) { releaseCue(m); }
+                public void onCompletion(MediaPlayer m) {
+                    releaseCue(m);
+                }
             });
             p.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                 public boolean onError(MediaPlayer m, int w, int e) {

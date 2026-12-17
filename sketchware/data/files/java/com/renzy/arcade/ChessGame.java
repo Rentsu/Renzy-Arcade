@@ -114,13 +114,15 @@ public final class ChessGame {
             }
             if (x != 8) throw new IllegalArgumentException("FEN width");
         }
-        if (wk != 1 || bk != 1 || !f[1].matches("[wb]") || !f[2].matches("-|K?Q?k?q?")) throw new IllegalArgumentException("FEN state");
+        if (wk != 1 || bk != 1 || !f[1].matches("[wb]")
+                || !f[2].matches("-|K?Q?k?q?")) throw new IllegalArgumentException("FEN state");
         int r = 0;
         for (int i = 0; i<4; i++) if (f[2].indexOf("KQkq".charAt(i)) >= 0) r|=1<<i;
         int t = f[1].equals("w") ? 1:-1, e = f[3].equals("-") ? -1:square(f[3]);
         int h = Integer.parseInt(f[4]), n = Integer.parseInt(f[5]);
         if (h<0 || n<1 || h>1000000 || n>1000000) throw new IllegalArgumentException("FEN counts");
-        if (e >= 0 &&(e/8 !=(t == 1 ? 2:5) || b[e] != 0 || b[e+t*8] != -t*P)) throw new IllegalArgumentException("FEN en passant");
+        if (e >= 0 &&(e/8 !=(t == 1 ? 2:5) || b[e] != 0 || b[e
+                +t*8] != -t*P)) throw new IllegalArgumentException("FEN en passant");
         ChessGame candidate = new ChessGame(true);
         candidate.a = b;
         candidate.side = t;

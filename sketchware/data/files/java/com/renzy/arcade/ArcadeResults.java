@@ -36,11 +36,13 @@ public final class ArcadeResults {
         if ((records&SCORE_RECORD) != 0) banner = "New best score!";
         if ((records&TILE_RECORD) != 0) banner = join(banner, "New best tile: "+g.highest());
         banner = join(banner, ArcadeMilestones.message(flags));
-        return new ArcadeResults(false, limit ? "Run complete":"Game Over", limit ? "50 moves completed":"No more moves",
+        return new ArcadeResults(false, limit ? "Run complete":"Game Over",
+                limit ? "50 moves completed":"No more moves",
             "Final score", ""+g.score(), "Best score", ""+best, "Highest tile", ""+g.highest(), banner);
     }
     public static ArcadeResults rush(GeometryGame g, int best, int flags, boolean record) {
-        if (g.state() != GeometryGame.State.CRASHED && g.state() != GeometryGame.State.CLEARED) throw new IllegalArgumentException("Run still active");
+        if (g.state() != GeometryGame.State.CRASHED
+                && g.state() != GeometryGame.State.CLEARED) throw new IllegalArgumentException("Run still active");
         boolean clear = g.state() == GeometryGame.State.CLEARED;
         String banner = join(record ? "New best progress!":"", ArcadeMilestones.message(flags));
         return new ArcadeResults(false, clear ? "Level complete":"Game Over", GeometryGame.LEVELS[g.level]
@@ -72,7 +74,8 @@ public final class ArcadeResults {
     }
     public static ArcadeResults sudoku(String mode, String time, int hints, int xp, int flags) {
         return new ArcadeResults(false, "Puzzle solved", "Sudoku · " + mode,
-            "Time", time, "Hints used", String.valueOf(hints), "XP", String.valueOf(xp), ArcadeMilestones.message(flags));
+            "Time", time, "Hints used", String.valueOf(hints), "XP", String.valueOf(xp),
+                    ArcadeMilestones.message(flags));
     }
     public static ArcadeResults board(String result, String title, int moves, String mode, int xp, int flags) {
         return new ArcadeResults(false, result, title, "Moves", String.valueOf(moves), "Mode", mode,
@@ -83,7 +86,8 @@ public final class ArcadeResults {
         if (!ChessGame.terminal(s)) throw new IllegalArgumentException("Match still active");
         boolean white = s == ChessGame.Status.WHITE_WINS, black = s == ChessGame.Status.BLACK_WINS;
         String title = white ?(ai ? "Victory":"White wins"):black ?(ai ? "Defeat":"Black wins"):"Draw";
-        String detail = white || black ? "Checkmate":s == ChessGame.Status.STALEMATE ? "Stalemate":s == ChessGame.Status.DRAW_FIFTY
+        String detail = white || black ? "Checkmate":s == ChessGame.Status.STALEMATE ? "Stalemate"
+                :s == ChessGame.Status.DRAW_FIFTY
             ? "50-move rule":"Insufficient material";
         String outcome = white ?(ai ? "Win":"White"):black ?(ai ? "Loss":"Black"):"Draw";
         return new ArcadeResults(true, title, detail, "Result", outcome, "Moves", ""+g.pliesPlayed(),

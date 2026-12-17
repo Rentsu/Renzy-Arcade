@@ -5,7 +5,10 @@ final class ReviewNotation {
     static String san(ChessGame game, String uci) {
         ChessGame.Move move = null;
         for (ChessGame.Move candidate : game.legal()) {
-            if (candidate.toString().equals(uci)) { move = candidate; break; }
+            if (candidate.toString().equals(uci)) {
+                move = candidate;
+                break;
+            }
         }
         if (move == null) return uci;
         int type = Math.abs(game.piece(move.from));

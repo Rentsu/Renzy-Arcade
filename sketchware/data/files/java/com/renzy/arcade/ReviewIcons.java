@@ -296,12 +296,21 @@ final class ReviewIcons extends Drawable {
         canvas.restoreToCount(saved);
     }
 
-    @Override public int getIntrinsicWidth() { return size; }
-    @Override public int getIntrinsicHeight() { return size; }
-    @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); invalidateSelf(); }
+    @Override public int getIntrinsicWidth() {
+        return size;
+    }
+    @Override public int getIntrinsicHeight() {
+        return size;
+    }
+    @Override public void setAlpha(int alpha) {
+        paint.setAlpha(alpha);
+        invalidateSelf();
+    }
     @Override public void setColorFilter(ColorFilter filter) {
         paint.setColorFilter(filter);
         invalidateSelf();
     }
-    @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    @Override public int getOpacity() {
+        return PixelFormat.TRANSLUCENT;
+    }
 }

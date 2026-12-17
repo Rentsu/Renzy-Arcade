@@ -27,11 +27,21 @@ final class SolitaireGame implements java.io.Serializable {
         }
     }
 
-    static int rank(int card) { return card % 13 + 1; }
-    static int suit(int card) { return card / 13; }
-    static boolean red(int card) { return suit(card) == 1 || suit(card) == 2; }
-    static int pop(ArrayList<Integer> list) { return list.remove(list.size() - 1); }
-    static int top(ArrayList<Integer> list) { return list.isEmpty() ? -1 : list.get(list.size() - 1); }
+    static int rank(int card) {
+        return card % 13 + 1;
+    }
+    static int suit(int card) {
+        return card / 13;
+    }
+    static boolean red(int card) {
+        return suit(card) == 1 || suit(card) == 2;
+    }
+    static int pop(ArrayList<Integer> list) {
+        return list.remove(list.size() - 1);
+    }
+    static int top(ArrayList<Integer> list) {
+        return list.isEmpty() ? -1 : list.get(list.size() - 1);
+    }
     static boolean tableauAccepts(int parent, int child) {
         if (parent < 0) return rank(child) == 13;
         if (red(parent) == red(child)) return false;
@@ -43,7 +53,9 @@ final class SolitaireGame implements java.io.Serializable {
         if (suit(parent) != suit(child)) return false;
         return rank(parent) == rank(child) - 1;
     }
-    ArrayList<Integer> pile(int id) { return id == STOCK ? stock : id == WASTE ? waste : piles.get(id); }
+    ArrayList<Integer> pile(int id) {
+        return id == STOCK ? stock : id == WASTE ? waste : piles.get(id);
+    }
     boolean validSource(int from, int index) {
         if (from < 0 || from > WASTE || from == STOCK) return false;
         ArrayList<Integer> a = pile(from);
@@ -84,12 +96,19 @@ final class SolitaireGame implements java.io.Serializable {
         for (int i = 7; i < 11; i++) count += pile(i).size();
         return count;
     }
-    boolean won() { return completed() == 52; }
-    boolean canUndo() { return !history.isEmpty(); }
+    boolean won() {
+        return completed() == 52;
+    }
+    boolean canUndo() {
+        return !history.isEmpty();
+    }
     boolean undo() {
         if (history.isEmpty()) return false;
         State s = history.pop();
-        for (int i = 0; i < 13; i++) { pile(i).clear(); pile(i).addAll(s.cards.get(i)); }
+        for (int i = 0; i < 13; i++) {
+            pile(i).clear();
+            pile(i).addAll(s.cards.get(i));
+        }
         System.arraycopy(s.hidden, 0, hidden, 0, 7);
         moves = s.moves;
         return true;
@@ -105,7 +124,8 @@ final class SolitaireGame implements java.io.Serializable {
         final int moves;
         State(SolitaireGame g) {
             for (int i = 0; i < 13; i++) cards.add(new ArrayList<Integer>(g.pile(i)));
-            hidden = g.hidden.clone(); moves = g.moves;
+            hidden = g.hidden.clone();
+            moves = g.moves;
         }
     }
     /** Suggest a legal move, preferring foundations and revealing hidden cards. */

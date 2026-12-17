@@ -50,8 +50,12 @@ final class RushAudio {
         // SoundPool supports rate up to 2; lead sample is tuned an octave high.
         play(4,.25f,pitch(MELODY[level][step%16]-12));
     }
-    void crash() { play(2,.65f,.65f); }
-    void clear() { play(4,.55f,1.5f); }
+    void crash() {
+        play(2, .65f, .65f);
+    }
+    void clear() {
+        play(4, .55f, 1.5f);
+    }
     void stop() {
         if(closed) return;
         for(int i=0;i<streams.length;i++) {
@@ -61,6 +65,9 @@ final class RushAudio {
     }
     void release() {
         if(closed) return;
-        stop(); closed=true; pool.release(); loaded.clear();
+        stop();
+        closed = true;
+        pool.release();
+        loaded.clear();
     }
 }

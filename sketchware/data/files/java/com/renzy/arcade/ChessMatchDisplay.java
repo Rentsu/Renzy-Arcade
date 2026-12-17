@@ -73,7 +73,8 @@ final class ChessMatchDisplay {
                 if (u.isEmpty()) continue;
                 if (!u.matches("[a-h][1-8][a-h][1-8][qrbn]?")) throw new IllegalArgumentException();
                 int promo = u.length() == 5 ? " pnbrqk".indexOf(u.charAt(4)):0;
-                ChessGame.Move m = new ChessGame.Move(ChessGame.square(u.substring(0, 2)), ChessGame.square(u.substring(2,
+                ChessGame.Move m = new ChessGame.Move(ChessGame.square(u.substring(0, 2)),
+                        ChessGame.square(u.substring(2,
                     4)), promo);
                 int side = g.turn();
                 ChessMotion motion = new ChessMotion(g.board(), m);
