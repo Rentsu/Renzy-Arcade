@@ -1,0 +1,315 @@
+package com.renzy.arcade;
+
+import android.app.Activity;
+import android.content.SharedPreferences;
+import android.graphics.*;
+import android.graphics.drawable.Drawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.*;
+import android.widget.*;
+import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+/** Android adapter. AI works on an isolated snapshot, never on the UI board. */
+final class BoardGameScreen {
+    private final Activity a;
+    private final LinearLayout root;
+    private final SharedPreferences prefs;
+    private final ArcadeProfile profile;
+    private final Runnable lobby, home;
+    private final boolean connect;
+    private final int difficulty;
+    private final String key, title;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final Random random = new Random();
+    private Future<?> task;
+    private BoardGame g;
+    private ConnectReview review;
+    private final View page;
+    private final Board board;
+    private final TextView status, score, mode;
+    private boolean paused, closed, resultShown;
+    private int generation;
+    private final java.util.ArrayList<Integer> history = new java.util.ArrayList<Integer>();
+    private String slot() { return ArcadeSessions.key(key, difficulty); }
+    private void checkpoint(SharedPreferences.Editor e) {
+        int[] moves = new int[history.size()];
+        for (int i=0;i<moves.length;i++) moves[i]=history.get(i);
+        ArcadeSessions.put(e,slot(),new SessionSnapshot(g,0,moves));
+    }
+    private boolean restore() {
+        SessionSnapshot s=ArcadeSessions.read(prefs,slot(),BoardGame.class);
+        if(s==null) return false;
+        BoardGame stored=(BoardGame)s.game, replay=new BoardGame(connect);
+        if(stored.connect!=connect || stored.outcome()!=0) return false;
+        for(int m:s.extra) if(!replay.play(m)) return false;
+        if(replay.moves!=stored.moves || !java.util.Arrays.equals(replay.cells,stored.cells)) return false;
+        g=replay; review=connect?new ConnectReview():null;
+        for(int m:s.extra) { history.add(m); if(review!=null) review.append(m); }
+        refresh(); queueAI(); return true;
+    }
+
+    BoardGameScreen(Activity a, LinearLayout root, SharedPreferences prefs, ArcadeProfile profile,
+            boolean connect, int difficulty, Runnable lobby, Runnable home) {
+        this.a = a;
+        this.root = root;
+        this.prefs = prefs;
+        this.profile = profile;
+        this.connect = connect;
+        this.difficulty = difficulty;
+        this.lobby = lobby;
+        this.home = home;
+        key = connect ? "connect4" : "tictactoe";
+        title = connect ? "Connect 4" : "Tic Tac Toe";
+        page = ArcadeLayouts.inflate(a, "arcade_board_game", root);
+        root.addView(page, new LinearLayout.LayoutParams(-1, -1));
+        ArcadeStyle.screenPadding(root);
+        ((TextView) v("line_title")).setText(title);
+        mode = v("line_mode");
+        status = v("line_status");
+        score = v("line_progress");
+        board = new Board();
+        ((LinearLayout) v("line_board")).addView(board, new LinearLayout.LayoutParams(-1, -1));
+        icon("line_back", "bg_arrow_left", "Back", new Runnable() {
+            public void run() { pause(); }
+        });
+        icon("line_pause", "bg_pause", "Pause", new Runnable() {
+            public void run() { pause(); }
+        });
+        v("line_rules").setVisibility(View.GONE);
+        score.setVisibility(View.GONE);
+        mode.setText("⚙");
+        mode.setContentDescription("Settings");
+        mode.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View view) {
+                String[] levels = {"Local 2 player", "Easy AI", "Normal AI", "Hard AI"};
+                ArcadeDialogs.info(BoardGameScreen.this.a, "Settings", levels[difficulty] + (connect && difficulty > 0 ? " / Pons" : "")
+                    + "\n\nWins: " + prefs.getLong(key + "_wins", 0) + " · Draws: " + prefs.getLong(key + "_draws", 0)
+                    + " · Losses: " + prefs.getLong(key + "_losses", 0) + "\n\nHow to play\n"
+                    + (connect ? "Tap a column to drop a token. Connect four to win." : "Tap an empty square. Get three in a row to win."));
+            }
+        });
+        if (!restore()) start();
+        ArcadeStyle.enter(page);
+    }
+    private <T extends View> T v(String id) { return ArcadeLayouts.view(page, id); }
+    private int dp(float n) { return ArcadeStyle.dp(a, n); }
+    private boolean attached() { return !closed && page.getParent() == root && !a.isFinishing() && !a.isDestroyed(); }
+    private void icon(String id, String asset, String description, final Runnable action) {
+        TextView t = v(id);
+        t.setText("");
+        Drawable d = a.getDrawable(ArcadeLayouts.id(a, "drawable", asset));
+        d.setBounds(0, 0, dp(24), dp(24));
+        t.setCompoundDrawables(null, d, null, null);
+        t.setPadding(0, dp(10), 0, 0);
+        t.setContentDescription(description);
+        t.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View view) { action.run(); }
+        });
+        ArcadeStyle.clickable(t, ArcadeStyle.PANEL, ArcadeStyle.PANEL, 12);
+    }
+    private void start() {
+        cancelAI();
+        if (review != null) review.close();
+        review = connect ? new ConnectReview() : null;
+        g = new BoardGame(connect);
+        history.clear();
+        resultShown = false;
+        paused = false;
+        profile.gamesStarted = ArcadeProfile.add(profile.gamesStarted, 1);
+        SharedPreferences.Editor e=prefs.edit().putLong("started",profile.gamesStarted); checkpoint(e); e.apply();
+        refresh();
+    }
+    private void refresh() {
+        if (g == null) return;
+        String[] levels = {"LOCAL 2 PLAYER", "EASY AI", "NORMAL AI", "HARD AI"};
+        mode.setText("⚙");
+        score.setText("W " + prefs.getLong(key + "_wins", 0) + "    D " + prefs.getLong(key + "_draws", 0)
+            + "    L " + prefs.getLong(key + "_losses", 0));
+        int out = g.outcome();
+        String who = difficulty > 0 ? (g.turn == 1 ? "Your turn" : "AI thinking") : "Player " + g.turn + "'s turn";
+        status.setText(paused ? "Paused" : out == 3 ? "Draw" : out > 0 ? (difficulty == 0 ? "Player " + out + " wins" : out == 1 ? "Victory" : "Defeat") : who);
+        status.setTextColor(g.turn == 1 ? 0xffb9f66c : 0xfff9c96a);
+        board.invalidate();
+    }
+    private void cancelAI() {
+        generation++;
+        if (task != null) task.cancel(true);
+        task = null;
+    }
+    private void queueAI() {
+        if (!attached() || !board.hasWindowFocus() || paused || difficulty == 0 || g.turn != 2 || g.outcome() != 0 || task != null) return;
+        final BoardGame snapshot = g.copy();
+        final int token = generation;
+        task = worker.submit(new Runnable() {
+            public void run() {
+                final int action = snapshot.choose(difficulty, random);
+                ui.post(new Runnable() {
+                    public void run() {
+                        if (token != generation || !attached()) return;
+                        task = null;
+                        if (!paused && board.hasWindowFocus() && g.turn == 2 && action >= 0) move(action);
+                    }
+                });
+            }
+        });
+    }
+    private void move(int action) {
+        if (!attached() || paused || !g.play(action)) return;
+        history.add(action);
+        if (connect) {
+            review.append(action);
+        }
+        profile.totalMoves = ArcadeProfile.add(profile.totalMoves, 1);
+        SharedPreferences.Editor e=prefs.edit().putLong("moves",profile.totalMoves);
+        if(g.outcome()==0) { checkpoint(e); e.apply(); }
+        refresh();
+        if (g.outcome() != 0) finish();
+        else { GamePolish.sound(a, prefs, "ch53_move"); queueAI(); }
+    }
+    private void pause() {
+        if (!attached() || paused) return;
+        if (g.outcome() != 0) { leave(lobby); return; }
+        paused = true;
+        cancelAI();
+        refresh();
+        ArcadeDialogs.pauseGame(a, "Return to the lobby? Your unfinished match is saved.", new Runnable() {
+            public void run() {
+                if (!attached()) return;
+                paused = false;
+                refresh();
+                queueAI();
+            }
+        }, new Runnable() {
+            public void run() { leave(lobby); }
+        });
+    }
+    private void leave(Runnable target) {
+        closed = true;
+        cancelAI();
+        worker.shutdownNow();
+        if (review != null) review.close();
+        target.run();
+    }
+    private void finish() {
+        if (resultShown || !attached()) return;
+        resultShown = true;
+        int out = g.outcome();
+        SharedPreferences.Editor e = prefs.edit().remove(slot()).putLong("moves",profile.totalMoves);
+        e.putLong(key + "_finished", prefs.getLong(key + "_finished", 0) + 1);
+        int flags = 0;
+        int xp = 0;
+        if (difficulty > 0) {
+            String record = out == 1 ? "_wins" : out == 2 ? "_losses" : "_draws";
+            e.putLong(key + record, prefs.getLong(key + record, 0) + 1);
+            xp = out == 1 ? 20 : out == 3 ? 8 : 2;
+            if (out == 1) {
+                int flag = connect ? ArcadeMilestones.CONNECT_WIN : ArcadeMilestones.TIC_WIN;
+                flags = flag & ~profile.boardFlags;
+                profile.boardFlags |= flag;
+                e.putInt("board_flags", profile.boardFlags);
+            }
+            profile.xp = ArcadeProfile.add(profile.xp, xp);
+            e.putLong("xp", profile.xp);
+        }
+        ArcadeHistory.record(prefs, e, profile, key, GameHistory.competitive(out, difficulty > 0),
+            new String[]{"Local", "Easy AI", "Normal AI", "Hard AI"}[difficulty],
+            out == 3 ? "Draw" : difficulty > 0 ? (out == 1 ? "Victory" : "Defeat") : "Player "+out+" wins", g.moves+" moves");
+        e.apply();
+        refresh();
+        String outcome = out == 3 ? "Draw" : difficulty > 0 ? (out == 1 ? "Victory" : "Defeat") : "Player " + out + " wins";
+        ArcadeResults r = ArcadeResults.board(outcome, title, g.moves,
+            difficulty == 0 ? "Local" : "AI", xp, flags);
+        ArcadeDialogs.result(a, r, "arcade_" + key, "Play again", new Runnable() {
+            public void run() { if (attached()) start(); }
+        }, new Runnable() {
+            public void run() { leave(home); }
+        }, new Runnable() {
+            public void run() { leave(lobby); }
+        }, connect ? new Runnable() {
+            public void run() { if (attached()) ConnectReviewDialog.show(a, review, difficulty); }
+        } : null);
+    }
+    private final class Board extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Bitmap x, o, red, yellow;
+        private final RectF tokenRect = new RectF();
+        private float cell, left, top;
+        Board() {
+            super(BoardGameScreen.this.a);
+            x = bmp("bg_x"); o = bmp("bg_o"); red = bmp("bg_token_red"); yellow = bmp("bg_token_yellow");
+            setContentDescription(title + " interactive board");
+            setFocusable(true);
+        }
+        private Bitmap bmp(String name) { return ArcadeBitmapCache.get(getResources(), ArcadeLayouts.id(a, "drawable", name), true); }
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            if (g == null) return;
+            float pad = dp(4);
+            cell = Math.min((getWidth() - 2 * pad) / g.cols, (getHeight() - 2 * pad) / g.rows);
+            if (cell <= 0) return;
+            left = (getWidth() - cell * g.cols) / 2;
+            top = (getHeight() - cell * g.rows) / 2;
+            p.setColor(connect ? 0xff34445c : 0xff20242d);
+            canvas.drawRoundRect(left - pad / 2, top - pad / 2, left + cell * g.cols + pad / 2,
+                top + cell * g.rows + pad / 2, dp(14), dp(14), p);
+            int[] win = g.winningLine();
+            for (int i = 0; i < g.cells.length; i++) {
+                float cx = left + (i % g.cols + .5f) * cell, cy = top + (i / g.cols + .5f) * cell;
+                boolean winner = false;
+                if (win != null) for (int w : win) if (w == i) winner = true;
+                p.setColor(winner ? 0xff53723f : i == g.last ? 0xff526077 : 0xff141922);
+                float half = cell * .44f;
+                if (connect) canvas.drawCircle(cx, cy, half, p);
+                else canvas.drawRoundRect(cx-half, cy-half, cx+half, cy+half, dp(10), dp(10), p);
+                int value = g.cells[i];
+                if (value != 0) {
+                    Bitmap b = connect ? (value == 1 ? red : yellow) : (value == 1 ? x : o);
+                    float size = cell * (connect ? .39f : .32f);
+                    p.setColor(0xffffffff);
+                    tokenRect.set(cx-size, cy-size, cx+size, cy+size);
+                    if (b != null) canvas.drawBitmap(b, null, tokenRect, p);
+                }
+            }
+            if (win != null && !connect) {
+                int first = win[0], last = win[win.length - 1];
+                p.setColor(0xffb9f66c);
+                p.setStrokeWidth(dp(4));
+                p.setStrokeCap(Paint.Cap.ROUND);
+                canvas.drawLine(left+(first%g.cols+.5f)*cell, top+(first/g.cols+.5f)*cell,
+                    left+(last%g.cols+.5f)*cell, top+(last/g.cols+.5f)*cell, p);
+            }
+        }
+        public boolean onTouchEvent(android.view.MotionEvent e) {
+            if (e.getAction() == MotionEvent.ACTION_DOWN) return true;
+            if (e.getAction() == MotionEvent.ACTION_UP) {
+                if (!paused && !resultShown && (difficulty == 0 || g.turn == 1) && cell > 0
+                    && e.getX() >= left && e.getY() >= top) {
+                    int c = (int)((e.getX()-left)/cell), r = (int)((e.getY()-top)/cell);
+                    if (c < g.cols && r < g.rows) move(connect ? c : r*g.cols+c);
+                }
+                performClick();
+                return true;
+            }
+            return true;
+        }
+        public boolean performClick() { super.performClick(); return true; }
+        @Override public void onWindowFocusChanged(boolean focused) {
+            super.onWindowFocusChanged(focused);
+            if (!attached() || g == null || BoardGameScreen.this.board != this) return;
+            if (focused) queueAI();
+            else cancelAI();
+        }
+        @Override protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            closed = true;
+            cancelAI();
+            worker.shutdownNow();
+            if (review != null) review.close();
+        }
+    }
+}

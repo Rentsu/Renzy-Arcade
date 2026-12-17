@@ -1,0 +1,3 @@
+Ashley Allen — Solitaire (2017), MIT. https://github.com/atjallen/solitaire
+Adapted tableau and foundation placement checks from Game.java; new Android UI, deal, history and stock logic.
+Card suit vector paths from Phosphor Icons (MIT); rasterized and recolored. See ../phosphor/LICENSE.txt.

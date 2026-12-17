@@ -1,0 +1,7 @@
+Source adaptations (MIT):
+https://github.com/ak811/tictactoe-minimax
+https://github.com/danukarangith/Connect-4-Games
+Modified: per-instance board, shared Java engine, diagonal wins, depth-limited alpha-beta, Android adapter.
+Phosphor Icons: https://github.com/phosphor-icons/core (MIT), recolored and rasterized.
+Kenney UI Pack: https://kenney.nl/assets/ui-pack (CC0), red and yellow round tokens.
+Banners composed from these assets.

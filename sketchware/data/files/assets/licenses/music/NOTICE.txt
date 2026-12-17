@@ -1,0 +1,8 @@
+Gymnopédie No. 1 (1888), Erik Satie — synthesized excerpt.
+Composition: public domain. Score typeset by Evin Robertson, Mutopia Project, CC0-1.0 (Mutopia-2014/12/14-37).
+Source: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37
+Score: https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/SatieE/gymnopedie_1/gymnopedie_1.ly
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Adaptation: first 21 measures, original algorithmically synthesized piano-like timbre, stereo reflections and ending fade. No third-party recordings or samples included. This rendered excerpt is dedicated to the public domain under CC0-1.0.
+
+Geometry Rush v0.5.24 — original generated synth patterns and bass, lead and clap samples. No third-party song or recording used. Reuses existing arcade percussion samples. Sample generation source included in development patch.

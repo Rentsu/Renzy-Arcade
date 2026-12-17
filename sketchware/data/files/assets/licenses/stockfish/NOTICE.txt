@@ -1,0 +1,8 @@
+Renzy Arcade uses the unmodified Stockfish 17.1 Android ARM64 executable, distributed as a separate UCI process under GNU GPL version 3 (or later). See Copying.txt.
+Source and build scripts: https://github.com/official-stockfish/Stockfish/tree/sf_17.1
+Original release: https://github.com/official-stockfish/Stockfish/releases/tag/sf_17.1
+Corresponding source with the exact embedded NNUE weights is supplied separately as Stockfish_17.1_source.zip. If redistributing this build, provide corresponding source and license alongside it.
+
+Binary SHA-256: 1c9f0d198577c4ea09db1d0d02a5ae152ea22d88a4675f4441f253f7ce5ed11f
+The Android library filename is libstockfish.so; the file is the original executable, not a modified engine.
+For a public release, host Stockfish_17.1_source.zip alongside the APK at no extra charge and provide a clear source link.

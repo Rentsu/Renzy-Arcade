@@ -1,0 +1,252 @@
+@MainActivity.java_var
+
+
+@MainActivity.java_list
+
+
+@MainActivity.java_components
+
+
+@MainActivity.java_func
+showHome:showHome
+showGames:showGames
+showRecords:showRecords
+showProfile:showProfile
+open2048:open2048
+openChess:openChess
+openRush:openRush
+openRhythm:openRhythm
+openTower:openTower
+toggleUpcoming:toggleUpcoming
+
+@MainActivity.java_events
+{"eventName":"onClick","eventType":1,"targetId":"nav_home","targetType":0}
+{"eventName":"onClick","eventType":1,"targetId":"nav_games","targetType":0}
+{"eventName":"onClick","eventType":1,"targetId":"nav_records","targetType":0}
+{"eventName":"onClick","eventType":1,"targetId":"nav_profile","targetType":0}
+{"eventName":"onClick","eventType":1,"targetId":"home_records","targetType":4}
+{"eventName":"onClick","eventType":1,"targetId":"cover_puzzle","targetType":1}
+{"eventName":"onClick","eventType":1,"targetId":"cover_puzzle_play","targetType":4}
+{"eventName":"onClick","eventType":1,"targetId":"cover_chess","targetType":1}
+{"eventName":"onClick","eventType":1,"targetId":"cover_chess_play","targetType":4}
+{"eventName":"onClick","eventType":1,"targetId":"home_upcoming","targetType":4}
+{"eventName":"onClick","eventType":1,"targetId":"cover_rush","targetType":1}
+{"eventName":"onClick","eventType":1,"targetId":"cover_rhythm","targetType":1}
+{"eventName":"onClick","eventType":1,"targetId":"cover_rush_play","targetType":4}
+{"eventName":"onClick","eventType":1,"targetId":"cover_rhythm_play","targetType":4}
+
+{"eventName":"onClick","eventType":1,"targetId":"cover_tower","targetType":1}
+{"eventName":"onClick","eventType":1,"targetId":"cover_tower_play","targetType":4}
+
+{"eventName":"onBackPressed","eventType":3,"targetId":"onBackPressed","targetType":-1}
+
+@MainActivity.java_onCreate_initializeLogic
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["ArcadeScreen.attach(MainActivity.this, arcade_root,\n    new Runnable() { public void run() { _showHome(); } },\n    new Runnable() { public void run() { _showGames(); } });"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":11}
+{"opCode":"definedFunc","spec":"showHome","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"11","nextBlock":-1}
+
+@MainActivity.java_showHome_moreBlock
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["if (!ArcadeScreen.prepareTab(arcade_root, 0)) return;"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":11}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_title","Playroom"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"11","nextBlock":12}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_records","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"12","nextBlock":13}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_progress","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"13","nextBlock":14}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap1","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"14","nextBlock":15}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap2","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"15","nextBlock":16}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_section","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"16","nextBlock":17}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap3","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"17","nextBlock":18}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_puzzle","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"18","nextBlock":19}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap4","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"19","nextBlock":20}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_chess","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"20","nextBlock":21}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap5","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"21","nextBlock":22}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_rush","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"22","nextBlock":23}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap6","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"23","nextBlock":100}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_rhythm","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"100","nextBlock":101}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap7","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"101","nextBlock":110}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_tower","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"110","nextBlock":111}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap8","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"111","nextBlock":24}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_upcoming","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"24","nextBlock":25}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_section_title","Play now"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"25","nextBlock":26}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_planned","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"26","nextBlock":27}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_upcoming","Coming next  ·  7 games  +"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"27","nextBlock":28}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_extra","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"28","nextBlock":29}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_home_image.setColorFilter(0xffb9f66c);\nnav_home.setSelected(true);\nnav_home.setContentDescription(\"Home\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"29","nextBlock":30}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_home_line","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"30","nextBlock":31}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_games_image.setColorFilter(0xffafb1bc);\nnav_games.setSelected(false);\nnav_games.setContentDescription(\"Games\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"31","nextBlock":32}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_games_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"32","nextBlock":33}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_records_image.setColorFilter(0xffafb1bc);\nnav_records.setSelected(false);\nnav_records.setContentDescription(\"Records\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"33","nextBlock":34}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_records_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"34","nextBlock":35}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_profile_image.setColorFilter(0xffafb1bc);\nnav_profile.setSelected(false);\nnav_profile.setContentDescription(\"Profile\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"35","nextBlock":36}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_profile_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"36","nextBlock":37}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["home_scroll.scrollTo(0, 0);"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"37","nextBlock":-1}
+
+@MainActivity.java_showGames_moreBlock
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["if (!ArcadeScreen.prepareTab(arcade_root, 1)) return;"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":11}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_title","Games"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"11","nextBlock":12}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_records","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"12","nextBlock":13}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_progress","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"13","nextBlock":14}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap1","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"14","nextBlock":15}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap2","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"15","nextBlock":16}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_section","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"16","nextBlock":17}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap3","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"17","nextBlock":18}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_puzzle","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"18","nextBlock":19}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap4","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"19","nextBlock":20}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_chess","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"20","nextBlock":21}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap5","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"21","nextBlock":22}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_rush","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"22","nextBlock":23}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap6","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"23","nextBlock":100}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_rhythm","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"100","nextBlock":101}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap7","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"101","nextBlock":110}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_tower","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"110","nextBlock":111}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap8","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"111","nextBlock":24}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_upcoming","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"24","nextBlock":25}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_section_title","Library"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"25","nextBlock":26}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_planned","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"26","nextBlock":27}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_upcoming","Coming next  ·  7 games  +"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"27","nextBlock":28}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_extra","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"28","nextBlock":29}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_home_image.setColorFilter(0xffafb1bc);\nnav_home.setSelected(false);\nnav_home.setContentDescription(\"Home\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"29","nextBlock":30}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_home_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"30","nextBlock":31}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_games_image.setColorFilter(0xffb9f66c);\nnav_games.setSelected(true);\nnav_games.setContentDescription(\"Games\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"31","nextBlock":32}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_games_line","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"32","nextBlock":33}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_records_image.setColorFilter(0xffafb1bc);\nnav_records.setSelected(false);\nnav_records.setContentDescription(\"Records\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"33","nextBlock":34}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_records_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"34","nextBlock":35}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_profile_image.setColorFilter(0xffafb1bc);\nnav_profile.setSelected(false);\nnav_profile.setContentDescription(\"Profile\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"35","nextBlock":36}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_profile_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"36","nextBlock":37}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["home_scroll.scrollTo(0, 0);"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"37","nextBlock":-1}
+
+@MainActivity.java_showRecords_moreBlock
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["if (!ArcadeScreen.prepareTab(arcade_root, 2)) return;"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":11}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_title","Records"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"11","nextBlock":12}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_records","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"12","nextBlock":13}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_progress","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"13","nextBlock":14}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap1","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"14","nextBlock":15}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap2","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"15","nextBlock":16}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_section","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"16","nextBlock":17}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap3","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"17","nextBlock":18}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_puzzle","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"18","nextBlock":19}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap4","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"19","nextBlock":20}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_chess","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"20","nextBlock":21}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap5","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"21","nextBlock":22}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_rush","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"22","nextBlock":23}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap6","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"23","nextBlock":100}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_rhythm","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"100","nextBlock":101}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap7","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"101","nextBlock":110}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_tower","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"110","nextBlock":111}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap8","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"111","nextBlock":24}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_upcoming","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"24","nextBlock":25}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_section_title","Library"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"25","nextBlock":26}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_planned","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"26","nextBlock":27}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_upcoming","Coming next  ·  7 games  +"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"27","nextBlock":28}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_extra","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"28","nextBlock":29}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_home_image.setColorFilter(0xffafb1bc);\nnav_home.setSelected(false);\nnav_home.setContentDescription(\"Home\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"29","nextBlock":30}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_home_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"30","nextBlock":31}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_games_image.setColorFilter(0xffafb1bc);\nnav_games.setSelected(false);\nnav_games.setContentDescription(\"Games\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"31","nextBlock":32}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_games_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"32","nextBlock":33}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_records_image.setColorFilter(0xffb9f66c);\nnav_records.setSelected(true);\nnav_records.setContentDescription(\"Records\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"33","nextBlock":34}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_records_line","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"34","nextBlock":35}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_profile_image.setColorFilter(0xffafb1bc);\nnav_profile.setSelected(false);\nnav_profile.setContentDescription(\"Profile\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"35","nextBlock":36}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_profile_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"36","nextBlock":37}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["home_scroll.scrollTo(0, 0);"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"37","nextBlock":-1}
+
+@MainActivity.java_showProfile_moreBlock
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["if (!ArcadeScreen.prepareTab(arcade_root, 3)) return;"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":11}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_title","Profile"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"11","nextBlock":12}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_records","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"12","nextBlock":13}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_progress","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"13","nextBlock":14}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap1","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"14","nextBlock":15}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap2","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"15","nextBlock":16}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_section","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"16","nextBlock":17}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap3","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"17","nextBlock":18}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_puzzle","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"18","nextBlock":19}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap4","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"19","nextBlock":20}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_chess","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"20","nextBlock":21}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap5","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"21","nextBlock":22}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_rush","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"22","nextBlock":23}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap6","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"23","nextBlock":100}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_rhythm","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"100","nextBlock":101}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap7","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"101","nextBlock":110}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["cover_tower","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"110","nextBlock":111}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_gap8","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"111","nextBlock":24}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_upcoming","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"24","nextBlock":25}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_section_title","Library"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"25","nextBlock":26}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_planned","GONE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"26","nextBlock":27}
+{"opCode":"setText","spec":"%m.textview setText %s","parameters":["home_upcoming","Coming next  ·  7 games  +"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"27","nextBlock":28}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["home_extra","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"28","nextBlock":29}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_home_image.setColorFilter(0xffafb1bc);\nnav_home.setSelected(false);\nnav_home.setContentDescription(\"Home\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"29","nextBlock":30}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_home_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"30","nextBlock":31}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_games_image.setColorFilter(0xffafb1bc);\nnav_games.setSelected(false);\nnav_games.setContentDescription(\"Games\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"31","nextBlock":32}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_games_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"32","nextBlock":33}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_records_image.setColorFilter(0xffafb1bc);\nnav_records.setSelected(false);\nnav_records.setContentDescription(\"Records\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"33","nextBlock":34}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_records_line","INVISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"34","nextBlock":35}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["nav_profile_image.setColorFilter(0xffb9f66c);\nnav_profile.setSelected(true);\nnav_profile.setContentDescription(\"Profile\");"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"35","nextBlock":36}
+{"opCode":"setVisible","spec":"%m.view set visible %m.visible","parameters":["nav_profile_line","VISIBLE"],"type":" ","typeName":"","color":-12096044,"subStack1":-1,"subStack2":-1,"id":"36","nextBlock":37}
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["home_scroll.scrollTo(0, 0);"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"37","nextBlock":-1}
+
+@MainActivity.java_open2048_moreBlock
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["ArcadeScreen.openPuzzleLobby(arcade_root);"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_openChess_moreBlock
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["ArcadeScreen.openChessLobby(arcade_root);"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_toggleUpcoming_moreBlock
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["if (home_planned.getVisibility() == View.VISIBLE) {\n    home_planned.setVisibility(View.GONE);\n    home_upcoming.setText(\"Coming next  ·  7 games  +\");\n} else {\n    home_planned.setVisibility(View.VISIBLE);\n    home_upcoming.setText(\"Coming next  ·  7 games  −\");\n}"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_nav_home_onClick
+{"opCode":"definedFunc","spec":"showHome","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_nav_games_onClick
+{"opCode":"definedFunc","spec":"showGames","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_nav_records_onClick
+{"opCode":"definedFunc","spec":"showRecords","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_nav_profile_onClick
+{"opCode":"definedFunc","spec":"showProfile","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_home_records_onClick
+{"opCode":"definedFunc","spec":"showRecords","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_cover_puzzle_onClick
+{"opCode":"definedFunc","spec":"open2048","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_cover_puzzle_play_onClick
+{"opCode":"definedFunc","spec":"open2048","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_cover_chess_onClick
+{"opCode":"definedFunc","spec":"openChess","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_cover_chess_play_onClick
+{"opCode":"definedFunc","spec":"openChess","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_home_upcoming_onClick
+{"opCode":"definedFunc","spec":"toggleUpcoming","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_openRush_moreBlock
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["ArcadeScreen.openRushLobby(arcade_root);"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_cover_rush_onClick
+{"opCode":"definedFunc","spec":"openRush","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_cover_rush_play_onClick
+{"opCode":"definedFunc","spec":"openRush","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+
+@MainActivity.java_openRhythm_moreBlock
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["ArcadeScreen.openRhythmLobby(arcade_root);"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_cover_rhythm_onClick
+{"opCode":"definedFunc","spec":"openRhythm","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_cover_rhythm_play_onClick
+{"opCode":"definedFunc","spec":"openRhythm","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_openTower_moreBlock
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["ArcadeScreen.openTowerLobby(arcade_root);"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_cover_tower_onClick
+{"opCode":"definedFunc","spec":"openTower","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_cover_tower_play_onClick
+{"opCode":"definedFunc","spec":"openTower","parameters":[],"type":" ","typeName":"","color":-7711273,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+
+@MainActivity.java_onBackPressed_onBackPressed
+{"opCode":"addSourceDirectly","spec":"add source directly %s.inputOnly","parameters":["ArcadeScreen.onBackPressed(arcade_root);"],"type":" ","typeName":"","color":-16729254,"subStack1":-1,"subStack2":-1,"id":"10","nextBlock":-1}
+

@@ -1,0 +1,1 @@
+Kenney UI Pack Space Expansion and Interface Sounds (CC0). https://kenney.nl/assets/ui-pack-space-expansion and https://kenney.nl/assets/interface-sounds. New files: ch53_badge, pu53_badge, ch53_move, ch53_capture, pu53_slide, pu53_merge, pu53_record. Existing Font Awesome chess pieces retain their CC BY 4.0 attribution.

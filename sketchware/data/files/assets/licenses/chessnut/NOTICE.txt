@@ -1,0 +1,1 @@
+Chessnut pieces by Alexis Luengas, copyright 2015, Apache-2.0. https://github.com/LexLuengas/chessnut-pieces . SVG assets rasterized to PNG for Android.

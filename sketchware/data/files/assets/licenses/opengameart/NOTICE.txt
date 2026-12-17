@@ -1,0 +1,1 @@
+2048 Tiles by nazywam, CC0: https://opengameart.org/content/2048-tiles (SVG rasterized to PNG). 2048 2D game design by narnacs, CC0: https://opengameart.org/content/2048-2d-game-design (number PNGs). CC0: https://creativecommons.org/publicdomain/zero/1.0/

@@ -1,0 +1,3 @@
+Chess piece icons adapted from Font Awesome Free, Fonticons, Inc. https://fontawesome.com/
+Icons licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Changes: rasterized, recolored and outlined.
