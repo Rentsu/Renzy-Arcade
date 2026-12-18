@@ -1,6 +1,6 @@
 # Appearance system
 
-The MagicPath-inspired native UI uses four semantic palettes, shared with the
+The MagicPath-inspired native UI uses nine semantic palettes, shared with the
 portfolio and Renzy Arcade websites.
 
 | Palette | Background | Surface | Text | Accent |
@@ -9,12 +9,26 @@ portfolio and Renzy Arcade websites.
 | Daylight | #F7F9F5 | #FFFFFF | #17221A | #35651E |
 | Dapithaya | #201924 | #332536 | #FFF4E9 | #FFB477 |
 | Lunar | #101C33 | #20304D | #F0F5FC | #A8D8FF |
+| Cyber | #0D0A1F | #1B1535 | #F6F0FF | #C084FC |
+| Horizon | #0B1220 | #17243A | #FFF4E7 | #FF9B52 |
+| Crimson | #FAF4E8 | #FFFBF3 | #1C1C1C | #A41F30 |
+| Volt | #080F1F | #15233B | #E0F2FE | #85B7FF |
+| Pulse | #141218 | #26212C | #FFF2F7 | #FF80AB |
 
 The Android palette source is `ArcadeTheme.java`. The website counterpart is
 `themes.css` in the Rentsu Pages repository. Both define the same 15 color roles.
-Light mode uses separate primary button fill and text colors for contrast.
+Primary fills retain the exact brand colors. Text accents and button ink use
+contrast-safe shades. Dark themes use the secondary color for progress bars.
 
-- Settings → Appearance previews all four themes and applies immediately.
+| Palette | Primary fill | Secondary |
+| --- | --- | --- |
+| Cyber | #A855F7 | #22D3EE |
+| Horizon | #FF7A1A | #FFD166 |
+| Crimson | #E63946 | #1C1C1C |
+| Volt | #3B82F6 | #E0F2FE |
+| Pulse | #FF3D81 | #FFE14D |
+
+- Settings → Appearance previews all nine themes and applies immediately.
 - A local preference survives restart. Progress backups remain unchanged.
 - The hub, navigation, records, lobbies, game controls and custom dialogs use
   shared UI colors. Platform alerts use appropriate native light/dark styling.

@@ -27,13 +27,29 @@ public final class ThemeRegression {
     }
 
     public static void main(String[] args) {
-        check(ArcadeTheme.values().length == 4, "Exactly four themes");
+        check(ArcadeTheme.values().length == 9, "Exactly nine themes");
         check(ArcadeTheme.fromId(null) == ArcadeTheme.ARCADE, "Null preference fallback");
         check(ArcadeTheme.fromId("") == ArcadeTheme.ARCADE, "Empty preference fallback");
         check(ArcadeTheme.fromId("invalid") == ArcadeTheme.ARCADE, "Unknown preference fallback");
+        check(ArcadeTheme.CYBER.bg == 0xff0d0a1f, "Cyber background");
+        check(ArcadeTheme.CYBER.fill == 0xffa855f7, "Cyber primary fill");
+        check(ArcadeTheme.CYBER.secondary == 0xff22d3ee, "Cyber secondary");
+        check(ArcadeTheme.HORIZON.bg == 0xff0b1220, "Horizon background");
+        check(ArcadeTheme.HORIZON.fill == 0xffff7a1a, "Horizon primary fill");
+        check(ArcadeTheme.HORIZON.secondary == 0xffffd166, "Horizon secondary");
+        check(ArcadeTheme.CRIMSON.bg == 0xfffaf4e8, "Crimson background");
+        check(ArcadeTheme.CRIMSON.fill == 0xffe63946, "Crimson primary fill");
+        check(ArcadeTheme.CRIMSON.secondary == 0xff1c1c1c, "Crimson secondary");
+        check(ArcadeTheme.VOLT.bg == 0xff080f1f, "Volt background");
+        check(ArcadeTheme.VOLT.fill == 0xff3b82f6, "Volt primary fill");
+        check(ArcadeTheme.VOLT.secondary == 0xffe0f2fe, "Volt secondary");
+        check(ArcadeTheme.PULSE.bg == 0xff141218, "Pulse background");
+        check(ArcadeTheme.PULSE.fill == 0xffff3d81, "Pulse primary fill");
+        check(ArcadeTheme.PULSE.secondary == 0xffffe14d, "Pulse secondary");
         for (ArcadeTheme theme : ArcadeTheme.values()) {
             check(ArcadeTheme.fromId(theme.id) == theme, "Preference round trip");
-            check(theme.light == (theme == ArcadeTheme.DAYLIGHT), "System bar appearance");
+            check(theme.light == (theme == ArcadeTheme.DAYLIGHT || theme == ArcadeTheme.CRIMSON),
+                "System bar appearance");
             for (int surface : new int[]{theme.bg, theme.panel, theme.raised, theme.selected}) {
                 for (int ink : new int[]{theme.text, theme.muted, theme.accent, theme.success,
                         theme.warning, theme.error}) {
@@ -41,6 +57,10 @@ public final class ThemeRegression {
                 }
             }
             contrast(theme, theme.ink, theme.fill);
+            int progress = theme.light ? theme.accent : theme.secondary;
+            double a = luminance(progress), b = luminance(theme.track);
+            double ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            check(ratio >= 3.0, theme.id + " progress contrast ratio " + ratio);
         }
         System.out.println("PASS " + checks + " theme assertions");
     }

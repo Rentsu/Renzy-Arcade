@@ -171,7 +171,7 @@ final class ArcadeHubUi {
         card.addView(text(theme.description, 13, ArcadeStyle.MUTED, false));
         gap(card, 10);
         LinearLayout swatches = row();
-        for (int color : new int[]{theme.bg, theme.panel, theme.accent, theme.secondary}) {
+        for (int color : new int[]{theme.bg, theme.panel, theme.fill, theme.secondary}) {
             View sample = new View(activity);
             sample.setBackground(shape(color, ArcadeStyle.BORDER, 8));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(29), 1);
@@ -300,7 +300,9 @@ final class ArcadeHubUi {
         bar.setBackground(shape(ArcadeStyle.TRACK, Color.TRANSPARENT, 20));
         bar.setClipToOutline(true);
         View fill = new View(activity);
-        fill.setBackground(shape(ArcadeStyle.ACCENT, Color.TRANSPARENT, 20));
+        int progressColor = ArcadeStyle.theme().light ? ArcadeStyle.ACCENT
+            : ArcadeStyle.theme().secondary;
+        fill.setBackground(shape(progressColor, Color.TRANSPARENT, 20));
         float pct=max<=0?0f:Math.max(0f,Math.min(1f,(float)value/max));
         View rest=new View(activity);
         bar.addView(fill,new LinearLayout.LayoutParams(0,-1,pct));
