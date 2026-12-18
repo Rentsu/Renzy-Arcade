@@ -43,8 +43,8 @@ final class TowerScreen {
     }
     private float debt;
     private String notice = "Select a node";
-    TowerScreen(Activity a, LinearLayout root, SharedPreferences prefs, ArcadeProfile profile, int map,
-        Runnable modes, Runnable home) {
+    TowerScreen(final Activity a, LinearLayout root, SharedPreferences prefs, ArcadeProfile profile, int map,
+            Runnable modes, Runnable home) {
         this.a = a;
         this.root = root;
         this.prefs = prefs;
@@ -179,7 +179,11 @@ final class TowerScreen {
                     public void selected(int n) {
                         if (n == 0) sound.performClick();
                         else ArcadeDialogs.info(a, "How to play",
-                                "Protect the relay for 12 waves.\nPulse: fast. Frost: slows. Prism: high power.\nTap an empty tile to place a node. Tap an existing node to upgrade or recycle it. Recycled nodes return 70% of invested energy. Start each wave when ready. Resume after reading this guide.");
+                                "Protect the relay for 12 waves.\nPulse: fast. "
+                                    + "Frost: slows. Prism: high power.\nTap an empty tile to place a node. "
+                                    + "Tap an existing node to upgrade or recycle it. "
+                                    + "Recycled nodes return 70% of invested energy. "
+                                    + "Start each wave when ready. Resume after reading this guide.");
                     }
                 });
             }
@@ -207,15 +211,15 @@ final class TowerScreen {
             android.graphics.drawable.Drawable d = art.drawable(name);
             if (d == null) {
                 GradientDrawable fallback = new GradientDrawable();
-                fallback.setColor(PANEL);
+                fallback.setColor(ArcadeStyle.PANEL);
                 fallback.setCornerRadius(dp(8));
-                fallback.setStroke(dp(1), active ? color:0xff363b46);
+                fallback.setStroke(dp(1), active ? ArcadeStyle.ACCENT : ArcadeStyle.BORDER);
                 d = fallback;
             }
             t.setBackground(d);
             t.setTag(name);
         }
-        t.setTextColor(FG);
+        t.setTextColor(t.getBackground() instanceof GradientDrawable ? ArcadeStyle.FG : FG);
     }
     private void refresh() {
         mode.setText("WAVE "+g.wave+" / "+TowerGame.WAVES+"    •    "+g.score+" PTS");

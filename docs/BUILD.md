@@ -34,11 +34,11 @@ Otherwise use the native-free variant.
 
 ## Release metadata
 
-Package: `com.renzy.arcade` · Version: `1.0` · Version code: `29`.
+Package: `com.renzy.arcade` · Version: `1.0` · Version code: `33`.
 
 Import the updated project before generating the APK; an older exported
-APK with code 28 will not acquire code 29 by re-signing. Use the same
+APK will not acquire code 33 by re-signing. Use the same
 release key for updates. Test installation and game execution on each
-target ABI, including a 32-bit ARM device.
+target ABI, The published Stockfish-enabled APK targets ARM64 only.
 
 The canonical project is in `sketchware/`; `readable_metadata/` is for inspection.

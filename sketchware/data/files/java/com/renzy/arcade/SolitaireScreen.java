@@ -39,7 +39,7 @@ final class SolitaireScreen {
     };
 
     SolitaireScreen(Activity a, LinearLayout root, SharedPreferences prefs, ArcadeProfile profile,
-                    int draw, Runnable lobby, Runnable home) {
+            final int draw, Runnable lobby, Runnable home) {
         this.a = a;
         this.root = root;
         this.prefs = prefs;

@@ -20,8 +20,11 @@ actual component, the exact Stockfish corresponding source and build inputs
 (the existing Stockfish notice references Stockfish_17.1_source.zip), the
 modified Pons source and the combined-work source completeness, and all other
 app/asset rights. Confirm any required source delivery and build instructions.
-The corresponding-source archive was not included in this distribution or verified
-in this environment. Do not treat this checklist as legal clearance.
+The release source package is accompanied by Stockfish_17.1_source.zip.
+The archive includes the Makefile, license, source and both NNUE weight files.
+Both complete weight files match bytes embedded in the APK engine.
+The engine was not independently rebuilt from source.
+Do not treat this checklist as legal clearance.
 
 The owner approved AGPL-3.0-or-later for Renzy Arcade's original application
 code. This does not grant a new license for the logo or brand assets.

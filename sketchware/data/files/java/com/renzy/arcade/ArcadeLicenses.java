@@ -92,11 +92,14 @@ final class ArcadeLicenses {
         int padding = ArcadeStyle.dp(activity, 20);
         text.setPadding(padding, padding, padding, padding);
         text.setTextSize(14);
+        text.setTextColor(ArcadeStyle.FG);
+        text.setLinkTextColor(ArcadeStyle.ACCENT);
+        scroll.setBackgroundColor(ArcadeStyle.PANEL);
         text.setTextIsSelectable(true);
         text.setAutoLinkMask(Linkify.WEB_URLS);
         text.setText(body.toString());
         scroll.addView(text);
-        new AlertDialog.Builder(activity)
+        new AlertDialog.Builder(activity, ArcadeStyle.dialogTheme())
             .setTitle(TITLES[index])
             .setView(scroll)
             .setPositiveButton("Close", null)

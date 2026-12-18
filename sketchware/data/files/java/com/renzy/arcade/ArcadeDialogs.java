@@ -206,12 +206,12 @@ final class ArcadeDialogs {
         panel.setOrientation(LinearLayout.VERTICAL);
         int pad = ArcadeStyle.dp(a, 16);
         panel.setPadding(pad, pad, pad, pad);
-        panel.setBackgroundResource(ArcadeLayouts.id(a, "drawable", "ch53_panel"));
+        ArcadeStyle.background(panel, "ch53_panel");
         panel.setPadding(pad, pad, pad, pad);
         LinearLayout.LayoutParams panelParams = new LinearLayout.LayoutParams(-1, -2);
         panelParams.bottomMargin = ArcadeStyle.dp(a, 12);
         list.addView(panel, panelParams);
-        panel.addView(eloText(a, "STOCKFISH 17.1", 13, 0xff78c6e6, true));
+        panel.addView(eloText(a, "STOCKFISH 17.1", 13, ArcadeStyle.ACCENT, true));
         final TextView value = eloText(a, holder.rating+" ELO", 36, ArcadeStyle.FG, true);
         value.setGravity(Gravity.CENTER);
         panel.addView(value, new LinearLayout.LayoutParams(-1, -2));
@@ -219,9 +219,9 @@ final class ArcadeDialogs {
         seek.setContentDescription("Stockfish target Elo");
         seek.setMax((StockfishEngine.MAX-StockfishEngine.MIN)/10);
         seek.setProgress((holder.rating-StockfishEngine.MIN)/10);
-        seek.setProgressTintList(android.content.res.ColorStateList.valueOf(0xff78c6e6));
-        seek.setThumbTintList(android.content.res.ColorStateList.valueOf(0xff78c6e6));
-        seek.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff565b65));
+        seek.setProgressTintList(android.content.res.ColorStateList.valueOf(ArcadeStyle.ACCENT));
+        seek.setThumbTintList(android.content.res.ColorStateList.valueOf(ArcadeStyle.ACCENT));
+        seek.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(ArcadeStyle.TRACK));
         panel.addView(seek, new LinearLayout.LayoutParams(-1, ArcadeStyle.dp(a, 52)));
         LinearLayout limits = new LinearLayout(a);
         TextView lo = eloText(a, "1320", 12, ArcadeStyle.MUTED, false), hi = eloText(a, "3190", 12,
@@ -245,7 +245,7 @@ final class ArcadeDialogs {
         TextView note = eloText(a,
                 StockfishEngine.available(engine) ? "Engine file detected | Offline | Approximate rating"
                 :"Engine unavailable | You can still select a rating",
-            12, StockfishEngine.available(engine) ? ArcadeStyle.MUTED:0xffffc078, false);
+            12, StockfishEngine.available(engine) ? ArcadeStyle.MUTED:ArcadeStyle.WARNING, false);
         note.setPadding(0, ArcadeStyle.dp(a, 10), 0, ArcadeStyle.dp(a, 8));
         panel.addView(note, new LinearLayout.LayoutParams(-1, -2));
         String[] names = {
@@ -255,7 +255,7 @@ final class ArcadeDialogs {
             final int n = i;
             TextView button = eloText(a, names[i], 14, i == 0 ? ArcadeStyle.BG:ArcadeStyle.FG, true);
             button.setGravity(Gravity.CENTER);
-            int color = i == 0 ? 0xff78c6e6:0xff293849;
+            int color = i == 0 ? ArcadeStyle.ACCENT:ArcadeStyle.PANEL;
             ArcadeStyle.clickable(button, color, color, 10);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, ArcadeStyle.dp(a,
                 48));
@@ -441,16 +441,16 @@ final class ArcadeDialogs {
         art.setClipToOutline(true);
         art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         // Apply one flat visual language across every result screen.
-        ArcadeLayouts.view(page, "result_root").setBackgroundResource(ArcadeLayouts.id(a, "drawable", "gameui_dialog"));
-        ArcadeLayouts.view(page, "result_stats").setBackgroundResource(ArcadeLayouts.id(a, "drawable", "gameui_panel"));
+        ArcadeStyle.background(ArcadeLayouts.view(page, "result_root"), "gameui_dialog");
+        ArcadeStyle.background(ArcadeLayouts.view(page, "result_stats"), "gameui_panel");
         styleResultAction(page, "result_replay", true);
         styleResultAction(page, "result_home", false);
         styleResultAction(page, "result_mode", false);
         ResultTone.Tone tone = ResultTone.of(result.title);
         TextView heading = ArcadeLayouts.view(page, "result_title");
         heading.setText(result.title);
-        heading.setTextColor(tone == ResultTone.Tone.SUCCESS ? ArcadeStyle.ACCENT :
-            tone == ResultTone.Tone.LOSS ? 0xffffc078 : ArcadeStyle.FG);
+        heading.setTextColor(tone == ResultTone.Tone.SUCCESS ? ArcadeStyle.SUCCESS :
+            tone == ResultTone.Tone.LOSS ? ArcadeStyle.WARNING : ArcadeStyle.FG);
         if (android.os.Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
         text(page, "result_detail", result.detail.length() > 36 ? result.detail.replace(" · ", "\n").replace(" | ",
                 "\n") : result.detail);
@@ -495,7 +495,7 @@ final class ArcadeDialogs {
             LinearLayout panel = ArcadeLayouts.view(page, "result_root");
             TextView action = eloText(a, "Game Review", 16, ArcadeStyle.FG, true);
             action.setGravity(Gravity.CENTER);
-            action.setBackgroundResource(ArcadeLayouts.id(a, "drawable", "result29_secondary"));
+            ArcadeStyle.background(action, "result29_secondary");
             action.setClickable(true);
             action.setFocusable(true);
             action.setSoundEffectsEnabled(false);
@@ -528,10 +528,9 @@ final class ArcadeDialogs {
     private static void styleResultAction(View page, String id, boolean primary) {
         TextView v = ArcadeLayouts.view(page, id);
         int l = v.getPaddingLeft(), t = v.getPaddingTop(), r = v.getPaddingRight(), b = v.getPaddingBottom();
-        v.setBackgroundResource(ArcadeLayouts.id(page.getContext(), "drawable",
-                primary ? "result29_primary" : "result29_secondary"));
+        ArcadeStyle.background(v, primary ? "result29_primary" : "result29_secondary");
         v.setPadding(l, t, r, b);
-        v.setTextColor(primary ? ArcadeStyle.BG : ArcadeStyle.FG);
+        v.setTextColor(primary ? ArcadeStyle.INK : ArcadeStyle.FG);
         v.setMinimumHeight(ArcadeStyle.dp(page.getContext(), 48));
         v.setSoundEffectsEnabled(false);
     }

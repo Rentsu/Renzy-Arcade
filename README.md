@@ -1,22 +1,21 @@
 <p align="center">
-  <img src="branding/launcher_512.png" alt="Renzy Arcade" width="120">
+  <img src="branding/launcher_512.png" alt="Renzy Arcade" width="112">
 </p>
 
 <h1 align="center">Renzy Arcade</h1>
-
+<p align="center">Ten offline games. One arcade.</p>
 <p align="center">
-  Ten offline games. One arcade.
+  <a href="https://github.com/Rentsu/Renzy-Arcade/releases">Downloads</a> ·
+  <a href="https://rentsu.github.io/Renzy-Arcade/">Website</a> ·
+  <a href="docs/BUILD.md">Build from source</a>
 </p>
 
-<p align="center">
-  <strong>v1.0</strong> · Java 8+ · Android 8.0+ · <a href="LICENSE">AGPL-3.0-or-later</a>
-</p>
+## v1.0
 
-## Download
+Android 8.0+ · ARM64 APK · Version code 33
 
-**First public release:** December 20, 2026 (planned).
-
-[GitHub Releases](https://github.com/Rentsu/Renzy-Arcade/releases) — APK downloads will be listed here when published.
+Download the signed APK and source archives from
+[GitHub Releases](https://github.com/Rentsu/Renzy-Arcade/releases).
 
 ## Games
 
@@ -29,31 +28,36 @@
 
 ## Features
 
-- Offline gameplay, local saves, and session history
-- XP, achievements, and daily challenges
-- Portable progress backups using `.rab`
-- Unified dark theme and responsive Android layouts
+- Offline play, saved sessions and game records
+- XP, achievements and optional daily challenges
+- Nine appearance themes, including light and dark
+- Portable progress backups (.rab)
 
 ## Screenshots
 
+**Arcade**
+
 <p align="center">
-  <img src="docs/screenshots/playroom.jpg" alt="Playroom" width="180">
-  <img src="docs/screenshots/games.jpg" alt="Game library" width="180">
-  <img src="docs/screenshots/records.jpg" alt="Records" width="180">
+  <img src="docs/screenshots/home-dark.jpg" alt="Home" width="180">
+  <img src="docs/screenshots/games-dark.jpg" alt="Games" width="180">
+  <img src="docs/screenshots/records-dark.jpg" alt="Records" width="180">
+  <img src="docs/screenshots/profile-dark.jpg" alt="Profile" width="180">
 </p>
+
+**Crimson**
+
 <p align="center">
-  <img src="docs/screenshots/profile.jpg" alt="Profile and daily challenges" width="180">
-  <img src="docs/screenshots/progress.jpg" alt="Achievements and progress backup" width="180">
+  <img src="docs/screenshots/home-crimson.jpg" alt="Home" width="180">
+  <img src="docs/screenshots/games-crimson.jpg" alt="Games" width="180">
+  <img src="docs/screenshots/records-crimson.jpg" alt="Records" width="180">
+  <img src="docs/screenshots/profile-crimson.jpg" alt="Profile" width="180">
 </p>
-
-<sub>Pre-release screenshots; game counts and test progress reflect the earlier build.</sub>
-
-## Development
-
-See the [build guide](docs/BUILD.md) to build from source.
 
 ## License
 
-[AGPL-3.0-or-later](LICENSE) · [Third-party notices](NOTICE.md) · [Distribution requirements](docs/LICENSING.md)
+[AGPL-3.0-or-later](LICENSE) · [Third-party notices](NOTICE.md)
+
+Stockfish 17.1 is a separate GPL-licensed engine. Its corresponding source
+is distributed as `Stockfish_17.1_source.zip` alongside the APK.
 
 **KISSBNTM** — Keep the code simple, not the capabilities.

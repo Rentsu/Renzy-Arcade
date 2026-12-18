@@ -10,14 +10,16 @@ import java.util.Random;
 
 /** Hub and Android adapter. All puzzle rules live in Game2048. */
 public final class ArcadeScreen {
-    private static final int BG = ArcadeStyle.BG, PANEL = ArcadeStyle.PANEL, FG = ArcadeStyle.FG,
-        MUTED = ArcadeStyle.MUTED, ACCENT = ArcadeStyle.ACCENT;
     private final Runnable homeAction, gamesAction;
     private int activeTab = -1;
     private int lobbyOrigin = 0;
     private final Activity activity;
     private final LinearLayout root;
     private final LinearLayout homeShell;
+    private final ArcadeHubUi hubUi;
+    private boolean subpage;
+    private String subpageTitle = "";
+    private boolean backupFromSettings;
     private final SharedPreferences prefs;
     private final Game2048 game = new Game2048(new Random());
     private final ArcadeProfile profile = new ArcadeProfile();
@@ -86,6 +88,7 @@ public final class ArcadeScreen {
         gamesAction = games;
         homeShell = ArcadeLayouts.view(r, "hub_shell");
         prefs = a.getSharedPreferences("renzy_arcade_v1", Context.MODE_PRIVATE);
+        ArcadeStyle.loadTheme(prefs);
         DailyClock.refresh(prefs);
         ArcadeStyle.installEdgeToEdge(a, r);
         load();
@@ -141,10 +144,11 @@ public final class ArcadeScreen {
         planned.removeAllViews();
         for (int i = 2; i<names.length; i++) {
             if (i == 2 || i == 4 || i == 7) continue;
-            TextView line = text(names[i], 14, MUTED, false);
+            TextView line = text(names[i], 14, ArcadeStyle.MUTED, false);
             line.setPadding(dp(6), dp(12), dp(6), dp(12));
             planned.addView(line);
         }
+        hubUi = new ArcadeHubUi(a, homeShell, settingsAction());
     }
     private void load() {
         profile.xp = Math.max(0, prefs.getLong("xp", 0));
@@ -239,13 +243,14 @@ public final class ArcadeScreen {
         return t;
     }
     private TextView button(String s, View.OnClickListener listener) {
-        TextView t = text(s, 14, FG, true);
+        TextView t = text(s, 14, ArcadeStyle.FG, true);
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(8), dp(10), dp(8), dp(10));
         t.setMinHeight(dp(48));
-        if (s.equals("Records") || s.startsWith("Coming next")) ArcadeStyle.clickable(t, PANEL, PANEL, 18);
+        if (s.equals("Records") || s.startsWith("Coming next")) ArcadeStyle.clickable(t, ArcadeStyle.PANEL,
+            ArcadeStyle.PANEL, 18);
         else t.setBackground(new
-                android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x20ffffff),
+                android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ArcadeStyle.RIPPLE),
             null, rounded(0xffffffff, 12)));
         t.setOnClickListener(listener);
         return t;
@@ -263,7 +268,7 @@ public final class ArcadeScreen {
         activeTab = -1;
         root.removeAllViews();
         root.setOrientation(1);
-        root.setBackgroundColor(BG);
+        root.setBackgroundColor(ArcadeStyle.BG);
         ArcadeStyle.screenPadding(root);
     }
     private void hub() {
@@ -271,11 +276,16 @@ public final class ArcadeScreen {
     }
     private void returnToLobbyOrigin() {
         if (lobbyOrigin == 1) gamesAction.run();
+        else if (lobbyOrigin == 2 || lobbyOrigin == 3) prepareTab(lobbyOrigin);
         else homeAction.run();
     }
     private void navigateBack() {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         if (homeShell.getParent() == root) {
+            if (subpage) {
+                closeSubpage();
+                return;
+            }
             if (activeTab != 0) {
                 hub();
             } else {
@@ -323,7 +333,7 @@ public final class ArcadeScreen {
     private boolean prepareTab(int tab) {
         if (tab<0 || tab>3) throw new IllegalArgumentException("Invalid tab");
         boolean attached = homeShell.getParent() == root;
-        if (attached && activeTab == tab) return false;
+        if (attached && activeTab == tab && !subpage) return false;
         board = null;
         // Reattach only when returning from a game/lobby, never when changing tabs.
         if (!attached) {
@@ -331,7 +341,11 @@ public final class ArcadeScreen {
             root.addView(homeShell, new LinearLayout.LayoutParams(-1, -1));
         }
         activeTab = tab;
+        subpage = false;
+        subpageTitle = "";
+        backupFromSettings = false;
         restoreAchievements();
+        hubUi.tab(tab, settingsAction());
         for (String id : new String[]{"cover_tictactoe", "cover_connect4", "home_gap_tictactoe", "home_gap_connect4",
                 "cover_mines", "home_gap_mines", "cover_sudoku", "home_gap_sudoku", "cover_solitaire",
                 "home_gap_solitaire"})
@@ -351,113 +365,91 @@ public final class ArcadeScreen {
         fill.setVisibility(xp == 0 ? View.GONE:View.VISIBLE);
         empty.setVisibility(xp == 100 ? View.GONE:View.VISIBLE);
         track.setContentDescription((long) xp+" of 100 XP");
-        LinearLayout extra = v(homeShell, "home_extra");
+        LinearLayout extra = hubUi.body;
         extra.removeAllViews();
-        if (tab == 2) {
+        if (tab == 0) renderHome(extra);
+        else if (tab == 1) hubUi.library(extra, gameChoice());
+        else if (tab == 2) {
             addHistory(extra);
-            space(extra, 24);
-            extra.addView(text("All-time records", 22, FG, true));
             space(extra, 12);
-            extra.addView(text("2048", 21, FG, true));
+            hubUi.section(extra, "All-time bests", null, null);
+            final LinearLayout details = hubUi.column();
+            details.setVisibility(View.GONE);
+            hubUi.rowCard(extra, "All-time records", "Lifetime scores and milestones by game", "View",
+                    new View.OnClickListener() {
+                public void onClick(View v) {
+                    details.setVisibility(details.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+                }
+            });
+            extra.addView(details);
+            extra = details;
+            extra.addView(text("2048", 21, ArcadeStyle.FG, true));
             recordRow(extra, "Classic best", profile.best2048);
             recordRow(extra, "Score Attack best", prefs.getLong("best_attack", 0));
             recordRow(extra, "Highest tile", profile.bestTile);
             recordRow(extra, "Valid moves", profile.totalMoves);
             space(extra, 20);
-            extra.addView(text("Chess", 21, FG, true));
+            extra.addView(text("Chess", 21, ArcadeStyle.FG, true));
             recordRow(extra, "Finished matches", prefs.getLong("chess_finished", 0));
             recordRow(extra, "AI wins", prefs.getLong("chess_wins", 0));
             recordRow(extra, "AI losses", prefs.getLong("chess_losses", 0));
             recordRow(extra, "AI draws", prefs.getLong("chess_draws", 0));
             recordRow(extra, "Best AI win streak", prefs.getLong("chess_best_streak", 0));
             space(extra, 20);
-            extra.addView(text("Geometry Rush", 21, FG, true));
+            extra.addView(text("Geometry Rush", 21, ArcadeStyle.FG, true));
             for (int i = 0; i<GeometryGame.LEVELS.length; i++) recordLine(extra, GeometryGame.LEVELS[i],
-                prefs.getInt("rush_best_"+i, 0)+"%", FG);
+                prefs.getInt("rush_best_"+i, 0)+"%", ArcadeStyle.FG);
             recordRow(extra, "Levels cleared", Integer.bitCount(prefs.getInt("rush_clears", 0)&7));
             space(extra, 20);
-            extra.addView(text("Rhythm Rush", 21, FG, true));
+            extra.addView(text("Rhythm Rush", 21, ArcadeStyle.FG, true));
             for (int i = 0; i<RhythmGame.LEVELS.length; i++) {
                 recordLine(extra, RhythmGame.LEVELS[i], prefs.getInt("rhythm_best_"+i,
                         0)+" pts · "+prefs.getInt("rhythm_acc_"
-                    +i, 0)+"%", FG);
+                    +i, 0)+"%", ArcadeStyle.FG);
             }
             recordRow(extra, "Best combo", prefs.getInt("rhythm_combo", 0));
             recordRow(extra, "Charts cleared", Integer.bitCount(prefs.getInt("rhythm_clears", 0)&7));
             space(extra, 20);
             for (String key : new String[]{"tictactoe", "connect4"}) {
-                extra.addView(text(key.equals("tictactoe") ? "Tic Tac Toe" : "Connect 4", 21, FG, true));
+                extra.addView(text(key.equals("tictactoe") ? "Tic Tac Toe" : "Connect 4", 21, ArcadeStyle.FG, true));
                 recordRow(extra, "Finished matches", prefs.getLong(key + "_finished", 0));
                 recordRow(extra, "AI wins", prefs.getLong(key + "_wins", 0));
                 recordRow(extra, "AI draws", prefs.getLong(key + "_draws", 0));
                 recordRow(extra, "AI losses", prefs.getLong(key + "_losses", 0));
                 space(extra, 12);
             }
-            extra.addView(text("Minesweeper", 21, FG, true));
+            extra.addView(text("Minesweeper", 21, ArcadeStyle.FG, true));
             recordRow(extra, "Finished puzzles", prefs.getLong("mine_finished", 0));
             recordRow(extra, "Puzzles cleared", prefs.getLong("mine_wins", 0));
             for (int i = 0; i < MinesweeperGame.LEVELS.length; i++) {
                 long best = prefs.getLong("mine_best_" + i, Long.MAX_VALUE);
                 recordLine(extra, MinesweeperGame.LEVELS[i] + " best", best == Long.MAX_VALUE ? "—" :
-                    String.format(java.util.Locale.US, "%02d:%02d", best/60000, best/1000%60), FG);
+                    String.format(java.util.Locale.US, "%02d:%02d", best/60000, best/1000%60), ArcadeStyle.FG);
             }
             space(extra, 20);
-            extra.addView(text("Sudoku", 21, FG, true));
+            extra.addView(text("Sudoku", 21, ArcadeStyle.FG, true));
             recordRow(extra, "Puzzles solved", prefs.getLong("sudoku_wins", 0));
             for (int i = 0; i < SudokuGame.LEVELS.length; i++) {
                 long best = prefs.getLong("sudoku_best_" + i, Long.MAX_VALUE);
                 recordLine(extra, SudokuGame.LEVELS[i] + " best (no hints)", best == Long.MAX_VALUE ? "—" :
-                    String.format(java.util.Locale.US, "%02d:%02d", best/60000, best/1000%60), FG);
+                    String.format(java.util.Locale.US, "%02d:%02d", best/60000, best/1000%60), ArcadeStyle.FG);
             }
             space(extra, 20);
-            extra.addView(text("Solitaire", 21, FG, true));
+            extra.addView(text("Solitaire", 21, ArcadeStyle.FG, true));
             recordRow(extra, "Deals won", prefs.getLong("solitaire_wins", 0));
             for (int draw : new int[]{1, 3}) {
                 long best = prefs.getLong("solitaire_best_" + draw, Long.MAX_VALUE);
                 recordLine(extra, "Draw " + draw + " best", best == Long.MAX_VALUE ? "—" :
-                    String.format(java.util.Locale.US, "%02d:%02d", best/60000, best/1000%60), FG);
+                    String.format(java.util.Locale.US, "%02d:%02d", best/60000, best/1000%60), ArcadeStyle.FG);
             }
             space(extra, 20);
-            extra.addView(text("Tower Defense", 21, FG, true));
+            extra.addView(text("Tower Defense", 21, ArcadeStyle.FG, true));
             for (int i = 0; i<TowerGame.MAPS.length; i++) recordLine(extra, TowerGame.MAPS[i],
                     prefs.getInt("tower_wave_"
-                +i, 0)+" / 12 waves · "+prefs.getInt("tower_best_"+i, 0)+" pts", FG);
+                +i, 0)+" / 12 waves · "+prefs.getInt("tower_best_"+i, 0)+" pts", ArcadeStyle.FG);
             recordRow(extra, "Maps cleared", Integer.bitCount(prefs.getInt("tower_clears", 0)&7));
         } else if (tab == 3) {
-            addDailyChallenges(extra);
-            space(extra, 24);
-            extra.addView(text("Achievements", 22, FG, true));
-            space(extra, 8);
-            addAchievementSummary(extra);
-            if (DapithayaMilestone.unlocked(profile.xp)) {
-                modeCard(extra, "Dapithaya", "Secret achievement · Level 100", "Read", new View.OnClickListener() {
-                    public void onClick(View v) {
-                        DapithayaDialog.replay(activity);
-                    }
-                });
-            }
-            recordRow(extra, "Total XP", profile.xp);
-            space(extra, 20);
-            extra.addView(text("Progress backup", 22, FG, true));
-            space(extra, 10);
-            modeCard(extra, "Export progress", "Local .rab file · XP, history and saved games", "Export",
-                    new View.OnClickListener() {
-                public void onClick(View v) {
-                    ProgressBackupScreen.open(activity,true);
-                }
-            });
-            modeCard(extra, "Restore progress", "Import a .rab backup · replaces current progress", "Import",
-                    new View.OnClickListener() {
-                public void onClick(View v) {
-                    ProgressBackupScreen.open(activity,false);
-                }
-            });
-            space(extra, 20);
-            modeCard(extra, "Open-source licenses", "Engines, graphics and audio", "View", new View.OnClickListener() {
-                public void onClick(View v) {
-                    ArcadeLicenses.show(activity);
-                }
-            });
+            renderProfile(extra);
         }
         if (DapithayaDialog.pending(activity)) {
             homeShell.post(new Runnable() {
@@ -468,30 +460,314 @@ public final class ArcadeScreen {
         }
         return true;
     }
+    private View.OnClickListener settingsAction() {
+        return new View.OnClickListener() {
+            public void onClick(View v) {
+                showSettings();
+            }
+        };
+    }
+    private ArcadeHubUi.Select gameChoice() {
+        return new ArcadeHubUi.Select() {
+            public void choose(int game) {
+                openLobby(game);
+            }
+        };
+    }
+    private void openLobby(int game) {
+        hubUi.hideKeyboard();
+        switch (game) {
+            case 0: puzzleLobby();
+            break;
+            case 1: chessLobby();
+            break;
+            case 2: boardLobby(false);
+            break;
+            case 3: boardLobby(true);
+            break;
+            case 4: minesLobby();
+            break;
+            case 5: sudokuLobby();
+            break;
+            case 6: solitaireLobby();
+            break;
+            case 7: rushLobby();
+            break;
+            case 8: rhythmLobby();
+            break;
+            case 9: towerLobby();
+            break;
+        }
+    }
+    private int savedGame() {
+        // Inspect keys only; never decode/remove another game's checkpoint from Home.
+        if (prefs.contains("chess_fen") && "Resume".equals(chessSaveAction())) return 1;
+        for (ArcadeModes.Puzzle mode : ArcadeModes.Puzzle.values()) if ("Resume".equals(puzzleAction(mode))) return 0;
+        java.util.Set<String> keys=prefs.getAll().keySet();
+        for (int i=2; i<GameHistory.IDS.length; i++) {
+            String prefix="session_v1_"+GameHistory.IDS[i]+"_";
+            for (String key : keys) if (key.startsWith(prefix)) return i;
+        }
+        return -1;
+    }
+    private void renderHome(LinearLayout body) {
+        hubUi.xp(body, profile);
+        final int saved=savedGame();
+        DailyClock clock=DailyClock.refresh(prefs);
+        DailyChallenges daily=DailyChallenges.read(prefs.getString(DailyChallenges.KEY,null),clock.day());
+        if (saved>=0) {
+            hubUi.section(body, "Continue playing", "All games", new View.OnClickListener() {
+                public void onClick(View v) {
+                    gamesAction.run();
+                }
+            });
+            hubUi.hero(body,saved,"Saved session · Choose a mode to resume","Resume",gameChoice());
+        }
+        hubUi.challenge(body, daily.objectives(), new View.OnClickListener() {
+            public void onClick(View v) {
+                showDaily();
+            }
+        });
+        hubUi.section(body, "Explore games", "View all", new View.OnClickListener() {
+            public void onClick(View v) {
+                gamesAction.run();
+            }
+        });
+        int limit=ArcadeCatalog.homeLimit(hubUi.widthDp());
+        int[] ordered=ArcadeCatalog.filter("","All");
+        java.util.ArrayList<Integer> explore=new java.util.ArrayList<Integer>();
+        for(int game:ordered) if(game!=saved && explore.size()<limit) explore.add(game);
+        int[] ids = new int[explore.size()];
+        for (int i = 0; i<ids.length; i++)ids[i] = explore.get(i);
+        hubUi.tiles(body,ids,gameChoice());
+    }
+    private void renderProfile(LinearLayout body) {
+        hubUi.xp(body,profile);
+        long sessions=ArcadeHistory.read(prefs).total(-1);
+        hubUi.statPair(body,"Tracked sessions",String.valueOf(sessions),"Achievements",profile.achievements()+" / "+
+            (ArcadeMilestones.LABELS.length+(DapithayaMilestone.unlocked(profile.xp)?1:0)));
+        hubUi.section(body,"Progress",null,null);
+        DailyClock clock=DailyClock.refresh(prefs);
+        DailyChallenges daily=DailyChallenges.read(prefs.getString(DailyChallenges.KEY,null),clock.day());
+        hubUi.rowCard(body, "Daily challenges", daily.objectives()+" of 3 objectives completed", "View",
+                new View.OnClickListener() {
+            public void onClick(View v) {
+                showDaily();
+            }
+        });
+        hubUi.rowCard(body, "Achievements", profile.achievements()+" unlocked · Browse by game", "View",
+                new View.OnClickListener() {
+            public void onClick(View v) {
+                showAchievements();
+            }
+        });
+        if (DapithayaMilestone.unlocked(profile.xp)) {
+            hubUi.rowCard(body, "Dapithaya", "Secret achievement · Level 100", "Read", new View.OnClickListener() {
+                public void onClick(View v) {
+                    DapithayaDialog.replay(activity);
+                }
+            });
+        }
+        hubUi.section(body,"Preferences",null,null);
+        hubUi.rowCard(body,"Settings","Appearance, audio and game options","Open",settingsAction());
+        hubUi.rowCard(body, "Progress backup", "Export or restore your .rab file", "Open", new View.OnClickListener() {
+            public void onClick(View v) {
+                showBackup();
+            }
+        });
+        hubUi.rowCard(body, "Open-source licenses", "Engines, graphics and audio", "View", new View.OnClickListener() {
+            public void onClick(View v) {
+                ArcadeLicenses.show(activity);
+            }
+        });
+    }
+    private void closeSubpage() {
+        if ("Appearance".equals(subpageTitle)) {
+            showSettings();
+            return;
+        }
+        if ("Progress backup".equals(subpageTitle) && backupFromSettings) {
+            backupFromSettings = false;
+            showSettings();
+            return;
+        }
+        prepareTab(activeTab);
+    }
+    private LinearLayout beginSubpage(String title) {
+        backupFromSettings="Progress backup".equals(title)&&"Settings".equals(subpageTitle);
+        subpage=true;
+        subpageTitle=title;
+        hubUi.subpage(title, new View.OnClickListener() {
+            public void onClick(View v) {
+                closeSubpage();
+            }
+        });
+        LinearLayout body = hubUi.body;
+        body.removeAllViews();
+        return body;
+    }
+    private void showDaily() {
+        LinearLayout body=beginSubpage("Daily challenges");
+        addDailyChallenges(body);
+    }
+    private void showAchievements() {
+        LinearLayout body=beginSubpage("Achievements");
+        final int flags=profile.achievementFlags(),total=ArcadeMilestones.LABELS.length;
+        LinearLayout summary = hubUi.card();
+        summary.addView(hubUi.text("Achievement progress", 12, ArcadeStyle.MUTED, false));
+        hubUi.gap(summary, 6);
+        summary.addView(hubUi.text(Integer.bitCount(flags)+" / "+total+" unlocked", 25, ArcadeStyle.ACCENT, true));
+        hubUi.gap(summary, 10);
+        hubUi.progress(summary, Integer.bitCount(flags), total);
+        hubUi.add(body, summary, 12);
+        for(int g=0;g<GameHistory.NAMES.length;g++){
+            int mask=ArcadeMilestones.displayGroup(g);
+            final LinearLayout details = hubUi.column();
+            details.setVisibility(View.GONE);
+            final int earned=Integer.bitCount(mask&flags);
+            hubUi.rowCard(body,GameHistory.NAMES[g],earned+" / "+Integer.bitCount(mask)+" unlocked","Browse",
+                    new View.OnClickListener(){
+                public void onClick(View v) {
+                    details.setVisibility(details.getVisibility() == View.VISIBLE?View.GONE:View.VISIBLE);
+                }
+            });
+            for(int j=0;j<total;j++)if((mask&(1<<j))!=0){
+                boolean done=(flags&(1<<j))!=0;
+                LinearLayout card = hubUi.card();
+                card.addView(hubUi.text((done?"✓  ":"○  ")+ArcadeMilestones.LABELS[j], 14,
+                    done?ArcadeStyle.ACCENT:ArcadeStyle.FG, true));
+                hubUi.gap(card, 4);
+                card.addView(hubUi.text(done?"Unlocked":"Locked", 12, ArcadeStyle.MUTED, false));
+                hubUi.add(details, card, 7);
+            }
+            body.addView(details);
+        }
+    }
+    private void showAppearance() {
+        LinearLayout body = beginSubpage("Appearance");
+        for (final ArcadeTheme theme : ArcadeTheme.values()) {
+            hubUi.themeOption(body, theme, new View.OnClickListener() {
+                public void onClick(View v) {
+                    ArcadeStyle.saveTheme(prefs, theme);
+                    root.setBackgroundColor(ArcadeStyle.BG);
+                    ArcadeStyle.applyBars(activity);
+                    hubUi.refreshTheme();
+                    showAppearance();
+                }
+            });
+        }
+    }
+
+    private void showSettings() {
+        LinearLayout body=beginSubpage("Settings");
+        hubUi.section(body,"Appearance",null,null);
+        hubUi.rowCard(body, "Color theme", ArcadeStyle.theme().label, "Change",
+            new View.OnClickListener() {
+                public void onClick(View v) {
+                    showAppearance();
+                }
+            });
+        hubUi.section(body,"Audio",null,null);
+        LinearLayout audio=hubUi.card();
+        Switch sound = new Switch(activity);
+        sound.setText("General sound effects");
+        sound.setTextColor(ArcadeStyle.FG);
+        sound.setTextSize(14);
+        sound.setMinHeight(dp(48));
+        sound.setChecked(prefs.getBoolean("game_sounds", true));
+        sound.setThumbTintList(android.content.res.ColorStateList.valueOf(ArcadeStyle.ACCENT));
+        sound.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                prefs.edit().putBoolean("game_sounds", checked).apply();
+            }
+        });
+        audio.addView(sound);
+        hubUi.add(body, audio, 8);
+        hubUi.section(body,"Games",null,null);
+        final String[] themes={"Classic","Pastel","Midnight","OpenGameArt","Illustrated"};
+        hubUi.rowCard(body, "2048 tile theme", themes[Math.max(0, Math.min(4, prefs.getInt("puzzle_tile_theme_054",
+                3)))], "Change", new View.OnClickListener() {
+            public void onClick(View v) {
+            ArcadeDialogs.choices(activity, "Tile theme", "Choose your preferred tiles", themes,
+                    new ArcadeDialogs.Pick() {
+                public void selected(int choice) {
+                prefs.edit().putInt("puzzle_tile_theme_054", choice).apply();
+                showSettings();
+            }});
+        }});
+        hubUi.rowCard(body, "Game instructions", "Available in each game's own settings", "Games",
+                new View.OnClickListener() {
+            public void onClick(View v) {
+                gamesAction.run();
+            }
+        });
+        hubUi.section(body,"Data & about",null,null);
+        hubUi.rowCard(body, "Progress backup", "Export or restore your .rab file", "Open", new View.OnClickListener() {
+            public void onClick(View v) {
+                showBackup();
+            }
+        });
+        hubUi.rowCard(body, "Open-source licenses", "Engines, graphics and audio", "View", new View.OnClickListener() {
+            public void onClick(View v) {
+                ArcadeLicenses.show(activity);
+            }
+        });
+        body.addView(hubUi.text("Renzy Arcade · v1.0",13,ArcadeStyle.MUTED,false));
+    }
+    private void showBackup() {
+        LinearLayout body=beginSubpage("Progress backup");
+        LinearLayout intro = hubUi.card();
+        intro.addView(hubUi.text("Keep your progress safe", 17, ArcadeStyle.FG, true));
+        hubUi.gap(intro, 6);
+        intro.addView(hubUi.text("Back up XP, achievements, history and saved games in a local .rab file.", 13,
+            ArcadeStyle.MUTED,
+                false));
+        hubUi.add(body, intro, 12);
+        hubUi.rowCard(body, "Export progress", "Create a local .rab backup", "Export", new View.OnClickListener() {
+            public void onClick(View v) {
+                ProgressBackupScreen.open(activity,true);
+            }
+        });
+        hubUi.rowCard(body, "Restore progress", "Import a valid backup", "Import", new View.OnClickListener() {
+            public void onClick(View v) {
+                ProgressBackupScreen.open(activity,false);
+            }
+        });
+    }
     private void addDailyChallenges(LinearLayout body) {
         DailyClock clock = DailyClock.refresh(prefs);
         long today = clock.day();
         DailyChallenges d = DailyChallenges.read(prefs.getString(DailyChallenges.KEY, null), today);
-        body.addView(text("Daily challenges", 22, FG, true));
-        body.addView(text("Optional objectives · "+DailyChallenges.BONUS+" XP for all three", 13, MUTED, false));
-        space(body, 8);
+        LinearLayout summary=hubUi.card();
+        summary.addView(text("Today's objectives",13,ArcadeStyle.MUTED,false));
+        space(summary,6);
+        summary.addView(text(d.objectives()+" / 3 completed",24,ArcadeStyle.ACCENT,true));
+        space(summary,7);
+        hubUi.progress(summary,d.objectives(),3);
+        space(summary,7);
+        summary.addView(text("Bonus: "+DailyChallenges.BONUS+" XP for all three",13,ArcadeStyle.MUTED,false));
+        hubUi.add(body,summary,12);
         if (clock.differs(System.currentTimeMillis(), java.time.ZoneId.systemDefault()))
             body.addView(text("Reset time: " + clock.zone.getId()
-                    + "\nDate changes and time while the phone is off may shift the daily reset.", 13, MUTED, false));
+                    + "\nDate changes and time while the phone is off may shift the daily reset.", 13,
+                        ArcadeStyle.MUTED, false));
         if (d.day > today) body.addView(text(
-                "Challenge date is ahead of the offline clock.\nProgress resumes when that date is reached.", 13, MUTED,
+                "Challenge date is ahead of the offline clock.\nProgress resumes when that date is reached.", 13,
+                    ArcadeStyle.MUTED,
                 false));
-        recordLine(body, "Finish 2 non-practice sessions", d.sessions+" / 2", d.sessions == 2 ? ACCENT : FG);
-        recordLine(body, "Win or clear a game", d.wins+" / 1", d.wins == 1 ? ACCENT : FG);
+        recordLine(body, "Finish 2 non-practice sessions", d.sessions+" / 2", d.sessions == 2 ? ArcadeStyle.ACCENT :
+            ArcadeStyle.FG);
+        recordLine(body, "Win or clear a game", d.wins+" / 1", d.wins == 1 ? ArcadeStyle.ACCENT : ArcadeStyle.FG);
         final int game = d.featuredGame();
         recordLine(body, "Finish a "+GameHistory.NAMES[game]+" session", d.featured+" / 1",
-                d.featured == 1 ? ACCENT : FG);
+                d.featured == 1 ? ArcadeStyle.ACCENT : ArcadeStyle.FG);
         recordLine(body, d.complete() ? "Bonus awarded" : "Objectives completed",
-                d.complete() ? "+"+DailyChallenges.BONUS+" XP" : d.objectives()+" / 3", d.complete() ? ACCENT : FG);
+                d.complete() ? "+"+DailyChallenges.BONUS+" XP" : d.objectives()+" / 3", d.complete() ?
+                    ArcadeStyle.ACCENT : ArcadeStyle.FG);
         recordRow(body, "Current streak (days)", d.currentStreak(today));
         recordRow(body, "Best streak (days)", d.bestStreak);
         recordRow(body, "Completed days", d.completedDays);
-        body.addView(text("No penalty for skipping a day. Existing progress is kept.", 12, MUTED, false));
+        body.addView(text("No penalty for skipping a day. Existing progress is kept.", 12, ArcadeStyle.MUTED, false));
         space(body, 8);
         if (!d.complete() && d.featured == 0 && d.day == today) modeCard(body, GameHistory.NAMES[game],
                 "Today's featured game", "Play", new View.OnClickListener() {
@@ -530,10 +806,8 @@ public final class ArcadeScreen {
     private void renderHistory(final LinearLayout section) {
         section.removeAllViews();
         GameHistory h = ArcadeHistory.read(prefs);
-        section.addView(text("Game statistics", 22, FG, true));
-        section.addView(text("Recent completed sessions appear here. Older best scores remain below.", 13, MUTED,
-                false));
-        space(section, 8);
+        hubUi.statPair(section,"Tracked sessions",String.valueOf(h.total(historyFilter)),"Wins / clears",
+                String.valueOf(h.count(historyFilter,GameHistory.Outcome.WIN)));
         final String[] filters = new String[GameHistory.NAMES.length+1];
         filters[0] = "All games";
         System.arraycopy(GameHistory.NAMES, 0, filters, 1, GameHistory.NAMES.length);
@@ -541,7 +815,8 @@ public final class ArcadeScreen {
                 new View.OnClickListener() {
             public void onClick(View v) {
                 // Native list dialog scrolls when the screen is short.
-                new AlertDialog.Builder(activity).setTitle("Filter games").setSingleChoiceItems(filters,
+                new AlertDialog.Builder(activity, ArcadeStyle.dialogTheme())
+                    .setTitle("Filter games").setSingleChoiceItems(filters,
                         historyFilter+1,
                     new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface dialog, int which) {
@@ -553,33 +828,38 @@ public final class ArcadeScreen {
                     }).setNegativeButton("Cancel", null).show();
             }
         });
-        recordRow(section, "Tracked sessions", h.total(historyFilter));
-        recordRow(section, "Wins / clears", h.count(historyFilter, GameHistory.Outcome.WIN));
-        recordRow(section, "Losses / failed runs", h.count(historyFilter, GameHistory.Outcome.LOSS));
-        recordRow(section, "Draws", h.count(historyFilter, GameHistory.Outcome.DRAW));
-        recordRow(section, "Other completed runs", h.count(historyFilter, GameHistory.Outcome.COMPLETED));
-        recordRow(section, "Local decisive matches", h.count(historyFilter, GameHistory.Outcome.LOCAL));
-        recordRow(section, "Practice runs", h.count(historyFilter, GameHistory.Outcome.PRACTICE));
+        final LinearLayout stats = hubUi.column();
+        stats.setVisibility(View.GONE);
+        hubUi.rowCard(section, "Session breakdown", "Losses, draws, practice and other results", "View",
+                new View.OnClickListener() {
+            public void onClick(View v) {
+                stats.setVisibility(stats.getVisibility() == View.VISIBLE?View.GONE:View.VISIBLE);
+            }
+        });
+        recordRow(stats, "Losses / failed runs", h.count(historyFilter, GameHistory.Outcome.LOSS));
+        recordRow(stats, "Draws", h.count(historyFilter, GameHistory.Outcome.DRAW));
+        recordRow(stats, "Other completed runs", h.count(historyFilter, GameHistory.Outcome.COMPLETED));
+        recordRow(stats, "Local decisive matches", h.count(historyFilter, GameHistory.Outcome.LOCAL));
+        recordRow(stats, "Practice runs", h.count(historyFilter, GameHistory.Outcome.PRACTICE));
+        section.addView(stats);
         space(section, 16);
-        section.addView(text("Recent activity", 21, FG, true));
+        hubUi.section(section,"Recent sessions",null,null);
         java.util.List<GameHistory.Entry> entries = h.entries(historyFilter);
         if (entries.isEmpty()) {
-            section.addView(text("No tracked results yet. Finish a game to see it here.", 14, MUTED, false));
+            section.addView(text("No tracked results yet. Finish a game to see it here.", 14, ArcadeStyle.MUTED,
+                false));
             return;
         }
         final int pageCount = (entries.size()+9)/10;
         historyPage = Math.max(0, Math.min(historyPage, pageCount-1));
-        section.addView(text("Page "+(historyPage+1)+" of "+pageCount+" · Latest 200 across all games", 12, MUTED,
+        section.addView(text("Page "+(historyPage+1)+" of "+pageCount+" · Latest 200 across all games", 12,
+            ArcadeStyle.MUTED,
                 false));
         java.text.DateFormat dates = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,
                 java.text.DateFormat.SHORT);
         for (int i = historyPage*10; i < Math.min(entries.size(), (historyPage+1)*10); i++) {
             GameHistory.Entry entry = entries.get(i);
-            int color = entry.outcome == GameHistory.Outcome.WIN ? ACCENT : FG;
-            recordLine(section, GameHistory.NAMES[entry.game], entry.result, color);
-            section.addView(text(entry.mode + (entry.metric.isEmpty() ? "" : "\n" + entry.metric), 13, MUTED, false));
-            section.addView(text(dates.format(new java.util.Date(entry.time)), 11, MUTED, false));
-            space(section, 10);
+            hubUi.history(section,entry,dates.format(new java.util.Date(entry.time)));
         }
         LinearLayout controls = row();
         TextView prev = button("Previous", new View.OnClickListener() {
@@ -607,36 +887,7 @@ public final class ArcadeScreen {
         section.addView(controls);
     }
     private void recordRow(LinearLayout body, String label, long value) {
-        recordLine(body, label, String.valueOf(value), FG);
-    }
-    private void addAchievementSummary(LinearLayout body) {
-        final int flags = profile.achievementFlags();
-        final int total = ArcadeMilestones.LABELS.length;
-        final int earned = Integer.bitCount(flags);
-        modeCard(body, earned + " / " + total + " unlocked", "Browse milestones by game", "Browse",
-                new View.OnClickListener() {
-            public void onClick(View v) {
-                browseAchievements(flags);
-            }
-        });
-    }
-    private void browseAchievements(final int flags) {
-        String[] options = new String[GameHistory.NAMES.length];
-        for (int i = 0; i < options.length; i++) {
-            int mask = ArcadeMilestones.displayGroup(i);
-            options[i] = GameHistory.NAMES[i] + "  ·  " + Integer.bitCount(flags & mask) + "/" + Integer.bitCount(mask);
-        }
-        ArcadeDialogs.choices(activity, "Achievements", "Choose a game to view its milestones.", options,
-                new ArcadeDialogs.Pick() {
-            public void selected(int game) {
-                int mask = ArcadeMilestones.displayGroup(game);
-                ArcadeDialogs.achievementGroup(activity, GameHistory.NAMES[game], mask, flags, new Runnable() {
-                    public void run() {
-                        browseAchievements(flags);
-                    }
-                });
-            }
-        });
+        recordLine(body, label, String.valueOf(value), ArcadeStyle.FG);
     }
     private void recordLine(LinearLayout body, String label, String value, int color) {
         View line = ArcadeLayouts.inflate(activity, "arcade_record", body);
@@ -658,7 +909,7 @@ public final class ArcadeScreen {
         body.addView(line);
     }
     private LinearLayout lobby(String name) {
-        if (activeTab == 0 || activeTab == 1) lobbyOrigin = activeTab;
+        if (activeTab >= 0 && activeTab <= 3) lobbyOrigin = activeTab;
         board = null;
         resetRoot();
         View page = ArcadeLayouts.inflate(activity, "arcade_lobby", root);
@@ -668,10 +919,15 @@ public final class ArcadeScreen {
         cover.setImageResource(ArcadeLayouts.id(activity, "drawable",
                 name.equals("2048") ? "arcade_2048":name.equals("Chess")
             ? "arcade_chess":name.equals("Rhythm Rush") ? "arcade_rhythm":name.equals("Tower Defense")
-            ? "arcade_tower":name.equals("Tic Tac Toe") ? "arcade_tictactoe":name.equals("Connect 4") ? "arcade_connect4"
+            ? "arcade_tower":name.equals("Tic Tac Toe") ? "arcade_tictactoe":name.equals("Connect 4") ?
+                "arcade_connect4"
                     :name.equals("Minesweeper") ? "arcade_mines":name.equals("Sudoku") ? "arcade_sudoku"
                     :name.equals("Solitaire") ? "arcade_solitaire":"arcade_rush"));
         cover.setClipToOutline(true);
+        cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        cover.setAdjustViewBounds(true);
+        cover.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
+        cover.requestLayout();
         click(page, "lobby_back", new View.OnClickListener() {
             public void onClick(View view) {
                 returnToLobbyOrigin();
@@ -786,7 +1042,8 @@ public final class ArcadeScreen {
             public void onClick(View v) {
                 if (needsEngine && !engineAvailable) {
                     ArcadeDialogs.info(activity, "Stockfish required",
-                        "This saved match needs Stockfish. It will remain saved until you install a compatible engine build or explicitly start a different match.");
+                        "This saved match needs Stockfish. It will remain saved until you install "
+                            + "a compatible engine build or explicitly start a different match.");
                     return;
                 }
                 openChess(-1);
@@ -816,7 +1073,8 @@ public final class ArcadeScreen {
                     openRush(level, false);
                 }
             });
-            sessionCard(content, "Practice · "+GeometryGame.LEVELS[i], "Checkpoints · No XP", ArcadeSessions.key("rush",
+            sessionCard(content, "Practice · "+GeometryGame.LEVELS[i], "Checkpoints · No XP",
+                    ArcadeSessions.key("rush",
                     ArcadeSessions.runMode(level,true)),
                 new View.OnClickListener() {
                 public void onClick(View v) {
@@ -1018,9 +1276,10 @@ public final class ArcadeScreen {
     private void openGame() {
         if (!hasSave) start();
         resetRoot();
-        root.setBackgroundColor(0xfff8f0e1);
+        root.setBackgroundColor(ArcadeStyle.BG);
         puzzleTheme = Math.max(0, Math.min(4, prefs.getInt("puzzle_tile_theme_054", 3)));
         final View page = ArcadeLayouts.inflate(activity, "arcade_puzzle", root);
+        ArcadeStyle.puzzleChrome(page);
         root.addView(page, new LinearLayout.LayoutParams(-1, -1));
         ArcadeStyle.screenPadding(root);
         click(page, "puzzle_back", new View.OnClickListener() {

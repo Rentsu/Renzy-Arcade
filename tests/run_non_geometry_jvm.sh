@@ -12,11 +12,13 @@ fi
 "${C[@]}" -source 8 -target 8 -d "$OUT" \
   "$J"/"AchievementRecords.java" \
   "$J"/"ArcadeProfile.java" \
+  "$J"/"ArcadeTheme.java" \
   "$J"/"ArcadeMilestones.java" \
   "$J"/"Game2048.java" \
   "$J"/"DapithayaMilestone.java" \
   "$J"/"ProgressBackup.java" \
   "$J"/"GameHistory.java" \
+  "$J"/"ArcadeCatalog.java" \
   "$J"/"DailyChallenges.java" \
   "$J"/"PortableBackup.java" \
   "$J"/"PortableSessions.java" \
@@ -37,8 +39,9 @@ fi
   "$J"/"ArcadeModes.java" \
   "$HERE/non_geometry_shim/GeometryGame.java" "$HERE"/"AchievementRegression.java" \
   "$HERE"/"BackupRegression.java" \
-  "$HERE"/"BackupEdgeRegression.java"
-for test in AchievementRegression BackupRegression BackupEdgeRegression; do
+  "$HERE"/"BackupEdgeRegression.java" \
+  "$HERE"/"CatalogRegression.java" "$HERE"/"ThemeRegression.java"
+for test in AchievementRegression BackupRegression BackupEdgeRegression CatalogRegression ThemeRegression; do
   java -cp "$OUT" "com.renzy.arcade.$test"
 done
 python3 "$HERE/check_source_order.py" "$J"

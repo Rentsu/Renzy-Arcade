@@ -1,3 +1,8 @@
+warning: [options] bootstrap class path not set in conjunction with -source 8
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+4 warnings
 PASS 17534 achievement assertions
 PASS 116 assertions; 28 non-Geometry save slots round-tripped; JBox2D stub compile only.
 Provider simulations: 74 assertions passed
@@ -5,6 +10,8 @@ Single corrupt save isolation: 359 assertions passed (10 game/mode representativ
 Default-only state: 3 assertions passed
 Merge precedence: 13 assertions passed
 PASS 449 edge assertions
+PASS 2334 catalog and responsive breakpoint assertions
+PASS 271 theme assertions
 PASS Geometry writes before delayed presentation
 PASS Geometry idempotent save and normal-only flag
 PASS Geometry terminal threshold considered

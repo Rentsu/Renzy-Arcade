@@ -61,8 +61,8 @@ final class BoardGameScreen {
         return true;
     }
 
-    BoardGameScreen(Activity a, LinearLayout root, SharedPreferences prefs, ArcadeProfile profile,
-            boolean connect, int difficulty, Runnable lobby, Runnable home) {
+    BoardGameScreen(Activity a, LinearLayout root, final SharedPreferences prefs, ArcadeProfile profile,
+            final boolean connect, final int difficulty, Runnable lobby, Runnable home) {
         this.a = a;
         this.root = root;
         this.prefs = prefs;
@@ -158,7 +158,7 @@ final class BoardGameScreen {
         String who = difficulty > 0 ? (g.turn == 1 ? "Your turn" : "AI thinking") : "Player " + g.turn + "'s turn";
         status.setText(paused ? "Paused" : out == 3 ? "Draw" : out > 0 ? (difficulty == 0 ? "Player " + out + " wins"
                 : out == 1 ? "Victory" : "Defeat") : who);
-        status.setTextColor(g.turn == 1 ? 0xffb9f66c : 0xfff9c96a);
+        status.setTextColor(g.turn == 1 ? ArcadeStyle.ACCENT : ArcadeStyle.WARNING);
         board.invalidate();
     }
     private void cancelAI() {

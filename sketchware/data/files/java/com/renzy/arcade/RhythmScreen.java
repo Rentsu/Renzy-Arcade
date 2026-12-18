@@ -32,8 +32,8 @@ final class RhythmScreen {
     private boolean running, modal, saved, muted, resultShown;
     private int resultBest, resultXp;
     private boolean resultRecord;
-    RhythmScreen(Activity a, LinearLayout root, SharedPreferences prefs, ArcadeProfile profile, int level,
-        boolean practice, Runnable modes, Runnable home) {
+    RhythmScreen(final Activity a, LinearLayout root, final SharedPreferences prefs, ArcadeProfile profile,
+            final int level, final boolean practice, Runnable modes, Runnable home) {
         this.a = a;
         this.root = root;
         this.prefs = prefs;

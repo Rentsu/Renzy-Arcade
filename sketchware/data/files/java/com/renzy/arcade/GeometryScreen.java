@@ -42,8 +42,8 @@ final class GeometryScreen {
         }
     }
     private boolean sound;
-    GeometryScreen(Activity a, LinearLayout root, SharedPreferences prefs, ArcadeProfile profile,
-        int level, boolean practice, Runnable modes, Runnable home) {
+    GeometryScreen(final Activity a, LinearLayout root, final SharedPreferences prefs, ArcadeProfile profile,
+            final int level, final boolean practice, Runnable modes, Runnable home) {
         this.a = a;
         this.root = root;
         this.prefs = prefs;

@@ -16,7 +16,8 @@ final class ConnectReviewDialog {
     private final ConnectReview review;
     private final Dialog dialog;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private final int fg = 0xfff0f2f4, muted = 0xffa4aab4, panel = 0xff242a32, lime = 0xffb9f66c;
+    private final int fg = ArcadeStyle.FG, muted = ArcadeStyle.MUTED,
+        panel = ArcadeStyle.PANEL, lime = ArcadeStyle.ACCENT;
     private TextView progress, info, details, toggle, play;
     private SeekBar timeline;
     private ReviewBoard board;
@@ -45,7 +46,7 @@ final class ConnectReviewDialog {
         dialog = new Dialog(a);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout root = column();
-        root.setBackgroundColor(0xff171b21);
+        root.setBackgroundColor(ArcadeStyle.BG);
         root.setPadding(dp(16), dp(12), dp(16), dp(12));
         LinearLayout header = row();
         TextView title = text("CONNECT 4 / REVIEW", 18, fg);
@@ -189,7 +190,7 @@ final class ConnectReviewDialog {
         t.setGravity(Gravity.CENTER);
         t.setMinHeight(dp(44));
         t.setFocusable(true);
-        ArcadeStyle.clickable(t, panel, 0xff39434c, 8);
+        ArcadeStyle.clickable(t, panel, ArcadeStyle.RAISED, 8);
         t.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 action.run();
@@ -208,7 +209,7 @@ final class ConnectReviewDialog {
         dialog.show();
         Window w = dialog.getWindow();
         if (w != null) {
-            w.setBackgroundDrawable(new ColorDrawable(0xff171b21));
+            w.setBackgroundDrawable(new ColorDrawable(ArcadeStyle.BG));
             w.setLayout(-1, -1);
         }
         select(0);

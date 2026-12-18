@@ -33,9 +33,22 @@ class ReleasePackaging(unittest.TestCase):
         self.assertIn('set(homeShell, "home_count", GameHistory.NAMES.length + " GAMES")',
                       (JAVA / "ArcadeScreen.java").read_text())
 
+    def test_magicpath_adapter(self):
+        hub = (JAVA / "ArcadeHubUi.java").read_text()
+        screen = (JAVA / "ArcadeScreen.java").read_text()
+        self.assertIn("legacy.setVisibility(View.GONE)", hub)
+        self.assertIn("oldNav[tab].performClick()", hub)
+        self.assertIn("ArcadeCatalog.filter(query,category)", hub)
+        self.assertIn("ScaleType.FIT_CENTER", hub)
+        self.assertIn("ProgressBackupScreen.open(activity,true)", screen)
+        self.assertIn("ProgressBackupScreen.open(activity,false)", screen)
+        self.assertIn("profile.achievementFlags()", screen)
+        self.assertNotIn("1,164", hub)
+        self.assertNotIn("1600 Elo", hub)
+
     def test_release_metadata(self):
         data = json.loads((ROOT / "readable_metadata/project.json").read_text())
-        self.assertEqual(data["sc_ver_code"], "29")
+        self.assertEqual(data["sc_ver_code"], "33")
         self.assertEqual(data["sc_ver_name"], "1.0")
         self.assertEqual(data["my_sc_pkg_name"], "com.renzy.arcade")
 
