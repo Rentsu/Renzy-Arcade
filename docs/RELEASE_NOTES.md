@@ -12,4 +12,4 @@ APK native ABI: ARM64
 Stockfish 17.1 is included in the signed APK. Its corresponding source
 archive accompanies the APK. The source tree also supports a native-free build.
 
-KISSBNTM — Keep the code simple, not the capabilities.
+KISSBNTM — Keep It Simple, Stupid, But Not Too Much.

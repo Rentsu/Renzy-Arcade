@@ -60,4 +60,4 @@ Download the signed APK and source archives from
 Stockfish 17.1 is a separate GPL-licensed engine. Its corresponding source
 is distributed as `Stockfish_17.1_source.zip` alongside the APK.
 
-**KISSBNTM** — Keep the code simple, not the capabilities.
+**KISSBNTM** — Keep It Simple, Stupid, But Not Too Much.
