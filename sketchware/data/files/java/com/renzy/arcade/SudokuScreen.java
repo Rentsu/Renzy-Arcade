@@ -231,8 +231,8 @@ final class SudokuScreen {
         progress.setText(g == null ? "TIME 00:00" : "FILLED " + g.filled() + "/81    ·    " + time());
         status.setText(paused ? "Paused" : g == null ? "Preparing puzzle…" : done ? "Puzzle solved" : "Select a cell");
         notes.setText(pencil ? "Notes ON" : "Notes");
-        notes.setTextColor(pencil ? 0xff101318 : ArcadeStyle.FG);
-        int color = pencil ? ArcadeStyle.ACCENT : ArcadeStyle.PANEL;
+        notes.setTextColor(pencil ? ArcadeStyle.INK : ArcadeStyle.FG);
+        int color = pencil ? ArcadeStyle.FILL : ArcadeStyle.PANEL;
         ArcadeStyle.clickable(notes, color, color, 8);
         hint.setText("Hint " + (g == null ? 3 : g.hints));
         for (int i = 1; i <= 9; i++) v("sudoku_key" + i).setEnabled(ready());

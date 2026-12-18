@@ -92,7 +92,7 @@ public final class ProgressBackupScreen extends Fragment {
     }
     private void beginBusy(Activity a,String message) {
         working = true;
-        busy = new ProgressDialog(a);
+        busy = new ProgressDialog(a, ArcadeStyle.dialogTheme());
         busy.setMessage(message);
         busy.setCancelable(false);
         busy.show();
@@ -172,6 +172,9 @@ public final class ProgressBackupScreen extends Fragment {
         EditText e = new EditText(a);
         e.setSingleLine(true);
         e.setHint(hint);
+        e.setTextColor(ArcadeStyle.FG);
+        e.setHintTextColor(ArcadeStyle.MUTED);
+        e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ArcadeStyle.ACCENT));
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(256)});
         e.setSaveEnabled(false);
@@ -191,13 +194,16 @@ public final class ProgressBackupScreen extends Fragment {
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int)(24*a.getResources().getDisplayMetrics().density);
         box.setPadding(pad, 0, pad, 0);
+        box.setBackgroundColor(ArcadeStyle.PANEL);
         TextView detail = new TextView(a);
+        detail.setTextColor(ArcadeStyle.FG);
         detail.setText(
                 "This is an older encrypted RAB2 backup. Enter its original passphrase. New backups do not require one.");
         box.addView(detail);
         final EditText first = passwordField(a, "Original backup passphrase");
         box.addView(first);
-        final AlertDialog d=new AlertDialog.Builder(a).setTitle("Unlock legacy backup").setView(box).setNegativeButton(
+        final AlertDialog d=new AlertDialog.Builder(a, ArcadeStyle.dialogTheme())
+            .setTitle("Unlock legacy backup").setView(box).setNegativeButton(
                 "Cancel",null).setPositiveButton("Unlock",null).create();
         passwordDialog=d;
         d.setOnDismissListener(new DialogInterface.OnDismissListener() {

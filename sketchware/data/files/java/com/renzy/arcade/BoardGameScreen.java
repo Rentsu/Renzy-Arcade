@@ -158,7 +158,7 @@ final class BoardGameScreen {
         String who = difficulty > 0 ? (g.turn == 1 ? "Your turn" : "AI thinking") : "Player " + g.turn + "'s turn";
         status.setText(paused ? "Paused" : out == 3 ? "Draw" : out > 0 ? (difficulty == 0 ? "Player " + out + " wins"
                 : out == 1 ? "Victory" : "Defeat") : who);
-        status.setTextColor(g.turn == 1 ? 0xffb9f66c : 0xfff9c96a);
+        status.setTextColor(g.turn == 1 ? ArcadeStyle.ACCENT : ArcadeStyle.WARNING);
         board.invalidate();
     }
     private void cancelAI() {

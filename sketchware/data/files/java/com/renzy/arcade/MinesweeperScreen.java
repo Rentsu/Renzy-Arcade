@@ -160,8 +160,8 @@ final class MinesweeperScreen {
         status.setText(paused ? "Paused" : g.won ? "Board cleared" : g.lost ? "Try again" : "Cleared " + g.revealed
                 + " / " + (g.open.length-g.count));
         rules.setText(flagMode ? "Flag mode" : "Reveal mode");
-        rules.setTextColor(flagMode ? 0xff101318 : ArcadeStyle.FG);
-        int color = flagMode ? ArcadeStyle.ACCENT : ArcadeStyle.PANEL;
+        rules.setTextColor(flagMode ? ArcadeStyle.INK : ArcadeStyle.FG);
+        int color = flagMode ? ArcadeStyle.FILL : ArcadeStyle.PANEL;
         ArcadeStyle.clickable(rules, color, color, 12);
         board.invalidate();
     }

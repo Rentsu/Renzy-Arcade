@@ -15,7 +15,10 @@ final class ArcadeLayouts {
         return (T) v;
     }
     static View inflate(Context c, String name, ViewGroup parent) {
-        return LayoutInflater.from(c).inflate(id(c, "layout", name), parent, false);
+        View page = LayoutInflater.from(c).inflate(id(c, "layout", name), parent, false);
+        // The poem's own presentation is intentionally independent of appearance.
+        if (!"arcade_dapithaya".equals(name)) ArcadeStyle.themeInflated(page);
+        return page;
     }
     private ArcadeLayouts() {
     }

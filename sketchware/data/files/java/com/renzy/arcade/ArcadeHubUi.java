@@ -36,12 +36,12 @@ final class ArcadeHubUi {
     private LinearLayout catalogResults;
     private TextView catalogCount;
     private String category="All";
-    private final int BG=ArcadeStyle.BG, PANEL=ArcadeStyle.PANEL, FG=ArcadeStyle.FG,
-        MUTED=ArcadeStyle.MUTED, ACCENT=ArcadeStyle.ACCENT;
-    private static final int BORDER=0xff35404a, SELECTED=0xff26362a;
+
+    private final LinearLayout shell;
 
     ArcadeHubUi(Activity a, LinearLayout shell, View.OnClickListener settingsAction) {
         activity=a;
+        this.shell = shell;
         scroll=ArcadeLayouts.view(shell,"home_scroll");
         LinearLayout original=ArcadeLayouts.view(shell,"home_body");
         // Keep all generated views attached under a non-visible parent. Existing
@@ -67,9 +67,9 @@ final class ArcadeHubUi {
 
         header=row();
         header.setMinimumHeight(dp(64));
-        backButton = text("‹", 28, FG, true);
+        backButton = text("‹", 28, ArcadeStyle.FG, true);
         backButton.setGravity(Gravity.CENTER);
-        styleClick(backButton, PANEL, BORDER, 14);
+        styleClick(backButton, ArcadeStyle.PANEL, ArcadeStyle.BORDER, 14);
         backButton.setContentDescription("Back");
         backButton.setVisibility(View.GONE);
         backButton.setOnClickListener(new View.OnClickListener() {
@@ -83,14 +83,14 @@ final class ArcadeHubUi {
         int icon=a.getApplicationInfo().icon;
         if(icon!=0)logo.setImageResource(icon);
         header.addView(logo,new LinearLayout.LayoutParams(dp(40),dp(40)));
-        title=text("Renzy Arcade",23,FG,true);
+        title=text("Renzy Arcade",23,ArcadeStyle.FG,true);
         LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,-2,1);
         tp.leftMargin = dp(10);
         tp.rightMargin = dp(8);
         header.addView(title, tp);
-        headerButton=text("⚙",24,FG,true);
+        headerButton=text("⚙",24,ArcadeStyle.FG,true);
         headerButton.setGravity(Gravity.CENTER);
-        styleClick(headerButton,PANEL,BORDER,14);
+        styleClick(headerButton,ArcadeStyle.PANEL,ArcadeStyle.BORDER,14);
         header.addView(headerButton,new LinearLayout.LayoutParams(dp(48),dp(48)));
         rightAction=settingsAction;
         headerButton.setOnClickListener(new View.OnClickListener() {
@@ -102,7 +102,7 @@ final class ArcadeHubUi {
 
         nav=row();
         nav.setPadding(0,dp(6),0,dp(4));
-        nav.setBackground(shape(BG,BORDER,16));
+        nav.setBackground(shape(ArcadeStyle.BG,ArcadeStyle.BORDER,16));
         for(int i=0;i<4;i++){
             final int tab=i;
             LinearLayout item = column();
@@ -113,7 +113,7 @@ final class ArcadeHubUi {
             image.setImageResource(ArcadeLayouts.id(a,"drawable","arcade_nav_"+NAV[i]));
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             item.addView(image,new LinearLayout.LayoutParams(dp(23),dp(23)));
-            TextView label = text(TABS[i], 11, MUTED, true);
+            TextView label = text(TABS[i], 11, ArcadeStyle.MUTED, true);
             label.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
             lp.topMargin = dp(3);
@@ -133,6 +133,56 @@ final class ArcadeHubUi {
             tabLabels[i] = label;
         }
         shell.addView(nav,new LinearLayout.LayoutParams(-1,-2));
+        refreshTheme();
+    }
+
+    void refreshTheme() {
+        shell.setBackgroundColor(ArcadeStyle.BG);
+        header.setBackgroundColor(ArcadeStyle.BG);
+        scroll.setBackgroundColor(ArcadeStyle.BG);
+        title.setTextColor(ArcadeStyle.FG);
+        backButton.setTextColor(ArcadeStyle.FG);
+        headerButton.setTextColor(ArcadeStyle.FG);
+        styleClick(backButton, ArcadeStyle.PANEL, ArcadeStyle.BORDER, 14);
+        styleClick(headerButton, ArcadeStyle.PANEL, ArcadeStyle.BORDER, 14);
+        nav.setBackground(shape(ArcadeStyle.BG, ArcadeStyle.BORDER, 16));
+        for (int i = 0; i < 4; i++) {
+            boolean active = tabViews[i].isSelected();
+            int color = active ? ArcadeStyle.ACCENT : ArcadeStyle.MUTED;
+            styleClick(tabViews[i], active ? ArcadeStyle.SELECTED : ArcadeStyle.BG,
+                Color.TRANSPARENT, 14);
+            tabLabels[i].setTextColor(color);
+            tabImages[i].setColorFilter(color);
+        }
+    }
+
+    void themeOption(LinearLayout body, final ArcadeTheme theme, View.OnClickListener select) {
+        boolean active = theme == ArcadeStyle.theme();
+        LinearLayout card = card();
+        styleClick(card, active ? ArcadeStyle.SELECTED : ArcadeStyle.PANEL,
+            active ? ArcadeStyle.ACCENT : ArcadeStyle.BORDER, 16);
+        LinearLayout heading = row();
+        TextView label = text(theme.label, 16, ArcadeStyle.FG, true);
+        heading.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+        heading.addView(text(active ? "Selected" : "Apply", 12,
+            active ? ArcadeStyle.ACCENT : ArcadeStyle.MUTED, true));
+        card.addView(heading);
+        gap(card, 4);
+        card.addView(text(theme.description, 13, ArcadeStyle.MUTED, false));
+        gap(card, 10);
+        LinearLayout swatches = row();
+        for (int color : new int[]{theme.bg, theme.panel, theme.accent, theme.secondary}) {
+            View sample = new View(activity);
+            sample.setBackground(shape(color, ArcadeStyle.BORDER, 8));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(29), 1);
+            params.rightMargin = dp(6);
+            swatches.addView(sample, params);
+        }
+        card.addView(swatches);
+        card.setContentDescription(theme.label + ", " + theme.description
+            + (active ? ", selected" : ", apply theme"));
+        card.setOnClickListener(select);
+        add(body, card, 10);
     }
 
     int dp(float n) {
@@ -171,7 +221,7 @@ final class ArcadeHubUi {
         return d;
     }
     void styleClick(View v,int fill,int border,int radius){
-        v.setBackground(new RippleDrawable(ColorStateList.valueOf(0x36ffffff),shape(fill,border,radius),null));
+        v.setBackground(new RippleDrawable(ColorStateList.valueOf(ArcadeStyle.RIPPLE),shape(fill,border,radius),null));
         v.setFocusable(true);
         v.setClickable(true);
     }
@@ -185,7 +235,7 @@ final class ArcadeHubUi {
     }
     LinearLayout card() {
         LinearLayout l = column();
-        l.setBackground(shape(PANEL, BORDER, 16));
+        l.setBackground(shape(ArcadeStyle.PANEL, ArcadeStyle.BORDER, 16));
         l.setPadding(dp(14), dp(14), dp(14), dp(14));
         return l;
     }
@@ -202,9 +252,9 @@ final class ArcadeHubUi {
         for(int i=0;i<4;i++){
             boolean active=i==index;
             tabViews[i].setSelected(active);
-            styleClick(tabViews[i],active?SELECTED:BG,Color.TRANSPARENT,14);
-            tabLabels[i].setTextColor(active?ACCENT:MUTED);
-            tabImages[i].setColorFilter(active?ACCENT:MUTED);
+            styleClick(tabViews[i],active?ArcadeStyle.SELECTED:ArcadeStyle.BG,Color.TRANSPARENT,14);
+            tabLabels[i].setTextColor(active?ArcadeStyle.ACCENT:ArcadeStyle.MUTED);
+            tabImages[i].setColorFilter(active?ArcadeStyle.ACCENT:ArcadeStyle.MUTED);
         }
         scroll.scrollTo(0,0);
     }
@@ -222,7 +272,8 @@ final class ArcadeHubUi {
         View focus=activity.getCurrentFocus();
         if(focus instanceof EditText){
             android.view.inputmethod.InputMethodManager manager=
-                    (android.view.inputmethod.InputMethodManager)activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+                    (android.view.inputmethod.InputMethodManager)
+                        activity.getSystemService(Context.INPUT_METHOD_SERVICE);
             if(manager!=null)manager.hideSoftInputFromWindow(focus.getWindowToken(),0);
             focus.clearFocus();
         }
@@ -231,10 +282,10 @@ final class ArcadeHubUi {
     void section(LinearLayout parent,String name,String action,View.OnClickListener listener){
         LinearLayout line = row();
         line.setMinimumHeight(dp(36));
-        TextView t = text(name, widthDp() >= 600?22:19, FG, true);
+        TextView t = text(name, widthDp() >= 600?22:19, ArcadeStyle.FG, true);
         line.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         if(listener!=null){
-            TextView more = text(action+"  ›", 13, ACCENT, true);
+            TextView more = text(action+"  ›", 13, ArcadeStyle.ACCENT, true);
             more.setGravity(Gravity.CENTER);
             more.setMinHeight(dp(44));
             more.setPadding(dp(6), 0, dp(4), 0);
@@ -246,10 +297,10 @@ final class ArcadeHubUi {
     }
     void progress(LinearLayout parent,int value,int max){
         LinearLayout bar = row();
-        bar.setBackground(shape(0xff313a34, Color.TRANSPARENT, 20));
+        bar.setBackground(shape(ArcadeStyle.TRACK, Color.TRANSPARENT, 20));
         bar.setClipToOutline(true);
         View fill = new View(activity);
-        fill.setBackground(shape(ACCENT, Color.TRANSPARENT, 20));
+        fill.setBackground(shape(ArcadeStyle.ACCENT, Color.TRANSPARENT, 20));
         float pct=max<=0?0f:Math.max(0f,Math.min(1f,(float)value/max));
         View rest=new View(activity);
         bar.addView(fill,new LinearLayout.LayoutParams(0,-1,pct));
@@ -260,18 +311,18 @@ final class ArcadeHubUi {
     void xp(LinearLayout parent,ArcadeProfile profile){
         LinearLayout c = card();
         LinearLayout head = row();
-        TextView badge = text(String.valueOf(profile.level()), 22, ACCENT, true);
+        TextView badge = text(String.valueOf(profile.level()), 22, ArcadeStyle.ACCENT, true);
         badge.setGravity(Gravity.CENTER);
-        badge.setBackground(shape(SELECTED, 0xff526c42, 13));
+        badge.setBackground(shape(ArcadeStyle.SELECTED, ArcadeStyle.ACCENT, 13));
         head.addView(badge, new LinearLayout.LayoutParams(dp(50), dp(50)));
         LinearLayout labels = column();
-        labels.addView(text("Your progress", 12, MUTED, false));
+        labels.addView(text("Your progress", 12, ArcadeStyle.MUTED, false));
         gap(labels, 4);
-        labels.addView(text("Level "+profile.level(),18,FG,true));
+        labels.addView(text("Level "+profile.level(),18,ArcadeStyle.FG,true));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
         lp.leftMargin = dp(10);
         head.addView(labels, lp);
-        TextView xp = text((profile.xp%100)+" / 100 XP", 12, ACCENT, true);
+        TextView xp = text((profile.xp%100)+" / 100 XP", 12, ArcadeStyle.ACCENT, true);
         xp.setGravity(Gravity.END);
         head.addView(xp, new LinearLayout.LayoutParams(-2, -2));
         c.addView(head);
@@ -279,10 +330,11 @@ final class ArcadeHubUi {
         progress(c, (int)(profile.xp%100), 100);
         gap(c, 9);
         LinearLayout foot = row();
-        TextView total = text(java.text.NumberFormat.getIntegerInstance().format(profile.xp)+" total XP", 11, MUTED,
+        TextView total = text(java.text.NumberFormat.getIntegerInstance().format(profile.xp)+" total XP", 11,
+            ArcadeStyle.MUTED,
                 false);
         foot.addView(total, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView next = text((100-profile.xp%100)+" XP to next level", 11, MUTED, false);
+        TextView next = text((100-profile.xp%100)+" XP to next level", 11, ArcadeStyle.MUTED, false);
         next.setGravity(Gravity.END);
         foot.addView(next, new LinearLayout.LayoutParams(-2, -2));
         c.addView(foot);
@@ -294,9 +346,9 @@ final class ArcadeHubUi {
         String[] labels={l1,l2},values={v1,v2};
         for (int i = 0; i<2; i++) {
             LinearLayout c = card();
-            c.addView(text(labels[i], 12, MUTED, false));
+            c.addView(text(labels[i], 12, ArcadeStyle.MUTED, false));
             gap(c, 5);
-            c.addView(text(values[i], 21, FG, true));
+            c.addView(text(values[i], 21, ArcadeStyle.FG, true));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
             if (i == 1)lp.leftMargin = dp(8);
             r.addView(c, lp);
@@ -307,15 +359,15 @@ final class ArcadeHubUi {
         LinearLayout r = row();
         r.setMinimumHeight(dp(64));
         r.setPadding(dp(13), dp(12), dp(13), dp(12));
-        styleClick(r,PANEL,BORDER,14);
+        styleClick(r,ArcadeStyle.PANEL,ArcadeStyle.BORDER,14);
         LinearLayout label = column();
-        label.addView(text(name, 15, FG, true));
+        label.addView(text(name, 15, ArcadeStyle.FG, true));
         if (detail != null && !detail.isEmpty()) {
             gap(label, 4);
-            label.addView(text(detail, 12, MUTED, false));
+            label.addView(text(detail, 12, ArcadeStyle.MUTED, false));
         }
         r.addView(label,new LinearLayout.LayoutParams(0,-2,1));
-        TextView more = text(action+"  ›", 13, ACCENT, true);
+        TextView more = text(action+"  ›", 13, ArcadeStyle.ACCENT, true);
         more.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
         more.setMaxWidth(dp(104));
         more.setPadding(dp(8), 0, 0, 0);
@@ -335,7 +387,7 @@ final class ArcadeHubUi {
     void hero(LinearLayout parent,int game,String description,String action,final Select open){
         boolean wide=widthDp()>=600;
         LinearLayout card = wide?row():column();
-        styleClick(card, PANEL, BORDER, 18);
+        styleClick(card, ArcadeStyle.PANEL, ArcadeStyle.BORDER, 18);
         card.setClipToOutline(true);
         ImageView im=art(game);
         if (wide) {
@@ -346,15 +398,15 @@ final class ArcadeHubUi {
         LinearLayout footer = wide?column():row();
         footer.setPadding(dp(12), dp(12), dp(12), dp(12));
         LinearLayout labels = column();
-        labels.addView(text(GameHistory.NAMES[game], 20, FG, true));
+        labels.addView(text(GameHistory.NAMES[game], 20, ArcadeStyle.FG, true));
         gap(labels, 3);
-        labels.addView(text(description, 12, MUTED, false));
+        labels.addView(text(description, 12, ArcadeStyle.MUTED, false));
         footer.addView(labels, wide?new LinearLayout.LayoutParams(-1, -2):new LinearLayout.LayoutParams(0, -2, 1));
         if(wide)gap(footer,12);
-        TextView button = text(action+"  ›", 14, BG, true);
+        TextView button = text(action+"  ›", 14, ArcadeStyle.INK, true);
         button.setGravity(Gravity.CENTER);
         button.setPadding(dp(14), dp(12), dp(14), dp(12));
-        styleClick(button, ACCENT, ACCENT, 22);
+        styleClick(button, ArcadeStyle.FILL, ArcadeStyle.FILL, 22);
         button.setMinHeight(dp(48));
         button.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -373,20 +425,20 @@ final class ArcadeHubUi {
     void challenge(LinearLayout parent,int done,View.OnClickListener click){
         LinearLayout c = column();
         c.setPadding(dp(13), dp(12), dp(13), dp(12));
-        styleClick(c, 0xff1e2b22, 0xff40563a, 16);
+        styleClick(c, ArcadeStyle.SELECTED, ArcadeStyle.BORDER, 16);
         LinearLayout r = row();
-        TextView check = text("✓", 23, ACCENT, true);
+        TextView check = text("✓", 23, ArcadeStyle.ACCENT, true);
         check.setGravity(Gravity.CENTER);
-        check.setBackground(shape(0xff33482d, Color.TRANSPARENT, 11));
+        check.setBackground(shape(ArcadeStyle.RAISED, Color.TRANSPARENT, 11));
         r.addView(check, new LinearLayout.LayoutParams(dp(40), dp(40)));
         LinearLayout labels = column();
-        labels.addView(text("Daily challenges", 15, FG, true));
+        labels.addView(text("Daily challenges", 15, ArcadeStyle.FG, true));
         gap(labels, 4);
-        labels.addView(text(done+" of 3 completed", 12, MUTED, false));
+        labels.addView(text(done+" of 3 completed", 12, ArcadeStyle.MUTED, false));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
         lp.leftMargin = dp(11);
         r.addView(labels, lp);
-        r.addView(text("›", 22, ACCENT, true));
+        r.addView(text("›", 22, ArcadeStyle.ACCENT, true));
         c.addView(r);
         gap(c, 8);
         progress(c, done, 3);
@@ -419,7 +471,7 @@ final class ArcadeHubUi {
                 }
                 final int game = games[i+col];
                 LinearLayout tile = column();
-                styleClick(tile, PANEL, BORDER, 14);
+                styleClick(tile, ArcadeStyle.PANEL, ArcadeStyle.BORDER, 14);
                 tile.setClipToOutline(true);
                 // A fixed 2:1 banner box keeps aligned grid cards; FIT_CENTER preserves
                 // original artwork (including Tower Defense's wider 20:9 title).
@@ -429,11 +481,11 @@ final class ArcadeHubUi {
                 info.setMinimumHeight(dp(64));
                 info.setPadding(dp(10), dp(9), dp(9), dp(9));
                 LinearLayout names = column();
-                names.addView(text(GameHistory.NAMES[game], 14, FG, true));
+                names.addView(text(GameHistory.NAMES[game], 14, ArcadeStyle.FG, true));
                 gap(names, 4);
-                names.addView(text(ArcadeCatalog.CATEGORY[game], 11, MUTED, false));
+                names.addView(text(ArcadeCatalog.CATEGORY[game], 11, ArcadeStyle.MUTED, false));
                 info.addView(names, new LinearLayout.LayoutParams(0, -2, 1));
-                TextView arrow = text("›", 22, ACCENT, true);
+                TextView arrow = text("›", 22, ArcadeStyle.ACCENT, true);
                 info.addView(arrow);
                 tile.addView(info);
                 tile.setContentDescription(GameHistory.NAMES[game]+", "+ArcadeCatalog.CATEGORY[game]);
@@ -451,13 +503,13 @@ final class ArcadeHubUi {
         final EditText search = new EditText(activity);
         search.setSingleLine(true);
         search.setHint("Search games");
-        search.setHintTextColor(MUTED);
-        search.setTextColor(FG);
+        search.setHintTextColor(ArcadeStyle.MUTED);
+        search.setTextColor(ArcadeStyle.FG);
         search.setTextSize(14);
         search.setInputType(InputType.TYPE_CLASS_TEXT);
         search.setPadding(dp(14), dp(10), dp(14), dp(10));
         search.setMinHeight(dp(48));
-        search.setBackground(shape(PANEL, BORDER, 14));
+        search.setBackground(shape(ArcadeStyle.PANEL, ArcadeStyle.BORDER, 14));
         search.setContentDescription("Search games");
         add(parent, search, 10);
         HorizontalScrollView strip = new HorizontalScrollView(activity);
@@ -468,11 +520,11 @@ final class ArcadeHubUi {
         final TextView[] buttons=new TextView[ArcadeCatalog.FILTERS.length];
         for(int i=0;i<buttons.length;i++){
             final String filter=ArcadeCatalog.FILTERS[i];
-            TextView chip = text(filter, 13, i == 0?ACCENT:MUTED, true);
+            TextView chip = text(filter, 13, i == 0?ArcadeStyle.ACCENT:ArcadeStyle.MUTED, true);
             chip.setGravity(Gravity.CENTER);
             chip.setPadding(dp(13), dp(10), dp(13), dp(10));
             chip.setMinHeight(dp(44));
-            styleClick(chip,i==0?SELECTED:PANEL,i==0?0xff526c42:BORDER,20);
+            styleClick(chip,i==0?ArcadeStyle.SELECTED:ArcadeStyle.PANEL,i==0?ArcadeStyle.ACCENT:ArcadeStyle.BORDER,20);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.rightMargin = dp(6);
             chips.addView(chip, lp);
@@ -481,15 +533,16 @@ final class ArcadeHubUi {
                 category=filter;
                 for (TextView item:buttons) {
                     boolean selected = item.getText().toString().equals(category);
-                    styleClick(item, selected?SELECTED:PANEL, selected?0xff526c42:BORDER, 20);
-                    item.setTextColor(selected?ACCENT:MUTED);
+                    styleClick(item, selected?ArcadeStyle.SELECTED:ArcadeStyle.PANEL,
+                        selected?ArcadeStyle.ACCENT:ArcadeStyle.BORDER, 20);
+                    item.setTextColor(selected?ArcadeStyle.ACCENT:ArcadeStyle.MUTED);
                     item.setSelected(selected);
                 }
                 updateQuery(search.getText().toString(),open);
             }});
         }
         add(parent,strip,8);
-        catalogCount = text("", 12, MUTED, false);
+        catalogCount = text("", 12, ArcadeStyle.MUTED, false);
         add(parent, catalogCount, 9);
         catalogResults = column();
         add(parent, catalogResults, 0);
@@ -510,10 +563,10 @@ final class ArcadeHubUi {
         catalogResults.removeAllViews();
         if (games.length == 0) {
             LinearLayout empty = card();
-            TextView msg = text("No games found", 16, FG, true);
+            TextView msg = text("No games found", 16, ArcadeStyle.FG, true);
             empty.addView(msg);
             gap(empty, 5);
-            empty.addView(text("Try another search or category.", 13, MUTED, false));
+            empty.addView(text("Try another search or category.", 13, ArcadeStyle.MUTED, false));
             add(catalogResults, empty, 8);
         }
         else tiles(catalogResults,games,open);
@@ -521,37 +574,37 @@ final class ArcadeHubUi {
     void history(LinearLayout parent,GameHistory.Entry entry,String date){
         LinearLayout r = row();
         r.setGravity(Gravity.TOP);
-        r.setBackground(shape(PANEL, BORDER, 15));
+        r.setBackground(shape(ArcadeStyle.PANEL, ArcadeStyle.BORDER, 15));
         r.setPadding(dp(11), dp(11), dp(11), dp(11));
         ImageView im = art(entry.game);
         im.setScaleType(ImageView.ScaleType.CENTER_CROP);
         im.setAdjustViewBounds(false);
-        im.setBackground(shape(0xff15191f, BORDER, 8));
+        im.setBackground(shape(0xff15191f, ArcadeStyle.BORDER, 8));
         im.setClipToOutline(true);
         r.addView(im,new LinearLayout.LayoutParams(dp(54),dp(54)));
         LinearLayout info = column();
-        info.addView(text(GameHistory.NAMES[entry.game], 15, FG, true));
+        info.addView(text(GameHistory.NAMES[entry.game], 15, ArcadeStyle.FG, true));
         if (!entry.mode.isEmpty()) {
             gap(info, 4);
-            info.addView(text(entry.mode, 12, MUTED, false));
+            info.addView(text(entry.mode, 12, ArcadeStyle.MUTED, false));
         }
         if (!entry.metric.isEmpty()) {
             gap(info, 4);
-            info.addView(text(entry.metric, 13, FG, false));
+            info.addView(text(entry.metric, 13, ArcadeStyle.FG, false));
         }
         gap(info, 4);
-        info.addView(text(date, 11, MUTED, false));
+        info.addView(text(date, 11, ArcadeStyle.MUTED, false));
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(0, -2, 1);
         ip.leftMargin = dp(10);
         ip.rightMargin = dp(6);
         r.addView(info, ip);
         boolean good=entry.outcome==GameHistory.Outcome.WIN||entry.outcome==GameHistory.Outcome.COMPLETED;
         // Long results get wrapped, never consume the full row.
-        TextView result = text(entry.result, 11, good?ACCENT:MUTED, true);
+        TextView result = text(entry.result, 11, good?ArcadeStyle.ACCENT:ArcadeStyle.MUTED, true);
         result.setGravity(Gravity.CENTER);
         result.setMaxWidth(dp(88));
         result.setPadding(dp(5), dp(6), dp(5), dp(6));
-        result.setBackground(shape(good?SELECTED:0xff313a42, Color.TRANSPARENT, 8));
+        result.setBackground(shape(good?ArcadeStyle.SELECTED:ArcadeStyle.RAISED, Color.TRANSPARENT, 8));
         r.addView(result, new LinearLayout.LayoutParams(-2, -2));
         add(parent, r, 8);
     }

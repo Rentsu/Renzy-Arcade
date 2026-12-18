@@ -1,5 +1,6 @@
 package com.renzy.arcade;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.app.Activity;
 import android.os.Build;
 import android.view.Window;
@@ -10,12 +11,171 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
+import android.view.ViewGroup;
 import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.widget.TextView;
 
 final class ArcadeStyle {
-    static final int BG = 0xff101318, PANEL = 0xff20242d, FG = 0xfff5f4f2, MUTED = 0xffafb1bc, ACCENT = 0xffb9f66c;
+    private static ArcadeTheme current = ArcadeTheme.ARCADE;
+    static int BG, PANEL, FG, MUTED, ACCENT, FILL, INK, BORDER, RAISED;
+    static int SELECTED, TRACK, SUCCESS, WARNING, ERROR, RIPPLE;
+
+    static {
+        apply(ArcadeTheme.ARCADE);
+    }
+
+    static ArcadeTheme theme() {
+        return current;
+    }
+
+    static void loadTheme(SharedPreferences prefs) {
+        String id = null;
+        try {
+            id = prefs.getString(ArcadeTheme.KEY, null);
+        } catch (ClassCastException ignored) {
+            // Invalid legacy values fall back to the default palette.
+        }
+        apply(ArcadeTheme.fromId(id));
+    }
+
+    static void saveTheme(SharedPreferences prefs, ArcadeTheme theme) {
+        apply(theme);
+        prefs.edit().putString(ArcadeTheme.KEY, theme.id).apply();
+    }
+
+    private static void apply(ArcadeTheme theme) {
+        current = theme;
+        BG = theme.bg;
+        PANEL = theme.panel;
+        FG = theme.text;
+        MUTED = theme.muted;
+        ACCENT = theme.accent;
+        FILL = theme.fill;
+        INK = theme.ink;
+        BORDER = theme.border;
+        RAISED = theme.raised;
+        SELECTED = theme.selected;
+        TRACK = theme.track;
+        SUCCESS = theme.success;
+        WARNING = theme.warning;
+        ERROR = theme.error;
+        RIPPLE = theme.light ? 0x240d0f12 : 0x36ffffff;
+    }
+
+    // Map legacy UI resources, not game-board or illustration colors.
+    private static int surfaceColor(int color) {
+        switch (color) {
+            case 0xff101318:
+            case 0xff151d29:
+                return BG;
+            case 0xff20242d:
+            case 0xff212b39:
+                return PANEL;
+            case 0xff293849:
+            case 0xff30313a:
+            case 0xff1b2220:
+                return RAISED;
+            case 0xff26362a:
+            case 0xff243226:
+            case 0xff243b4e:
+                return SELECTED;
+            case 0xff43454d:
+            case 0xff313a34:
+                return TRACK;
+            case 0xffb9f66c:
+            case 0xff78c6e6:
+                return FILL;
+            default:
+                return color;
+        }
+    }
+
+    private static int textColor(int color) {
+        switch (color) {
+            case 0xfff5f4f2:
+            case 0xffe8edf5:
+            case 0xffe9f2f8:
+            case 0xfff0eee9:
+                return FG;
+            case 0xffafb1bc:
+            case 0xffa5b8c8:
+            case 0xffc1d6e5:
+            case 0xff8492a6:
+                return MUTED;
+            case 0xffb9f66c:
+            case 0xff78c6e6:
+                return ACCENT;
+            case 0xff101318:
+                return INK;
+            default:
+                return color;
+        }
+    }
+
+    private static void recolor(Context context, Drawable drawable) {
+        if (drawable instanceof GradientDrawable) {
+            GradientDrawable shape = (GradientDrawable) drawable;
+            ColorStateList colors = shape.getColor();
+            if (colors == null) return;
+            int old = colors.getDefaultColor(), next = surfaceColor(old);
+            if (old != next || old == 0xff20242d) {
+                shape.setColor(next);
+                if (old != 0xff101318 && old != 0xff151d29) {
+                    int border = next == FILL ? FILL : next == TRACK ? TRACK : BORDER;
+                    shape.setStroke(dp(context, 1), border);
+                }
+            }
+        } else if (drawable instanceof ColorDrawable) {
+            ColorDrawable solid = (ColorDrawable) drawable;
+            solid.setColor(surfaceColor(solid.getColor()));
+        } else if (drawable instanceof LayerDrawable) {
+            LayerDrawable layers = (LayerDrawable) drawable;
+            if (drawable instanceof RippleDrawable) {
+                ((RippleDrawable) drawable).setColor(ColorStateList.valueOf(RIPPLE));
+            }
+            for (int i = 0; i < layers.getNumberOfLayers(); i++) {
+                recolor(context, layers.getDrawable(i));
+            }
+        }
+    }
+
+    static void background(View view, String resource) {
+        Context c = view.getContext();
+        view.setBackgroundResource(ArcadeLayouts.id(c, "drawable", resource));
+        recolor(c, view.getBackground().mutate());
+    }
+
+    static void themeInflated(View view) {
+        Drawable background = view.getBackground();
+        if (background != null) recolor(view.getContext(), background.mutate());
+        if (view instanceof TextView) {
+            TextView text = (TextView) view;
+            text.setTextColor(textColor(text.getCurrentTextColor()));
+            text.setHintTextColor(textColor(text.getCurrentHintTextColor()));
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                themeInflated(group.getChildAt(i));
+            }
+        }
+    }
+
+    static int dialogTheme() {
+        return current.light ? android.R.style.Theme_Material_Light_Dialog_Alert
+            : android.R.style.Theme_Material_Dialog_Alert;
+    }
+
+    static void applyBars(Activity activity) {
+        View decor = activity.getWindow().getDecorView();
+        int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        int flags = decor.getSystemUiVisibility() & ~light;
+        decor.setSystemUiVisibility(current.light ? flags | light : flags);
+    }
     static int dp(Context c, float n) {
         return Math.round(n*c.getResources().getDisplayMetrics().density);
     }
@@ -24,12 +184,12 @@ final class ArcadeStyle {
             start, end
         });
         d.setCornerRadius(dp(c, radius));
-        d.setStroke(dp(c, 1), 0x20ffffff);
+        d.setStroke(dp(c, 1), BORDER);
         return d;
     }
     static void clickable(View v, int start, int end, int radius) {
         Context c = v.getContext();
-        v.setBackground(new RippleDrawable(ColorStateList.valueOf(0x36ffffff), panel(c, start, end,
+        v.setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE), panel(c, start, end,
             radius), null));
         v.setClickable(true);
         v.setFocusable(true);
@@ -39,8 +199,7 @@ final class ArcadeStyle {
         for(String id:ids) ((TextView)ArcadeLayouts.view(page,id)).setTextColor(color);
     }
     private static void surface(View page,String resource,String... ids) {
-        int drawable=ArcadeLayouts.id(page.getContext(),"drawable",resource);
-        for(String id:ids) ArcadeLayouts.view(page,id).setBackgroundResource(drawable);
+        for (String id : ids) background(ArcadeLayouts.view(page, id), resource);
     }
     private static void touchHeader(View page,String... ids) {
         for(String id:ids) {
@@ -107,7 +266,8 @@ final class ArcadeStyle {
     static void installEdgeToEdge(Activity a, final View root) {
         if (a.getActionBar() != null) a.getActionBar().hide();
         Window w = a.getWindow();
-        w.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS|WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        w.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+            | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
         w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         w.setStatusBarColor(Color.TRANSPARENT);
         w.setNavigationBarColor(Color.TRANSPARENT);
@@ -122,6 +282,8 @@ final class ArcadeStyle {
             p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             w.setAttributes(p);
         }
+        applyBars(a);
+        root.setBackgroundColor(BG);
         root.setFitsSystemWindows(false);
         root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {

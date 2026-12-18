@@ -1,44 +1,36 @@
-# MagicPath UI candidate
+# Appearance system
 
-Native Android adaptation of the Renzy Arcade interactive mobile prototype
-(selected design revision 484158396354928640). This is a separate UI candidate,
-not a published release. The original Sketchware tab event blocks remain
-functional; the native hub renders the replacement screens and routes all game
-actions through the existing lobbies.
+The MagicPath-inspired native UI uses four semantic palettes, shared with the
+portfolio and Renzy Arcade websites.
 
-| Token | Value |
-| --- | --- |
-| Background | #101318 |
-| Surface | #20242D |
-| Text | #F5F4F2 |
-| Muted | #AFB1BC |
-| Accent | #B9F66C |
-| Border | #35404A |
-| Selected | #26362A |
+| Palette | Background | Surface | Text | Accent |
+| --- | --- | --- | --- | --- |
+| Arcade | #0D0F12 | #20242D | #F3F4F0 | #B8FF5C |
+| Daylight | #F7F9F5 | #FFFFFF | #17221A | #35651E |
+| Dapithaya | #201924 | #332536 | #FFF4E9 | #FFB477 |
+| Lunar | #101C33 | #20304D | #F0F5FC | #A8D8FF |
 
-- Fixed native header and labeled bottom navigation.
-- Live XP, saved-session entry, daily challenges and adaptive catalogue Home.
-- Searchable ten-game grid with category chips; two phone columns, three/four
-  wider-screen columns. FIT_CENTER retains banner artwork and title edges.
-- Session summary, real history cards, expandable lifetime records.
-- Profile, grouped achievements, daily challenges, settings and real backup actions.
-- 2048 and Chess surrounding controls match the shared charcoal/lime theme;
-  game-specific boards, art, piece/tile themes and rule/state classes are preserved.
-- Settings expose actual existing preferences rather than the prototype's
-  simulated toggles. Per-session XP and the prototype's sample history values
-  are not invented because the production history model does not store them.
+The Android palette source is `ArcadeTheme.java`. The website counterpart is
+`themes.css` in the Rentsu Pages repository. Both define the same 15 color roles.
+Light mode uses separate primary button fill and text colors for contrast.
 
-## Device QA before release
+- Settings → Appearance previews all four themes and applies immediately.
+- A local preference survives restart. Progress backups remain unchanged.
+- The hub, navigation, records, lobbies, game controls and custom dialogs use
+  shared UI colors. Platform alerts use appropriate native light/dark styling.
+- Artwork, game boards, tile and piece themes, tower-class button artwork,
+  and the Dapithaya milestone presentation retain their individual designs.
+- No changes to version metadata, rules, dependencies, native libraries or
+  the progress backup format.
 
-- Build in Sketchware Pro; install using the existing signing key.
-- Test navigation and Back from each tab, subpage, and every game lobby.
-- Test portrait/landscape, keyboard search, narrow phone and tablet grids.
-- Verify all ten lobby titles and uncropped artwork, including Tower Defense.
-- Compare XP, achievements, old records, and .rab import/export before/after.
-- Verify light/dark tile themes and Chess boards still work, including native-free
-  Classic AI and the saved Stockfish match safeguards.
-- Check actual game board sizing, rotation, lifecycle, accessibility text scale,
-  and contrast on a physical device before merging.
+## Device QA
 
-The candidate does not change version metadata, storage formats, game rules
-or dependencies. Full Android compilation/device testing remains pending.
+- Switch through each theme, restart, and verify the saved selection.
+- Test all tabs, grouped achievements, ten game lobbies, dialogs and Back.
+- Check the progress backup and legacy password dialog in light and dark.
+- Verify gameplay controls, fixed board colors, banners, keyboard and system bars.
+- Check portrait, landscape and tablet layouts, with large system text.
+
+Java-only theme contrast and preference tests run alongside the existing
+non-Geometry regression suite. Full Android compilation and device testing
+are required before merging this development branch.

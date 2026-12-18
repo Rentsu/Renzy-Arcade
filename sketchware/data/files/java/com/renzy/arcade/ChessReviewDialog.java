@@ -24,11 +24,6 @@ import java.util.Locale;
 
 /** Fixed-screen post-match review. The original match remains read-only. */
 final class ChessReviewDialog {
-    private static final int BG = 0xff242321;
-    private static final int PANEL = 0xff363430;
-    private static final int FG = 0xfff4f1ea;
-    private static final int MUTED = 0xffc4c1b9;
-    private static final int ACCENT = 0xffb9d88a;
 
     private final Activity activity;
     private final Dialog dialog;
@@ -109,12 +104,12 @@ final class ChessReviewDialog {
     private ImageButton icon(int resource, String label, View.OnClickListener listener) {
         ImageButton button = new ImageButton(activity);
         button.setImageDrawable(new ReviewIcons(resource, dp(24)));
-        button.setColorFilter(FG);
+        button.setColorFilter(ArcadeStyle.FG);
         button.setScaleType(ImageView.ScaleType.FIT_CENTER);
         button.setPadding(dp(12), dp(10), dp(12), dp(10));
         button.setContentDescription(label);
         if (Build.VERSION.SDK_INT >= 26) button.setTooltipText(label);
-        ArcadeStyle.clickable(button, PANEL, PANEL, 10);
+        ArcadeStyle.clickable(button, ArcadeStyle.PANEL, ArcadeStyle.PANEL, 10);
         button.setOnClickListener(listener);
         return button;
     }
@@ -136,7 +131,7 @@ final class ChessReviewDialog {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout base = column();
         base.setPadding(dp(4), dp(4), dp(4), dp(4));
-        base.setBackgroundColor(BG);
+        base.setBackgroundColor(ArcadeStyle.BG);
         LinearLayout header = row();
         header.addView(icon(ReviewIcons.CLOSE, "Close review",
             new View.OnClickListener() {
@@ -144,7 +139,7 @@ final class ChessReviewDialog {
                     dialog.dismiss();
                 }
             }), new LinearLayout.LayoutParams(dp(48), dp(48)));
-        TextView title = text("Game Review", 18, FG, true);
+        TextView title = text("Game Review", 18, ArcadeStyle.FG, true);
         title.setGravity(Gravity.CENTER);
         header.addView(title, new LinearLayout.LayoutParams(0, -1, 1));
         summary = icon(ReviewIcons.SUMMARY, "Match summary",
@@ -156,7 +151,7 @@ final class ChessReviewDialog {
         enabled(summary, false);
         header.addView(summary, new LinearLayout.LayoutParams(dp(48), dp(48)));
         base.addView(header, new LinearLayout.LayoutParams(-1, dp(48)));
-        state = text("", 12, MUTED, false);
+        state = text("", 12, ArcadeStyle.MUTED, false);
         state.setGravity(Gravity.CENTER);
         state.setSingleLine(true);
         base.addView(state, new LinearLayout.LayoutParams(-1, dp(22)));
@@ -172,7 +167,7 @@ final class ChessReviewDialog {
         dialog.show();
         Window window = dialog.getWindow();
         if (window != null) {
-            window.setBackgroundDrawable(new ColorDrawable(BG));
+            window.setBackgroundDrawable(new ColorDrawable(ArcadeStyle.BG));
             window.setLayout(-1, -1);
         }
     }
@@ -234,7 +229,7 @@ final class ChessReviewDialog {
     }
 
     private TextView player(String name) {
-        TextView player = text(name, 15, FG, true);
+        TextView player = text(name, 15, ArcadeStyle.FG, true);
         player.setGravity(Gravity.CENTER_VERTICAL);
         player.setSingleLine(true);
         player.setEllipsize(TextUtils.TruncateAt.END);
@@ -243,7 +238,7 @@ final class ChessReviewDialog {
     }
 
     private void panel(LinearLayout view) {
-        view.setBackground(ArcadeStyle.panel(activity, PANEL, PANEL, 10));
+        view.setBackground(ArcadeStyle.panel(activity, ArcadeStyle.PANEL, ArcadeStyle.PANEL, 10));
         view.setPadding(dp(8), dp(5), dp(8), dp(5));
     }
 
@@ -295,16 +290,16 @@ final class ChessReviewDialog {
         LinearLayout analysis = column();
         panel(analysis);
         LinearLayout evaluation = row();
-        moveTitle = text("", 17, FG, true);
+        moveTitle = text("", 17, ArcadeStyle.FG, true);
         moveTitle.setSingleLine(true);
         moveTitle.setEllipsize(TextUtils.TruncateAt.END);
         evaluation.addView(moveTitle, new LinearLayout.LayoutParams(0, -1, 1));
-        eval = text("", 16, ACCENT, true);
+        eval = text("", 16, ArcadeStyle.ACCENT, true);
         eval.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
         evaluation.addView(eval, new LinearLayout.LayoutParams(dp(76), -1));
         analysis.addView(evaluation, new LinearLayout.LayoutParams(-1, dp(28)));
         LinearLayout compare = row();
-        detail = text("", 12, MUTED, false);
+        detail = text("", 12, ArcadeStyle.MUTED, false);
         detail.setMaxLines(2);
         detail.setEllipsize(TextUtils.TruncateAt.END);
         compare.addView(detail, new LinearLayout.LayoutParams(0, -2, 1));
@@ -326,11 +321,11 @@ final class ChessReviewDialog {
         compare.addView(bestButton, new LinearLayout.LayoutParams(dp(44), dp(44)));
         analysis.addView(compare, new LinearLayout.LayoutParams(-1, dp(44)));
         controls.addView(analysis, new LinearLayout.LayoutParams(-1, -2));
-        accuracy = text(accuracyText(), 13, MUTED, true);
+        accuracy = text(accuracyText(), 13, ArcadeStyle.MUTED, true);
         accuracy.setGravity(Gravity.CENTER_VERTICAL);
         accuracy.setSingleLine(true);
         controls.addView(accuracy, new LinearLayout.LayoutParams(-1, dp(24)));
-        moveStrip = text("", 13, FG, true);
+        moveStrip = text("", 13, ArcadeStyle.FG, true);
         moveStrip.setGravity(Gravity.CENTER);
         moveStrip.setSingleLine(true);
         moveStrip.setEllipsize(TextUtils.TruncateAt.END);
@@ -339,10 +334,10 @@ final class ChessReviewDialog {
             LinearLayout recent = row();
             for (int i = 0; i < moveCells.length; i++) {
                 final int slot = i;
-                TextView cell = text("", 12, FG, true);
+                TextView cell = text("", 12, ArcadeStyle.FG, true);
                 cell.setGravity(Gravity.CENTER);
                 cell.setSingleLine(true);
-                ArcadeStyle.clickable(cell, PANEL, PANEL, 5);
+                ArcadeStyle.clickable(cell, ArcadeStyle.PANEL, ArcadeStyle.PANEL, 5);
                 cell.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         stopPlaying();
@@ -362,13 +357,13 @@ final class ChessReviewDialog {
                 ChessReviewDialog.this.select(value);
             }
         });
-        graph.setBackground(ArcadeStyle.panel(activity, PANEL, PANEL, 8));
+        graph.setBackground(ArcadeStyle.panel(activity, ArcadeStyle.PANEL, ArcadeStyle.PANEL, 8));
         if (wide) controls.addView(graph, new LinearLayout.LayoutParams(-1, 0, 1));
         else controls.addView(graph, new LinearLayout.LayoutParams(-1, dp(52)));
         timeline = new SeekBar(activity);
         timeline.setMax(moves.size());
-        timeline.setProgressTintList(ColorStateList.valueOf(ACCENT));
-        timeline.setThumbTintList(ColorStateList.valueOf(ACCENT));
+        timeline.setProgressTintList(ColorStateList.valueOf(ArcadeStyle.ACCENT));
+        timeline.setThumbTintList(ColorStateList.valueOf(ArcadeStyle.ACCENT));
         timeline.setContentDescription("Select move in game history");
         timeline.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
@@ -410,8 +405,8 @@ final class ChessReviewDialog {
                 handler.post(tick);
             }
         });
-        autoplay.setColorFilter(0xff182213);
-        ArcadeStyle.clickable(autoplay, 0xff9ac75e, 0xff9ac75e, 22);
+        autoplay.setColorFilter(ArcadeStyle.INK);
+        ArcadeStyle.clickable(autoplay, ArcadeStyle.FILL, ArcadeStyle.FILL, 22);
         next = icon(ReviewIcons.RIGHT, "Next move", new View.OnClickListener() {
             public void onClick(View v) {
                 stopPlaying();
@@ -452,7 +447,7 @@ final class ChessReviewDialog {
     }
 
     private void comparison(ImageButton button, boolean selected, String label) {
-        button.setColorFilter(selected ? ACCENT : FG);
+        button.setColorFilter(selected ? ArcadeStyle.ACCENT : ArcadeStyle.FG);
         button.setContentDescription(selected ? "Show played move" : label);
         if (Build.VERSION.SDK_INT >= 26) {
             button.setTooltipText(selected ? "Show played move" : label);
@@ -488,7 +483,7 @@ final class ChessReviewDialog {
             }
             String number = ((index + 1) / 2) + (index % 2 == 1 ? ". " : "... ");
             cell.setText(number + labels[index - 1]);
-            cell.setTextColor(index == ply ? ACCENT : FG);
+            cell.setTextColor(index == ply ? ArcadeStyle.ACCENT : ArcadeStyle.FG);
         }
         updating = true;
         timeline.setProgress(ply);
@@ -510,20 +505,20 @@ final class ChessReviewDialog {
                 evaluation(opening.bestScore, opening.side);
             }
             moveTitle.setText("Start");
-            moveTitle.setTextColor(FG);
+            moveTitle.setTextColor(ArcadeStyle.FG);
             detail.setText("Starting position");
         } else if (ply > report.entries.size()) {
             if (mode == 1) position = replay.position(ply - 1);
             board.show(position, mode == 1 ? "" : moves.get(ply - 1), "", "");
             unknownEvaluation();
             moveTitle.setText((mode == 1 ? "Before " : "") + labels[ply - 1]);
-            moveTitle.setTextColor(FG);
+            moveTitle.setTextColor(ArcadeStyle.FG);
             detail.setText(lastError.isEmpty() ? "Evaluation pending" : "Evaluation unavailable");
         } else {
             ChessReview.Entry entry = report.entries.get(ply - 1);
             String played = entry.number + (entry.side == 1 ? ". " : "... ") + labels[ply - 1];
-            int color = entry.loss >= 200 ? 0xffef9383
-                : entry.loss >= 50 ? 0xffedc579 : ACCENT;
+            int color = entry.loss >= 200 ? ArcadeStyle.ERROR
+                : entry.loss >= 50 ? ArcadeStyle.WARNING : ArcadeStyle.ACCENT;
             if (mode == 1) {
                 position = replay.position(ply - 1);
                 board.show(position, "", entry.best, "");
@@ -542,19 +537,20 @@ final class ChessReviewDialog {
                 moveTitle.setText(played + " · " + entry.quality);
                 detail.setText("Best: " + bestLabels[ply - 1] + "  ·  Loss: " + entry.loss + " cp");
             }
-            moveTitle.setTextColor(mode == 0 ? color : ACCENT);
+            moveTitle.setTextColor(mode == 0 ? color : ArcadeStyle.ACCENT);
         }
         boolean terminal = ChessGame.terminal(position.status());
         whitePlayer.setText(whiteName + (!terminal && position.turn() == 1 ? "  •" : ""));
         blackPlayer.setText(blackName + (!terminal && position.turn() == -1 ? "  •" : ""));
-        whitePlayer.setTextColor(!terminal && position.turn() == 1 ? ACCENT : FG);
-        blackPlayer.setTextColor(!terminal && position.turn() == -1 ? ACCENT : FG);
+        whitePlayer.setTextColor(!terminal && position.turn() == 1 ? ArcadeStyle.ACCENT : ArcadeStyle.FG);
+        blackPlayer.setTextColor(!terminal && position.turn() == -1 ? ArcadeStyle.ACCENT : ArcadeStyle.FG);
     }
 
     private void showSummary() {
         stopPlaying();
         LinearLayout box = column();
         box.setPadding(dp(18), dp(12), dp(18), dp(12));
+        box.setBackgroundColor(ArcadeStyle.PANEL);
         LinearLayout heading = row();
         for (int side : new int[] {1, -1}) {
             int count = 0;
@@ -566,7 +562,7 @@ final class ChessReviewDialog {
             }
             TextView metric = text((side == 1 ? "White\n" : "Black\n")
                 + (count == 0 ? "—" : String.format(Locale.US, "%.1f%%", accuracy / count)),
-                20, 0xff45682b, true);
+                20, ArcadeStyle.ACCENT, true);
             metric.setGravity(Gravity.CENTER);
             heading.addView(metric, new LinearLayout.LayoutParams(0, dp(66), 1));
         }
@@ -580,9 +576,9 @@ final class ChessReviewDialog {
                 else b++;
             }
             LinearLayout line = row();
-            TextView white = text(String.valueOf(w), 16, 0xff44413b, true);
-            TextView name = text(quality, 14, 0xff44413b, false);
-            TextView black = text(String.valueOf(b), 16, 0xff44413b, true);
+            TextView white = text(String.valueOf(w), 16, ArcadeStyle.FG, true);
+            TextView name = text(quality, 14, ArcadeStyle.FG, false);
+            TextView black = text(String.valueOf(b), 16, ArcadeStyle.FG, true);
             for (TextView t : new TextView[] {white, name, black}) {
                 t.setGravity(Gravity.CENTER);
                 line.addView(t, new LinearLayout.LayoutParams(0, -1, t == name ? 2 : 1));
@@ -591,8 +587,8 @@ final class ChessReviewDialog {
         }
         box.addView(text((report.entries.size() < moves.size()
             ? "Partial · " + report.entries.size() + " / " + moves.size() + " moves · " : "")
-            + "Estimated accuracy · custom heuristic", 12, 0xff66615a, false));
-        new AlertDialog.Builder(activity).setTitle("Match summary").setView(box)
+            + "Estimated accuracy · custom heuristic", 12, ArcadeStyle.MUTED, false));
+        new AlertDialog.Builder(activity, ArcadeStyle.dialogTheme()).setTitle("Match summary").setView(box)
             .setPositiveButton("Close", null).show();
     }
 }
