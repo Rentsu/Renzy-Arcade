@@ -113,7 +113,10 @@ final class GeometryScreen {
             }
         });
         v("rush_mode").setVisibility(View.GONE);
-        v("rush_rules").setContentDescription("Settings");
+        ArcadeStyle.headerIcon((TextView) v("rush_back"),
+            GameHeaderIcon.BACK, "Back");
+        ArcadeStyle.headerIcon((TextView) v("rush_rules"),
+            GameHeaderIcon.SETTINGS, "Settings");
         bind("rush_rules", new Runnable() {
             public void run() {
                 paused = true;
@@ -232,7 +235,8 @@ final class GeometryScreen {
     }
     private void refresh() {
         progress.setText(g.percent()+"%  ·  Attempt "+g.attempts());
-        pause.setText(paused ? "Resume":"Pause");
+        ArcadeStyle.headerIcon(pause, !paused ? GameHeaderIcon.PAUSE : GameHeaderIcon.PLAY,
+            !paused ? "Pause" : "Resume");
         ((TextView) v("rush_mode")).setText((practice ? "PRACTICE":"NORMAL")+(sound ? " · SOUND ON":" · SOUND OFF"));
         ((TextView) v("rush_jump")).setText(g.mode() == GeometryGame.Mode.CUBE ? "JUMP":"HOLD ↑  /  RELEASE ↓");
         status.setText(paused ? "Paused · Tap to resume":g.state() == GeometryGame.State.READY ?(countdown>0

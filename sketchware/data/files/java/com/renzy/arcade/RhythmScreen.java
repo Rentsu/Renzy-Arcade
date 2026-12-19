@@ -91,7 +91,10 @@ final class RhythmScreen {
             }
         });
         v("rhythm_mode").setVisibility(View.GONE);
-        v("rhythm_rules").setContentDescription("Settings");
+        ArcadeStyle.headerIcon((TextView) v("rhythm_back"),
+            GameHeaderIcon.BACK, "Back");
+        ArcadeStyle.headerIcon((TextView) v("rhythm_rules"),
+            GameHeaderIcon.SETTINGS, "Settings");
         bind("rhythm_rules", new Runnable() {
             public void run() {
                 if (modal) return;
@@ -173,7 +176,8 @@ final class RhythmScreen {
             ? "Get ready…":g.feedback+"  ·  "+g.percent()+"%");
         start.setText(running ? "PAUSE" :(base == 0
             ? "START":"RESUME"));
-        pause.setText(running ? "Pause":"Resume");
+        ArcadeStyle.headerIcon(pause, running ? GameHeaderIcon.PAUSE : GameHeaderIcon.PLAY,
+            running ? "Pause" : "Resume");
         track.invalidate();
     }
     private void frame() {

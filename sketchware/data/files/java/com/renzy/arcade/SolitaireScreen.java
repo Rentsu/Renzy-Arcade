@@ -3,7 +3,6 @@ package com.renzy.arcade;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.graphics.*;
-import android.graphics.drawable.Drawable;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
@@ -52,8 +51,7 @@ final class SolitaireScreen {
         ArcadeStyle.screenPadding(root);
         ((TextView) v("solitaire_title")).setText("Solitaire");
         final TextView settings = v("solitaire_mode");
-        settings.setText("⚙");
-        settings.setContentDescription("Settings");
+        ArcadeStyle.headerIcon(settings, GameHeaderIcon.SETTINGS, "Settings");
         settings.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
                 ArcadeDialogs.info(SolitaireScreen.this.a, "Settings",
@@ -65,9 +63,10 @@ final class SolitaireScreen {
         progress = v("solitaire_progress");
         status = v("solitaire_status");
         board = new Board();
+        ArcadeStyle.boardHost(v("solitaire_board"));
         ((LinearLayout) v("solitaire_board")).addView(board, new LinearLayout.LayoutParams(-1,-1));
-        icon("solitaire_back", "bg_arrow_left", "Back");
-        icon("solitaire_pause", "bg_pause", "Pause");
+        icon("solitaire_back", GameHeaderIcon.BACK, "Back");
+        icon("solitaire_pause", GameHeaderIcon.PAUSE, "Pause");
         bind("solitaire_undo", new Runnable() { public void run() {
             if (ready() && g.undo()) {
                 clear();
@@ -129,19 +128,14 @@ final class SolitaireScreen {
             }
         });
     }
-    private void icon(String id, String asset, String description) {
+    private void icon(String id, int kind, String description) {
         bind(id, new Runnable() {
             public void run() {
                 pause();
             }
         });
         TextView t = v(id);
-        t.setText("");
-        Drawable d = a.getDrawable(ArcadeLayouts.id(a,"drawable",asset));
-        d.setBounds(0, 0, dp(24), dp(24));
-        t.setCompoundDrawables(null, d, null, null);
-        t.setPadding(0, dp(10), 0, 0);
-        t.setContentDescription(description);
+        ArcadeStyle.headerIcon(t, kind, description);
     }
     private void clear() {
         source = index = target = -1;
@@ -320,7 +314,7 @@ final class SolitaireScreen {
             setContentDescription("Solitaire board. Tap or drag a card to a destination.");
         }
         private void card(Canvas c,RectF r,int value,boolean back,boolean selected) {
-            p.setColor(back ? 0xff415740 : value < 0 ? 0xff29313c : 0xfff1efe6);
+            p.setColor(back ? 0xff415740 : value < 0 ? ArcadeStyle.RAISED : 0xfff1efe6);
             c.drawRoundRect(r,dp(4),dp(4),p);
             if (back) {
                 p.setColor(0xffb9d98b);
@@ -349,7 +343,7 @@ final class SolitaireScreen {
             if (selected) {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(dp(2));
-                p.setColor(0xffb9f66c);
+                p.setColor(ArcadeStyle.ACCENT);
                 c.drawRoundRect(r, dp(4), dp(4), p);
                 p.setStyle(Paint.Style.FILL);
             }
@@ -370,7 +364,7 @@ final class SolitaireScreen {
                 card(c,r,SolitaireGame.top(list),id==SolitaireGame.STOCK && !list.isEmpty(),source==id||target==id);
                 hits.add(new Hit(id,list.size()-1,r));
                 if(id==SolitaireGame.STOCK || (id>=7&&id<11&&list.isEmpty())) {
-                    p.setColor(0xff9da9b8);
+                    p.setColor(ArcadeStyle.MUTED);
                     p.setTextAlign(Paint.Align.CENTER);
                     p.setTextSize(w*.26f);
                     c.drawText(id==SolitaireGame.STOCK?(list.isEmpty()?"↻":""+list.size()):"A",r.centerX(),

@@ -15,6 +15,10 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.view.ViewGroup;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.util.TypedValue;
+import android.text.TextUtils;
 import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.widget.TextView;
@@ -70,6 +74,7 @@ final class ArcadeStyle {
     private static int surfaceColor(int color) {
         switch (color) {
             case 0xff101318:
+            case 0xfff8f0e1:
             case 0xff151d29:
                 return BG;
             case 0xff20242d:
@@ -194,19 +199,73 @@ final class ArcadeStyle {
         v.setClickable(true);
         v.setFocusable(true);
     }
-    /** Restyle existing XML chrome without altering board canvas palettes or Sketchware IDs. */
+    /** Icons occupy a 48dp touch target, independent of text font metrics. */
+    static void headerIcon(TextView view, int kind, String label) {
+        int size = dp(view.getContext(), 24);
+        Drawable old = view.getForeground();
+        if (old instanceof GameHeaderIcon
+                && ((GameHeaderIcon) old).matches(kind, FG, size)) return;
+        view.setText("");
+        view.setCompoundDrawables(null, null, null, null);
+        view.setPadding(0, 0, 0, 0);
+        view.setGravity(Gravity.CENTER);
+        view.setForegroundGravity(Gravity.CENTER);
+        view.setForeground(new GameHeaderIcon(kind, FG, size));
+        view.setContentDescription(label);
+        ViewGroup.LayoutParams params = view.getLayoutParams();
+        params.width = dp(view.getContext(), 48);
+        params.height = dp(view.getContext(), 48);
+        view.setLayoutParams(params);
+        clickable(view, PANEL, PANEL, 12);
+        balanceHeader(view);
+    }
+
+    /** Equalize the free space around the weighted title without adding views. */
+    private static void balanceHeader(TextView control) {
+        if (!(control.getParent() instanceof LinearLayout)) return;
+        LinearLayout header = (LinearLayout) control.getParent();
+        if (header.getOrientation() != LinearLayout.HORIZONTAL) return;
+        TextView title = null;
+        int left = 0, right = 0;
+        for (int i = 0; i < header.getChildCount(); i++) {
+            View child = header.getChildAt(i);
+            if (child.getVisibility() == View.GONE) continue;
+            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) child.getLayoutParams();
+            if (params.width == 0 && params.weight > 0 && child instanceof TextView) {
+                title = (TextView) child;
+                continue;
+            }
+            if (params.width < 0) return;
+            int width = params.width + params.leftMargin + params.rightMargin;
+            if (title == null) left += width;
+            else right += width;
+        }
+        if (title == null) return;
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(Math.max(0, right - left), title.getPaddingTop(),
+            Math.max(0, left - right), title.getPaddingBottom());
+        if (Build.VERSION.SDK_INT >= 26) {
+            int maxSp = Math.max(18, Math.round(title.getTextSize()
+                / title.getResources().getDisplayMetrics().scaledDensity));
+            title.setMaxLines(1);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+            title.setAutoSizeTextTypeUniformWithConfiguration(12, maxSp, 1,
+                TypedValue.COMPLEX_UNIT_SP);
+        }
+    }
+
+    static void boardHost(View host) {
+        // Only the canvas paints the board. Extra space is plain screen background.
+        host.setBackgroundColor(Color.TRANSPARENT);
+        host.setPadding(0, 0, 0, 0);
+    }
+
+    /** Restyle existing XML chrome without changing Sketchware IDs. */
     private static void colors(View page,int color,String... ids) {
         for(String id:ids) ((TextView)ArcadeLayouts.view(page,id)).setTextColor(color);
     }
     private static void surface(View page,String resource,String... ids) {
         for (String id : ids) background(ArcadeLayouts.view(page, id), resource);
-    }
-    private static void touchHeader(View page,String... ids) {
-        for(String id:ids) {
-            View v=ArcadeLayouts.view(page,id);
-            v.getLayoutParams().height=dp(v.getContext(),48);
-            v.requestLayout();
-        }
     }
     static void puzzleChrome(View page) {
         page.setBackgroundColor(BG);
@@ -218,15 +277,24 @@ final class ArcadeStyle {
                 "puzzle_theme","puzzle_rules");
         surface(page,"gameui_panel","puzzle_score","puzzle_best");
         surface(page,"gameui_active","puzzle_mode");
-        touchHeader(page,"puzzle_back","puzzle_new");
+        headerIcon((TextView) ArcadeLayouts.view(page, "puzzle_back"),
+            GameHeaderIcon.BACK, "Back");
+        headerIcon((TextView) ArcadeLayouts.view(page, "puzzle_new"),
+            GameHeaderIcon.SETTINGS, "Settings");
     }
     static void chessChrome(View page) {
         page.setBackgroundColor(BG);
+        ArcadeLayouts.view(page, "chess_root").setBackgroundColor(BG);
         colors(page,FG,"chess_back","chess_title","chess_new","chess_black_player","chess_white_player",
                 "chess_black_clock","chess_white_clock");
         surface(page,"gameui_button","chess_back","chess_new","chess_black_clock","chess_white_clock");
         surface(page,"gameui_panel","chess_black_row","chess_white_row");
-        touchHeader(page,"chess_back","chess_new");
+        headerIcon((TextView) ArcadeLayouts.view(page, "chess_back"),
+            GameHeaderIcon.BACK, "Back");
+        headerIcon((TextView) ArcadeLayouts.view(page, "chess_new"),
+            GameHeaderIcon.SETTINGS, "Settings");
+        ArcadeLayouts.view(page, "chess_black_avatar").setBackgroundColor(RAISED);
+        ArcadeLayouts.view(page, "chess_white_avatar").setBackgroundColor(RAISED);
     }
     static void chessSettingsChrome(View page) {
         page.setBackgroundColor(BG);

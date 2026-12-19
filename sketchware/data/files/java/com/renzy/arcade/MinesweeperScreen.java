@@ -3,7 +3,6 @@ package com.renzy.arcade;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.graphics.*;
-import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -56,11 +55,12 @@ final class MinesweeperScreen {
         progress = v("line_progress");
         rules = v("line_rules");
         board = new Grid();
+        ArcadeStyle.boardHost(v("line_board"));
         ((LinearLayout) v("line_board")).addView(board, new LinearLayout.LayoutParams(-1, -1));
-        icon("line_back", "bg_arrow_left", "Back");
-        icon("line_pause", "bg_pause", "Pause");
+        icon("line_back", GameHeaderIcon.BACK, "Back");
+        icon("line_pause", GameHeaderIcon.PAUSE, "Pause");
         rules.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(48)));
-        mode.setContentDescription("Settings");
+        ArcadeStyle.headerIcon(mode, GameHeaderIcon.SETTINGS, "Settings");
         mode.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
                 ArcadeDialogs.info(MinesweeperScreen.this.a, "Settings",
@@ -90,15 +90,9 @@ final class MinesweeperScreen {
     private boolean attached() {
         return !closed && page.getParent() == root && !a.isFinishing() && !a.isDestroyed();
     }
-    private void icon(String id, String asset, String desc) {
+    private void icon(String id, int kind, String desc) {
         TextView t = v(id);
-        t.setText("");
-        Drawable d = a.getDrawable(ArcadeLayouts.id(a, "drawable", asset));
-        d.setBounds(0, 0, dp(24), dp(24));
-        t.setCompoundDrawables(null, d, null, null);
-        t.setPadding(0, dp(10), 0, 0);
-        t.setContentDescription(desc);
-        ArcadeStyle.clickable(t, ArcadeStyle.PANEL, ArcadeStyle.PANEL, 12);
+        ArcadeStyle.headerIcon(t, kind, desc);
         t.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
                 pause();
@@ -155,7 +149,6 @@ final class MinesweeperScreen {
         return String.format(java.util.Locale.US, "%02d:%02d", s/60, s%60);
     }
     private void refresh() {
-        mode.setText("⚙");
         progress.setText("MARKS " + (g.count - g.flags) + "     TIME " + time());
         status.setText(paused ? "Paused" : g.won ? "Board cleared" : g.lost ? "Try again" : "Cleared " + g.revealed
                 + " / " + (g.open.length-g.count));
@@ -268,8 +261,13 @@ final class MinesweeperScreen {
         private float cell, left, top;
         private long down;
         private int downIndex;
-        private final int[] colors = {0, 0xff89b8ff, 0xffb9f66c, 0xffffa97d, 0xffc9a4ff, 0xffffcf75, 0xff80ddd8,
-                0xffff8ca1, 0xffe9eaf0};
+        private final GamePalette palette = new GamePalette(ArcadeStyle.theme());
+        private final PorterDuffColorFilter flagTint =
+            new PorterDuffColorFilter(palette.mineMark, PorterDuff.Mode.SRC_IN);
+        private final PorterDuffColorFilter hitTint =
+            new PorterDuffColorFilter(palette.mineError, PorterDuff.Mode.SRC_IN);
+        private final PorterDuffColorFilter crossTint =
+            new PorterDuffColorFilter(palette.mineMark, PorterDuff.Mode.SRC_IN);
         Grid() {
             super(MinesweeperScreen.this.a);
             marker = ArcadeBitmapCache.get(getResources(), ArcadeLayouts.id(a, "drawable", "mine_flag"), true);
@@ -286,19 +284,30 @@ final class MinesweeperScreen {
             for (int i = 0; i < g.open.length; i++) {
                 float x = left+(i%g.size)*cell, y = top+(i/g.size)*cell;
                 float gap = cell*.045f;
-                p.setColor(i == g.hit ? 0xff773a45 : g.open[i] ? 0xff161a20 : 0xff394453);
+                p.setColor(i == g.hit ? palette.mineHit : g.open[i] ? palette.mineOpen : palette.mineClosed);
                 c.drawRoundRect(x+gap, y+gap, x+cell-gap, y+cell-gap, cell*.12f, cell*.12f, p);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(dp(i == g.hit ? 2 : 1));
+                p.setColor(i == g.hit ? ArcadeStyle.ERROR
+                    : g.open[i] ? ArcadeStyle.BORDER : palette.line);
+                c.drawRoundRect(x+gap, y+gap, x+cell-gap, y+cell-gap,
+                    cell*.12f, cell*.12f, p);
+                p.setStyle(Paint.Style.FILL);
                 dest.set(x+cell*.2f, y+cell*.2f, x+cell*.8f, y+cell*.8f);
                 if (g.lost && g.hiddenMark[i]) {
                     p.setColor(Color.WHITE);
+                    p.setColorFilter(i == g.hit ? hitTint : crossTint);
                     c.drawBitmap(cross, null, dest, p);
+                    p.setColorFilter(null);
                 }
                 else if (g.flag[i]) {
                     p.setColor(Color.WHITE);
+                    p.setColorFilter(flagTint);
                     c.drawBitmap(marker, null, dest, p);
+                    p.setColorFilter(null);
                 }
                 else if (g.open[i] && g.adjacent[i] > 0) {
-                    p.setColor(colors[g.adjacent[i]]);
+                    p.setColor(palette.mineNumber(g.adjacent[i]));
                     p.setTypeface(Typeface.DEFAULT_BOLD);
                     p.setTextSize(cell*.53f);
                     p.setTextAlign(Paint.Align.CENTER);

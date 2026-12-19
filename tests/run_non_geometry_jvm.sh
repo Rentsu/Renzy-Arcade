@@ -13,6 +13,7 @@ fi
   "$J"/"AchievementRecords.java" \
   "$J"/"ArcadeProfile.java" \
   "$J"/"ArcadeTheme.java" \
+  "$J"/"GamePalette.java" \
   "$J"/"ArcadeMilestones.java" \
   "$J"/"Game2048.java" \
   "$J"/"DapithayaMilestone.java" \
@@ -40,8 +41,9 @@ fi
   "$HERE/non_geometry_shim/GeometryGame.java" "$HERE"/"AchievementRegression.java" \
   "$HERE"/"BackupRegression.java" \
   "$HERE"/"BackupEdgeRegression.java" \
-  "$HERE"/"CatalogRegression.java" "$HERE"/"ThemeRegression.java"
-for test in AchievementRegression BackupRegression BackupEdgeRegression CatalogRegression ThemeRegression; do
+  "$HERE"/"CatalogRegression.java" "$HERE"/"ThemeRegression.java" "$HERE"/"GamePaletteRegression.java"
+for test in AchievementRegression BackupRegression BackupEdgeRegression CatalogRegression ThemeRegression GamePaletteRegression; do
   java -cp "$OUT" "com.renzy.arcade.$test"
 done
 python3 "$HERE/check_source_order.py" "$J"
+python3 "$HERE/ui_chrome_regression.py" "$(cd "$1" && pwd)"

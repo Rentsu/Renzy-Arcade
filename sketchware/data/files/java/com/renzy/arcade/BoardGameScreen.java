@@ -3,7 +3,6 @@ package com.renzy.arcade;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.graphics.*;
-import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.*;
@@ -81,21 +80,21 @@ final class BoardGameScreen {
         status = v("line_status");
         score = v("line_progress");
         board = new Board();
+        ArcadeStyle.boardHost(v("line_board"));
         ((LinearLayout) v("line_board")).addView(board, new LinearLayout.LayoutParams(-1, -1));
-        icon("line_back", "bg_arrow_left", "Back", new Runnable() {
+        icon("line_back", GameHeaderIcon.BACK, "Back", new Runnable() {
             public void run() {
                 pause();
             }
         });
-        icon("line_pause", "bg_pause", "Pause", new Runnable() {
+        icon("line_pause", GameHeaderIcon.PAUSE, "Pause", new Runnable() {
             public void run() {
                 pause();
             }
         });
         v("line_rules").setVisibility(View.GONE);
         score.setVisibility(View.GONE);
-        mode.setText("⚙");
-        mode.setContentDescription("Settings");
+        ArcadeStyle.headerIcon(mode, GameHeaderIcon.SETTINGS, "Settings");
         mode.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
                 String[] levels = {"Local 2 player", "Easy AI", "Normal AI", "Hard AI"};
@@ -119,20 +118,14 @@ final class BoardGameScreen {
     private boolean attached() {
         return !closed && page.getParent() == root && !a.isFinishing() && !a.isDestroyed();
     }
-    private void icon(String id, String asset, String description, final Runnable action) {
+    private void icon(String id, int kind, String description, final Runnable action) {
         TextView t = v(id);
-        t.setText("");
-        Drawable d = a.getDrawable(ArcadeLayouts.id(a, "drawable", asset));
-        d.setBounds(0, 0, dp(24), dp(24));
-        t.setCompoundDrawables(null, d, null, null);
-        t.setPadding(0, dp(10), 0, 0);
-        t.setContentDescription(description);
+        ArcadeStyle.headerIcon(t, kind, description);
         t.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
                 action.run();
             }
         });
-        ArcadeStyle.clickable(t, ArcadeStyle.PANEL, ArcadeStyle.PANEL, 12);
     }
     private void start() {
         cancelAI();
@@ -151,7 +144,6 @@ final class BoardGameScreen {
     private void refresh() {
         if (g == null) return;
         String[] levels = {"LOCAL 2 PLAYER", "EASY AI", "NORMAL AI", "HARD AI"};
-        mode.setText("⚙");
         score.setText("W " + prefs.getLong(key + "_wins", 0) + "    D " + prefs.getLong(key + "_draws", 0)
             + "    L " + prefs.getLong(key + "_losses", 0));
         int out = g.outcome();
@@ -283,13 +275,12 @@ final class BoardGameScreen {
     }
     private final class Board extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        private final Bitmap x, o, red, yellow;
+        private final Bitmap red, yellow;
+        private final GamePalette palette = new GamePalette(ArcadeStyle.theme());
         private final RectF tokenRect = new RectF();
         private float cell, left, top;
         Board() {
             super(BoardGameScreen.this.a);
-            x = bmp("bg_x");
-            o = bmp("bg_o");
             red = bmp("bg_token_red");
             yellow = bmp("bg_token_yellow");
             setContentDescription(title + " interactive board");
@@ -306,30 +297,61 @@ final class BoardGameScreen {
             if (cell <= 0) return;
             left = (getWidth() - cell * g.cols) / 2;
             top = (getHeight() - cell * g.rows) / 2;
-            p.setColor(connect ? 0xff34445c : 0xff20242d);
+            p.setColor(palette.frame);
             canvas.drawRoundRect(left - pad / 2, top - pad / 2, left + cell * g.cols + pad / 2,
                 top + cell * g.rows + pad / 2, dp(14), dp(14), p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(dp(1));
+            p.setColor(ArcadeStyle.BORDER);
+            canvas.drawRoundRect(left - pad / 2, top - pad / 2,
+                left + cell * g.cols + pad / 2, top + cell * g.rows + pad / 2,
+                dp(14), dp(14), p);
+            p.setStyle(Paint.Style.FILL);
             int[] win = g.winningLine();
             for (int i = 0; i < g.cells.length; i++) {
                 float cx = left + (i % g.cols + .5f) * cell, cy = top + (i / g.cols + .5f) * cell;
                 boolean winner = false;
                 if (win != null) for (int w : win) if (w == i) winner = true;
-                p.setColor(winner ? 0xff53723f : i == g.last ? 0xff526077 : 0xff141922);
+                p.setColor(winner ? palette.win : i == g.last ? palette.last : palette.cell);
                 float half = cell * .44f;
                 if (connect) canvas.drawCircle(cx, cy, half, p);
                 else canvas.drawRoundRect(cx-half, cy-half, cx+half, cy+half, dp(10), dp(10), p);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(dp(winner || i == g.last ? 2 : 1));
+                p.setColor(winner ? ArcadeStyle.SUCCESS
+                    : i == g.last ? ArcadeStyle.ACCENT : palette.line);
+                if (connect) canvas.drawCircle(cx, cy, half, p);
+                else canvas.drawRoundRect(cx-half, cy-half, cx+half, cy+half,
+                    dp(10), dp(10), p);
+                p.setStyle(Paint.Style.FILL);
                 int value = g.cells[i];
-                if (value != 0) {
-                    Bitmap b = connect ? (value == 1 ? red : yellow) : (value == 1 ? x : o);
-                    float size = cell * (connect ? .39f : .32f);
-                    p.setColor(0xffffffff);
+                if (value == 0) continue;
+                if (connect) {
+                    float size = cell * .39f;
+                    Bitmap token = value == 1 ? red : yellow;
+                    p.setColor(ArcadeStyle.FG);
+                    canvas.drawCircle(cx, cy, size, p);
                     tokenRect.set(cx-size, cy-size, cx+size, cy+size);
-                    if (b != null) canvas.drawBitmap(b, null, tokenRect, p);
+                    p.setColor(0xffffffff);
+                    if (token != null) canvas.drawBitmap(token, null, tokenRect, p);
+                } else {
+                    float size = cell * .24f;
+                    p.setColor(value == 1 ? ArcadeStyle.ACCENT : ArcadeStyle.WARNING);
+                    p.setStrokeWidth(cell * .065f);
+                    p.setStrokeCap(Paint.Cap.ROUND);
+                    if (value == 1) {
+                        canvas.drawLine(cx-size, cy-size, cx+size, cy+size, p);
+                        canvas.drawLine(cx-size, cy+size, cx+size, cy-size, p);
+                    } else {
+                        p.setStyle(Paint.Style.STROKE);
+                        canvas.drawCircle(cx, cy, size, p);
+                        p.setStyle(Paint.Style.FILL);
+                    }
                 }
             }
             if (win != null && !connect) {
                 int first = win[0], last = win[win.length - 1];
-                p.setColor(0xffb9f66c);
+                p.setColor(ArcadeStyle.SUCCESS);
                 p.setStrokeWidth(dp(4));
                 p.setStrokeCap(Paint.Cap.ROUND);
                 canvas.drawLine(left+(first%g.cols+.5f)*cell, top+(first/g.cols+.5f)*cell,

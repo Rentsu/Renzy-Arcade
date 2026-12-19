@@ -167,7 +167,10 @@ final class TowerScreen {
             }
         });
         sound.setVisibility(View.GONE);
-        v("tower_rules").setContentDescription("Settings");
+        ArcadeStyle.headerIcon((TextView) v("tower_back"),
+            GameHeaderIcon.BACK, "Back");
+        ArcadeStyle.headerIcon((TextView) v("tower_rules"),
+            GameHeaderIcon.SETTINGS, "Settings");
         bind("tower_rules", new Runnable() {
             public void run() {
                 if (modal || g.finished) return;
@@ -229,7 +232,8 @@ final class TowerScreen {
             +1));
         start.setEnabled(!g.active && !g.finished);
         start.setAlpha(start.isEnabled() ? 1f:.48f);
-        pause.setText(paused ? "Resume":"Pause");
+        ArcadeStyle.headerIcon(pause, !paused ? GameHeaderIcon.PAUSE : GameHeaderIcon.PLAY,
+            !paused ? "Pause" : "Resume");
         pause.setEnabled(g.active);
         for (int i = 0; i<3; i++) {
             style(cards[i], COLORS[i], i == type && g.at(sx, sy) == null);

@@ -391,10 +391,11 @@ public final class ChessScreen {
     private void styleClock(TextView t, int side, boolean live) {
         boolean active = live && game.turn() == side;
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(active ? 0xffe5e4df:0xff242321);
-        bg.setCornerRadius(dp(4));
+        bg.setColor(active ? ArcadeStyle.SELECTED : ArcadeStyle.RAISED);
+        bg.setCornerRadius(dp(8));
+        bg.setStroke(dp(1), active ? ArcadeStyle.ACCENT : ArcadeStyle.BORDER);
         t.setBackground(bg);
-        t.setTextColor(active ? 0xff252420:0xffc5c3bd);
+        t.setTextColor(active ? ArcadeStyle.ACCENT : ArcadeStyle.MUTED);
         t.setTypeface(Typeface.create("sans-serif-monospace", Typeface.BOLD));
         t.setText(ChessMatchDisplay.format(matchDisplay.time(side)));
         t.setContentDescription((side == 1 ? "White":"Black")+" elapsed thinking time "+t.getText());
@@ -448,7 +449,7 @@ public final class ChessScreen {
             if (total>0) x += cell-step;
             String extra =(balance>0 ? "+"+balance:"")+(!matchDisplay.complete ? "*":"");
             if (extra.length()>0) {
-                textPaint.setColor(0xffe5e4df);
+                textPaint.setColor(ArcadeStyle.FG);
                 textPaint.setTypeface(Typeface.DEFAULT_BOLD);
                 textPaint.setTextSize(dp(12));
                 c.drawText(extra, x+dp(2), h*.68f, textPaint);

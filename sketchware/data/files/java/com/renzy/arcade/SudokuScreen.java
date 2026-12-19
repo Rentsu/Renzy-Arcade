@@ -55,8 +55,7 @@ final class SudokuScreen {
         ArcadeStyle.screenPadding(root);
         ((TextView) v("sudoku_title")).setText("Sudoku");
         final TextView settings = v("sudoku_mode");
-        settings.setText("⚙");
-        settings.setContentDescription("Settings");
+        ArcadeStyle.headerIcon(settings, GameHeaderIcon.SETTINGS, "Settings");
         settings.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
                 ArcadeDialogs.info(SudokuScreen.this.a, "Settings",
@@ -70,9 +69,10 @@ final class SudokuScreen {
         notes = v("sudoku_notes");
         hint = v("sudoku_hint");
         board = new Grid();
+        ArcadeStyle.boardHost(v("sudoku_board"));
         ((LinearLayout) v("sudoku_board")).addView(board, new LinearLayout.LayoutParams(-1, -1));
-        icon("sudoku_back", "bg_arrow_left", "Back");
-        icon("sudoku_pause", "bg_pause", "Pause");
+        icon("sudoku_back", GameHeaderIcon.BACK, "Back");
+        icon("sudoku_pause", GameHeaderIcon.PAUSE, "Pause");
         for (int i = 1; i <= 9; i++) {
             final int digit = i;
             bind("sudoku_key" + i, new Runnable() {
@@ -88,6 +88,8 @@ final class SudokuScreen {
         });
         TextView erase = v("sudoku_erase");
         Drawable cross = a.getDrawable(ArcadeLayouts.id(a, "drawable", "sudoku_erase_icon"));
+        cross = cross.mutate();
+        cross.setTint(ArcadeStyle.FG);
         cross.setBounds(0, 0, dp(14), dp(14));
         erase.setCompoundDrawables(cross, null, null, null);
         bind("sudoku_notes", new Runnable() {
@@ -128,19 +130,14 @@ final class SudokuScreen {
             }
         });
     }
-    private void icon(String id, String asset, String description) {
+    private void icon(String id, int kind, String description) {
         bind(id, new Runnable() {
             public void run() {
                 pause();
             }
         });
         TextView t = v(id);
-        t.setText("");
-        Drawable d = a.getDrawable(ArcadeLayouts.id(a, "drawable", asset));
-        d.setBounds(0, 0, dp(24), dp(24));
-        t.setCompoundDrawables(null, d, null, null);
-        t.setPadding(0, dp(10), 0, 0);
-        t.setContentDescription(description);
+        ArcadeStyle.headerIcon(t, kind, description);
     }
 
     private String slot() {
@@ -340,6 +337,7 @@ final class SudokuScreen {
         }
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float cell, left, top;
+        private final GamePalette palette = new GamePalette(ArcadeStyle.theme());
         Grid() {
             super(SudokuScreen.this.a);
             setContentDescription("Sudoku board. Select a cell, then choose a digit.");
@@ -355,19 +353,19 @@ final class SudokuScreen {
                 float x = left + i%9*cell, y = top + i/9*cell;
                 int value = g == null ? 0 : g.cells[i];
                 boolean fixed = g != null && g.given[i] != 0;
-                int bg = ((i/27 + i%9/3)%2 == 0) ? 0xff252d38 : 0xff202731;
-                if (selected >= 0 && SudokuGame.peer(selected, i)) bg = 0xff343f4d;
-                if (g != null && selected >= 0 && value > 0 && value == g.cells[selected]) bg = 0xff445638;
-                if (i == selected) bg = 0xff56773a;
+                int bg = ((i/27 + i%9/3)%2 == 0) ? palette.frame : palette.cell;
+                if (selected >= 0 && SudokuGame.peer(selected, i)) bg = palette.cell;
+                if (g != null && selected >= 0 && value > 0 && value == g.cells[selected]) bg = palette.last;
+                if (i == selected) bg = palette.win;
                 p.setColor(bg);
                 c.drawRect(x, y, x+cell, y+cell, p);
                 if (value > 0) {
-                    p.setColor(g.conflict(i) ? 0xffff8b91 : fixed ? 0xfff4f6f8 : 0xffb9f66c);
+                    p.setColor(g.conflict(i) ? ArcadeStyle.ERROR : fixed ? ArcadeStyle.FG : ArcadeStyle.ACCENT);
                     p.setTypeface(fixed ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
                     p.setTextSize(cell*.60f);
                     c.drawText(String.valueOf(value), x+cell/2, y+cell/2-(p.ascent()+p.descent())/2, p);
                 } else if (g != null) {
-                    p.setColor(0xffaebbc9);
+                    p.setColor(ArcadeStyle.MUTED);
                     p.setTypeface(Typeface.DEFAULT);
                     p.setTextSize(cell*.23f);
                     for (int d = 1; d <= 9; d++) if ((g.notes[i] & (1<<d)) != 0) {
@@ -377,9 +375,19 @@ final class SudokuScreen {
                     }
                 }
             }
+            if (selected >= 0 && selected < 81) {
+                float x = left + selected % 9 * cell;
+                float y = top + selected / 9 * cell;
+                p.setColor(ArcadeStyle.ACCENT);
+                p.setStyle(Paint.Style.STROKE);
+                float inset = dp(1);
+                p.setStrokeWidth(dp(2));
+                c.drawRect(x+inset, y+inset, x+cell-inset, y+cell-inset, p);
+                p.setStyle(Paint.Style.FILL);
+            }
             for (int i = 0; i <= 9; i++) {
                 p.setStrokeWidth(i%3 == 0 ? dp(2) : dp(.6f));
-                p.setColor(i%3 == 0 ? 0xff8593a3 : 0xff485361);
+                p.setColor(i%3 == 0 ? palette.line : ArcadeStyle.BORDER);
                 c.drawLine(left+i*cell, top, left+i*cell, top+9*cell, p);
                 c.drawLine(left, top+i*cell, left+9*cell, top+i*cell, p);
             }
