@@ -49,8 +49,14 @@ class ReleasePackaging(unittest.TestCase):
     def test_release_metadata(self):
         data = json.loads((ROOT / "readable_metadata/project.json").read_text())
         self.assertEqual(data["sc_ver_code"], "33")
-        self.assertEqual(data["sc_ver_name"], "1.0")
+        self.assertEqual(data["sc_ver_name"], "1.0-alpha.1")
+        self.assertEqual(data["my_ws_name"], "Renzy Arcade v1.0-alpha.1")
         self.assertEqual(data["my_sc_pkg_name"], "com.renzy.arcade")
+
+    def test_settings_reads_app_version(self):
+        source = (JAVA / "ArcadeScreen.java").read_text()
+        self.assertNotIn('"Renzy Arcade · v1.0"', source)
+        self.assertIn("getPackageInfo(activity.getPackageName(), 0).versionName", source)
 
     def test_native_free(self):
         with tempfile.TemporaryDirectory() as d:

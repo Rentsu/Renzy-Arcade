@@ -1,4 +1,4 @@
-# v1.0 test report
+# v1.0-alpha.1 test report
 
 Release source: Build 033 Java 7 compatibility hotfix, version code 33.
 

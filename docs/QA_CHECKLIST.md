@@ -1,4 +1,4 @@
-# Device QA checklist — final v1.0 smoke-test record
+# Device QA checklist — v1.0-alpha.1 smoke-test record
 
 Build 032 beta acceptance was reported by the owner on 2026-12-17. Individual
 results were not provided, so boxes remain unmarked rather than inventing
@@ -70,7 +70,8 @@ and use test progress where possible.
 
 ## Release compatibility
 - [ ] Confirm Playroom and Games show 10 games and all ten cards open.
-- [ ] Confirm signed APK reports version 1.0, version code 29.
+- [ ] Confirm existing release APK reports version 1.0, code 33.
+- [ ] Confirm new source builds report version 1.0-alpha.1, code 33.
 - [ ] Install native-free build on 32-bit and 64-bit devices.
 - [ ] Verify Classic AI works without Stockfish; a saved Stockfish match is preserved.
 - [ ] For engine builds, test execution on each packaged ABI and verify corresponding source.

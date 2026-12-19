@@ -4,7 +4,7 @@ Approved application code license: **AGPL-3.0-or-later**. See the root
 LICENSE and NOTICE.md. This scope applies to Renzy Arcade original code
 and the integrated AGPL-covered application; preserve all component terms.
 
-v1.0 preserves all component notices and license files in the existing SWB:
+v1.0-alpha.1 preserves all component notices and license files in the existing SWB:
 `data/files/assets/licenses/THIRD_PARTY_NOTICES.txt` and its subdirectories.
 Those files are the starting point for reviewing redistribution.
 

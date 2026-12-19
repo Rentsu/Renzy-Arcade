@@ -712,7 +712,20 @@ public final class ArcadeScreen {
                 ArcadeLicenses.show(activity);
             }
         });
-        body.addView(hubUi.text("Renzy Arcade · v1.0",13,ArcadeStyle.MUTED,false));
+        body.addView(hubUi.text(appVersionLabel(), 13, ArcadeStyle.MUTED, false));
+    }
+
+    private String appVersionLabel() {
+        try {
+            String version = activity.getPackageManager()
+                .getPackageInfo(activity.getPackageName(), 0).versionName;
+            if (version != null && !version.isEmpty()) {
+                return "Renzy Arcade · v" + version;
+            }
+        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
+            // Keep the name readable when package metadata is unavailable.
+        }
+        return "Renzy Arcade";
     }
     private void showBackup() {
         LinearLayout body=beginSubpage("Progress backup");

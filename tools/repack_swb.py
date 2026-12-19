@@ -31,7 +31,7 @@ def main():
     parser.add_argument("--stockfish", action="append", default=[], metavar="ABI=PATH",
                         help="Optional locally built Stockfish executable; repeat per ABI")
     args = parser.parse_args()
-    target = args.output or root / "RenzyArcade_v1.0_compact.swb"
+    target = args.output or root / "RenzyArcade_v1.0-alpha.1_compact.swb"
     if target.exists():
         parser.error("Output already exists; choose a new path.")
     if not (source / "project").is_file():

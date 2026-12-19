@@ -10,12 +10,15 @@
   <a href="docs/BUILD.md">Build from source</a>
 </p>
 
-## v1.0
+## v1.0-alpha.1
 
-Android 8.0+ · ARM64 APK · Version code 33
+Public pre-release · Android 8.0+ · ARM64 APK · Version code 33
 
 Download the signed APK and source archives from
-[GitHub Releases](https://github.com/Rentsu/Renzy-Arcade/releases).
+[GitHub Release](https://github.com/Rentsu/Renzy-Arcade/releases/tag/v1.0-alpha.1).
+
+The original APK retains its embedded version name `1.0`. The current source
+project uses `1.0-alpha.1`; it has not been rebuilt as a new release APK.
 
 ## Games
 

@@ -8,7 +8,7 @@ Requires Sketchware Pro with the configured JBox2D dependency.
 python3 tools/repack_swb.py
 ```
 
-Import `RenzyArcade_v1.0_compact.swb` into Sketchware Pro. Build and sign the
+Import `RenzyArcade_v1.0-alpha.1_compact.swb` into Sketchware Pro. Build and sign the
 APK. This native-free variant contains all ten games, including Chess with
 local multiplayer and Classic AI. It avoids an ARM64-only native dependency.
 
@@ -18,7 +18,7 @@ The previous full build bundled Stockfish 17.1 for `arm64-v8a` only. Other
 architectures require their own correctly built engine executable. For example:
 
 ```bash
-python3 tools/repack_swb.py RenzyArcade_v1.0_multiabi.swb \
+python3 tools/repack_swb.py RenzyArcade_v1.0-alpha.1_multiabi.swb \
   --stockfish arm64-v8a=/path/to/arm64-stockfish \
   --stockfish armeabi-v7a=/path/to/armv7-stockfish \
   --stockfish x86_64=/path/to/x86_64-stockfish \
@@ -34,11 +34,12 @@ Otherwise use the native-free variant.
 
 ## Release metadata
 
-Package: `com.renzy.arcade` · Version: `1.0` · Version code: `33`.
+Package: `com.renzy.arcade` · Version: `1.0-alpha.1` · Version code: `33`.
 
 Import the updated project before generating the APK; an older exported
-APK will not acquire code 33 by re-signing. Use the same
+APK will not acquire a new version name by re-signing. The existing
+alpha.1 release APK still reports `1.0`, code 33. Use the same
 release key for updates. Test installation and game execution on each
-target ABI, The published Stockfish-enabled APK targets ARM64 only.
+target ABI. The published Stockfish-enabled APK targets ARM64 only.
 
 The canonical project is in `sketchware/`; `readable_metadata/` is for inspection.
