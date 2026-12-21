@@ -40,8 +40,16 @@ public final class NativeConnectRegression {
                         RenzyConnectFourEngine.SearchResult opening = engine.searchWithBook(
                                 new int[0], 8, 60_000, 350, 0);
                         check(opening != null && opening.fromOpeningBook, "Expected book hit");
-                        check(player.choose(new BoardGame(true), new int[0], 2, random)
-                                == opening.column, "Normal opening recommendation");
+                        // The book remains valid, but the casual presets must not use it.
+                    }
+                }
+                for (int difficulty = 1; difficulty <= 2; difficulty++) {
+                    try (RenzyConnectFourEngine engine = new RenzyConnectFourEngine()) {
+                        RenzyConnectFourEngine.SearchResult casual =
+                                NativeConnectPlayer.searchForDifficulty(engine, new int[0], difficulty);
+                        check(casual != null && new BoardGame(true).spot(casual.column) >= 0,
+                                "Legal casual opening");
+                        check(!casual.fromOpeningBook, "Casual tier must use live search");
                     }
                 }
             }

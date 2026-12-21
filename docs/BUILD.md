@@ -32,13 +32,13 @@ multiplayer and replay still work.
 
 | Difficulty | Depth | Nodes | Time (ms) | Exact endgame threshold |
 |---|---:|---:|---:|---:|
-| Easy | 2 | 128 | 100 | 0 |
-| Normal | 8 | 60,000 | 350 | 0 |
+| Easy | 2 | 32 | 100 | 0 |
+| Normal | 8 | 1,000 | 350 | 0 |
 | Hard | 10 | 1,500,000 | 1,800 | 14 |
 | Expert | 10 | 5,000,000 | 2,500 | 20 |
 | Impossible | 10 | 20,000,000 | 5,000 | 42 |
 
-Normal uses the embedded opening book when available. Impossible requests
+All difficulty presets use live search; the embedded opening book does not bypass Easy or Normal's reduced node budgets. Impossible requests
 exact search subject to the node and time budgets; it is not guaranteed unbeatable.
 
 This optional build can be combined with `--stockfish arm64-v8a=...`. On

@@ -10,7 +10,7 @@ import java.util.Random;
  */
 final class NativeConnectPlayer {
     private static final int[] DEPTH = {0, 2, 8, 10, 10, 10};
-    private static final long[] NODES = {0, 128, 60_000, 1_500_000, 5_000_000, 20_000_000};
+    private static final long[] NODES = {0, 32, 1_000, 1_500_000, 5_000_000, 20_000_000};
     private static final long[] TIME_MS = {0, 100, 350, 1800, 2500, 5000};
     private static final int[] ENDGAME = {0, 0, 0, 14, 20, 42};
 
@@ -39,16 +39,7 @@ final class NativeConnectPlayer {
         if (!unavailable && matches(snapshot, history)) {
             try {
                 if (engine == null) engine = new RenzyConnectFourEngine();
-                // Only Normal matches the embedded depth-8 opening book.
-                // Older or bookless libraries automatically use live search.
-                RenzyConnectFourEngine.SearchResult result;
-                if (difficulty == 2) {
-                    result = engine.searchWithBook(history, DEPTH[difficulty],
-                            NODES[difficulty], TIME_MS[difficulty], 0);
-                } else {
-                    result = engine.search(history, DEPTH[difficulty],
-                            NODES[difficulty], TIME_MS[difficulty], ENDGAME[difficulty]);
-                }
+                RenzyConnectFourEngine.SearchResult result = searchForDifficulty(engine, history, difficulty);
                 if (Thread.currentThread().isInterrupted()) return -1;
                 if (result != null && snapshot.spot(result.column) >= 0) {
                     backend = "Renzy Rust";
@@ -64,6 +55,13 @@ final class NativeConnectPlayer {
         if (Thread.currentThread().isInterrupted()) return -1;
         backend = "Rust unavailable";
         return -1;
+    }
+
+    static RenzyConnectFourEngine.SearchResult searchForDifficulty(
+            RenzyConnectFourEngine engine, int[] history, int difficulty) {
+        // Always use a live search so the opening book cannot bypass a casual tier's budget.
+        return engine.search(history, DEPTH[difficulty], NODES[difficulty],
+                TIME_MS[difficulty], ENDGAME[difficulty]);
     }
 
     private static boolean matches(BoardGame snapshot, int[] history) {

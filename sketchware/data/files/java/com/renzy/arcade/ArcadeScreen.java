@@ -1206,7 +1206,7 @@ public final class ArcadeScreen {
                 : new String[]{"Local multiplayer", "Easy AI", "Normal AI", "Hard AI"};
         String[] descriptions = connect
                 ? new String[]{"Two players on this device", "Renzy Rust - short search",
-                    "Renzy Rust - opening book and tactical search", "Renzy Rust - deep search",
+                    "Renzy Rust - limited tactical search", "Renzy Rust - deep search",
                     "Renzy Rust - extended search", "Renzy Rust - maximum budget and exact proof attempt"}
                 : new String[]{"Two players on this device", "Casual opponent",
                     "Tactical opponent", "Full game-tree minimax"};

@@ -40,7 +40,7 @@ jobs:
           rustup toolchain install stable --profile minimal
           cargo +stable build --release --lib --manifest-path engine/Cargo.toml
           java -Xcheck:jni -Djava.library.path="$PWD/engine/target/release" -cp "$RUNNER_TEMP/connect-test" com.renzy.arcade.NativeConnectRegression native
-      - name: Verify bundled opening book through the adapter
+      - name: Verify casual tiers with bundled opening book
         run: |
           cargo +stable run --quiet --release --example generate_opening_book --manifest-path engine/Cargo.toml -- "$PWD/engine/target/opening-book.bin" 5 8
           RENZY_C4_BOOK_PATH="$PWD/engine/target/opening-book.bin" cargo +stable build --release --lib --manifest-path engine/Cargo.toml
