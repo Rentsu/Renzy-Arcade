@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Rentsu/RenzyConnectFourEngine
-          ref: 2d69b6681505ea4635edc192c6a6516b97dfcebd
+          ref: e8e1e206fa33e73048888198b27c740a435e3cfa
           path: engine
           persist-credentials: false
       - uses: actions/setup-java@v4

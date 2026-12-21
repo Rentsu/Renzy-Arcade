@@ -14,7 +14,7 @@ local multiplayer and Classic AI. It avoids an ARM64-only native dependency.
 
 ## Optional Rust Connect Four (ARM64 only)
 
-Use the ARM64 artifact from [Renzy Connect Four Engine Build 029](https://github.com/Rentsu/RenzyConnectFourEngine/actions).
+Use the ARM64 artifact from [Renzy Connect Four Engine Build 030 RC 1](https://github.com/Rentsu/RenzyConnectFourEngine/actions).
 Verify its `SHA256SUMS.txt` and check `BUILD_INFO.txt` for the pinned source
 commit before importing.
 Extract `librenzy_connect_four.so` and package it with the canonical source:
@@ -45,7 +45,7 @@ The GitHub workflow validates desktop JVM JNI with and without the opening
 book, missing-library fallback and SWB packaging, not an installed Android APK. The previously published APK remains unchanged.
 
 The exact Rust engine source is pinned to
-[2d69b66](https://github.com/Rentsu/RenzyConnectFourEngine/tree/2d69b6681505ea4635edc192c6a6516b97dfcebd).
+[e8e1e20](https://github.com/Rentsu/RenzyConnectFourEngine/tree/e8e1e206fa33e73048888198b27c740a435e3cfa).
 Confirm its redistribution terms and include applicable source and notices
 before publishing a new combined release.
 
