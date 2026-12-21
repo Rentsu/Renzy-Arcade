@@ -30,9 +30,16 @@ final class NativeConnectPlayer {
         if (!unavailable && matches(snapshot, history)) {
             try {
                 if (engine == null) engine = new RenzyConnectFourEngine();
-                RenzyConnectFourEngine.SearchResult result = engine.search(
-                        history, DEPTH[difficulty], NODES[difficulty],
-                        TIME_MS[difficulty], difficulty == 3 ? 14 : 0);
+                // Only Medium matches the embedded depth-8 opening book.
+                // Older or bookless libraries automatically use live search.
+                RenzyConnectFourEngine.SearchResult result;
+                if (difficulty == 2) {
+                    result = engine.searchWithBook(history, DEPTH[difficulty],
+                            NODES[difficulty], TIME_MS[difficulty], 0);
+                } else {
+                    result = engine.search(history, DEPTH[difficulty],
+                            NODES[difficulty], TIME_MS[difficulty], difficulty == 3 ? 14 : 0);
+                }
                 if (Thread.currentThread().isInterrupted()) return -1;
                 if (result != null && snapshot.spot(result.column) >= 0) {
                     backend = "Renzy Rust";

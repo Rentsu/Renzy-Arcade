@@ -14,7 +14,9 @@ local multiplayer and Classic AI. It avoids an ARM64-only native dependency.
 
 ## Optional Rust Connect Four (ARM64 only)
 
-Use the ARM64 artifact from [Renzy Connect Four Engine Build 011](https://github.com/Rentsu/RenzyConnectFourEngine/actions/runs/50706979063).
+Use the ARM64 artifact from [Renzy Connect Four Engine Build 029](https://github.com/Rentsu/RenzyConnectFourEngine/actions).
+Verify its `SHA256SUMS.txt` and check `BUILD_INFO.txt` for the pinned source
+commit before importing.
 Extract `librenzy_connect_four.so` and package it with the canonical source:
 
 ```bash
@@ -29,7 +31,9 @@ Java Pons solver runs instead. Local multiplayer, saved games, and Pons
 post-game analysis are unchanged. The Rust engine uses the same three UI
 levels with bounded search: depth 2/8/10, node limits 128/60,000/1,500,000,
 and time limits 100/350/1,800 ms. Easy native moves are deterministic rather
-than randomized. Hard enables exact proofs with up to 14 empty cells.
+than randomized. Medium can use the embedded depth-8 opening book and falls
+back to live search when it is absent or misses. Hard enables exact proofs
+with up to 14 empty cells. The existing Pons fallback is unchanged.
 
 This optional build can be combined with `--stockfish arm64-v8a=...`. On
 devices without the Rust binary, use the compact build. Ensure the Android
@@ -37,11 +41,11 @@ APK includes the ARM64 library, preserves JNI names if minified, and satisfies
 APK alignment requirements independently of the ELF checks. Test AI turns,
 pause/resume, screen exit during search, and saved-session restoration on a
 physical ARM64 device, including a device with 16 KiB pages if available.
-The GitHub workflow validates desktop JVM JNI and SWB packaging, not an
-installed Android APK. The previously published APK remains unchanged.
+The GitHub workflow validates desktop JVM JNI with and without the opening
+book, missing-library fallback and SWB packaging, not an installed Android APK. The previously published APK remains unchanged.
 
 The exact Rust engine source is pinned to
-[5e9d16e](https://github.com/Rentsu/RenzyConnectFourEngine/tree/5e9d16e8707432496b566e1eadf123957aa361cb).
+[2d69b66](https://github.com/Rentsu/RenzyConnectFourEngine/tree/2d69b6681505ea4635edc192c6a6516b97dfcebd).
 Confirm its redistribution terms and include applicable source and notices
 before publishing a new combined release.
 

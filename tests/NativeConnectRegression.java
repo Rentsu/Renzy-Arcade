@@ -1,5 +1,6 @@
 package com.renzy.arcade;
 
+import com.renzy.connectfour.RenzyConnectFourEngine;
 import java.util.Random;
 
 public final class NativeConnectRegression {
@@ -14,7 +15,8 @@ public final class NativeConnectRegression {
     }
 
     public static void main(String[] args) {
-        boolean nativeExpected = args.length == 1 && "native".equals(args[0]);
+        boolean bookExpected = args.length == 1 && "native-book".equals(args[0]);
+        boolean nativeExpected = bookExpected || (args.length == 1 && "native".equals(args[0]));
         NativeConnectPlayer player = new NativeConnectPlayer();
         Random random = new Random(42);
         int[] history = {0, 1, 0, 1, 0, 2};
@@ -27,6 +29,21 @@ public final class NativeConnectRegression {
                         : "Pons (Java fallback)"), "Unexpected backend");
             }
             check(board.moves == history.length && board.outcome() == 0, "Board mutated");
+            if (nativeExpected) {
+                check(RenzyConnectFourEngine.hasOpeningBook() == bookExpected,
+                        "Unexpected opening book availability");
+                check(RenzyConnectFourEngine.hasMultiPv(), "Current wrapper MultiPV support");
+                check(RenzyConnectFourEngine.hasGameReview(), "Current wrapper review support");
+                if (bookExpected) {
+                    try (RenzyConnectFourEngine engine = new RenzyConnectFourEngine()) {
+                        RenzyConnectFourEngine.SearchResult opening = engine.searchWithBook(
+                                new int[0], 8, 60_000, 350, 0);
+                        check(opening != null && opening.fromOpeningBook, "Expected book hit");
+                        check(player.choose(new BoardGame(true), new int[0], 2, random)
+                                == opening.column, "Medium opening recommendation");
+                    }
+                }
+            }
             check(player.choose(board.copy(), new int[0], 2, random) == 0,
                     "Mismatched history must use legal Java fallback");
             check(player.backendLabel().contains("fallback"), "History fallback not selected");
