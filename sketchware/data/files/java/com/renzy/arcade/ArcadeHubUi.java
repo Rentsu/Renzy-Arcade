@@ -119,6 +119,8 @@ final class ArcadeHubUi {
             lp.topMargin = dp(3);
             item.addView(label, lp);
             item.setContentDescription(TABS[i]);
+            image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             item.setFocusable(true);
             item.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
@@ -221,7 +223,7 @@ final class ArcadeHubUi {
         return d;
     }
     void styleClick(View v,int fill,int border,int radius){
-        v.setBackground(new RippleDrawable(ColorStateList.valueOf(ArcadeStyle.RIPPLE),shape(fill,border,radius),null));
+        v.setBackground(ArcadeStyle.interactiveBackground(activity, fill, fill, border, radius));
         v.setFocusable(true);
         v.setClickable(true);
     }
@@ -287,7 +289,7 @@ final class ArcadeHubUi {
         if(listener!=null){
             TextView more = text(action+"  ›", 13, ArcadeStyle.ACCENT, true);
             more.setGravity(Gravity.CENTER);
-            more.setMinHeight(dp(44));
+            more.setMinHeight(dp(48));
             more.setPadding(dp(6), 0, dp(4), 0);
             more.setOnClickListener(listener);
             more.setFocusable(true);
@@ -525,7 +527,7 @@ final class ArcadeHubUi {
             TextView chip = text(filter, 13, i == 0?ArcadeStyle.ACCENT:ArcadeStyle.MUTED, true);
             chip.setGravity(Gravity.CENTER);
             chip.setPadding(dp(13), dp(10), dp(13), dp(10));
-            chip.setMinHeight(dp(44));
+            chip.setMinHeight(dp(48));
             styleClick(chip,i==0?ArcadeStyle.SELECTED:ArcadeStyle.PANEL,i==0?ArcadeStyle.ACCENT:ArcadeStyle.BORDER,20);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.rightMargin = dp(6);

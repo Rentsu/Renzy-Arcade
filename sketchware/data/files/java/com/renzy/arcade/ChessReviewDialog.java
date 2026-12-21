@@ -317,9 +317,9 @@ final class ChessReviewDialog {
                 refresh();
             }
         });
-        compare.addView(beforeButton, new LinearLayout.LayoutParams(dp(44), dp(44)));
-        compare.addView(bestButton, new LinearLayout.LayoutParams(dp(44), dp(44)));
-        analysis.addView(compare, new LinearLayout.LayoutParams(-1, dp(44)));
+        compare.addView(beforeButton, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        compare.addView(bestButton, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        analysis.addView(compare, new LinearLayout.LayoutParams(-1, -2));
         controls.addView(analysis, new LinearLayout.LayoutParams(-1, -2));
         accuracy = text(accuracyText(), 13, ArcadeStyle.MUTED, true);
         accuracy.setGravity(Gravity.CENTER_VERTICAL);
@@ -377,7 +377,7 @@ final class ChessReviewDialog {
             }
             public void onStopTrackingTouch(SeekBar bar) { }
         });
-        controls.addView(timeline, new LinearLayout.LayoutParams(-1, dp(30)));
+        controls.addView(timeline, new LinearLayout.LayoutParams(-1, dp(48)));
 
         LinearLayout navigation = row();
         first = icon(ReviewIcons.FIRST, "First position", new View.OnClickListener() {

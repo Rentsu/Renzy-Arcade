@@ -20,6 +20,7 @@ import android.widget.LinearLayout;
 import android.util.TypedValue;
 import android.text.TextUtils;
 import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.widget.TextView;
 
@@ -194,11 +195,23 @@ final class ArcadeStyle {
     }
     static void clickable(View v, int start, int end, int radius) {
         Context c = v.getContext();
-        v.setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE), panel(c, start, end,
-            radius), null));
+        v.setBackground(interactiveBackground(c, start, end, BORDER, radius));
         v.setClickable(true);
         v.setFocusable(true);
     }
+    /** Explicit keyboard focus outline; touch feedback remains a ripple. */
+    static Drawable interactiveBackground(Context c, int start, int end, int border, int radius) {
+        GradientDrawable normal = panel(c, start, end, radius);
+        normal.setStroke(dp(c, 1), border);
+        GradientDrawable focused = panel(c, start, end, radius);
+        int outline = start == FILL || start == ACCENT ? INK : ACCENT;
+        focused.setStroke(dp(c, 2), outline);
+        StateListDrawable states = new StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_focused}, focused);
+        states.addState(new int[]{}, normal);
+        return new RippleDrawable(ColorStateList.valueOf(RIPPLE), states, null);
+    }
+
     /** Icons occupy a 48dp touch target, independent of text font metrics. */
     static void headerIcon(TextView view, int kind, String label) {
         int size = dp(view.getContext(), 24);

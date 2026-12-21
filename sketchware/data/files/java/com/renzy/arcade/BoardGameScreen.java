@@ -81,6 +81,8 @@ final class BoardGameScreen {
         ((TextView) v("line_title")).setText(title);
         mode = v("line_mode");
         status = v("line_status");
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        status.setTextSize(14);
         score = v("line_progress");
         board = new Board();
         ArcadeStyle.boardHost(v("line_board"));
@@ -154,6 +156,9 @@ final class BoardGameScreen {
         status.setText(paused ? "Paused" : aiUnavailable ? "Rust engine unavailable" : out == 3 ? "Draw" : out > 0 ? (difficulty == 0 ? "Player " + out + " wins"
                 : out == 1 ? "Victory" : "Defeat") : who);
         status.setTextColor(g.turn == 1 ? ArcadeStyle.ACCENT : ArcadeStyle.WARNING);
+        board.setContentDescription(title + ". " + status.getText() + ". "
+                + g.moves + " moves played. Use arrow keys to choose "
+                + (connect ? "a column" : "a square") + " and Enter to play.");
         board.invalidate();
     }
     private void cancelAI() {
@@ -306,6 +311,8 @@ final class BoardGameScreen {
         private final GamePalette palette = new GamePalette(ArcadeStyle.theme());
         private final RectF tokenRect = new RectF();
         private float cell, left, top;
+        private int selectedColumn, selectedRow;
+        private boolean keyboardSelection;
         Board() {
             super(BoardGameScreen.this.a);
             red = bmp("bg_token_red");
@@ -376,6 +383,16 @@ final class BoardGameScreen {
                     }
                 }
             }
+            if (isFocused() && keyboardSelection) {
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(dp(3));
+                p.setColor(ArcadeStyle.ACCENT);
+                float x = left + selectedColumn * cell;
+                float y = top + (connect ? 0 : selectedRow * cell);
+                canvas.drawRoundRect(x + dp(2), y + dp(2), x + cell - dp(2),
+                        y + (connect ? g.rows * cell : cell) - dp(2), dp(6), dp(6), p);
+                p.setStyle(Paint.Style.FILL);
+            }
             if (win != null && !connect) {
                 int first = win[0], last = win[win.length - 1];
                 p.setColor(ArcadeStyle.SUCCESS);
@@ -385,8 +402,49 @@ final class BoardGameScreen {
                     left+(last%g.cols+.5f)*cell, top+(last/g.cols+.5f)*cell, p);
             }
         }
+        @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+            if (g == null) return super.onKeyDown(keyCode, event);
+            keyboardSelection = true;
+            switch (keyCode) {
+                case KeyEvent.KEYCODE_DPAD_LEFT:
+                    selectedColumn = Math.max(0, selectedColumn - 1);
+                    break;
+                case KeyEvent.KEYCODE_DPAD_RIGHT:
+                    selectedColumn = Math.min(g.cols - 1, selectedColumn + 1);
+                    break;
+                case KeyEvent.KEYCODE_DPAD_UP:
+                    if (!connect) selectedRow = Math.max(0, selectedRow - 1);
+                    else return super.onKeyDown(keyCode, event);
+                    break;
+                case KeyEvent.KEYCODE_DPAD_DOWN:
+                    if (!connect) selectedRow = Math.min(g.rows - 1, selectedRow + 1);
+                    else return super.onKeyDown(keyCode, event);
+                    break;
+                case KeyEvent.KEYCODE_ENTER:
+                case KeyEvent.KEYCODE_DPAD_CENTER:
+                case KeyEvent.KEYCODE_SPACE:
+                    if (!paused && !resultShown && (difficulty == 0 || g.turn == 1)
+                            && event.getRepeatCount() == 0) {
+                        move(connect ? selectedColumn : selectedRow * g.cols + selectedColumn);
+                    }
+                    break;
+                default:
+                    return super.onKeyDown(keyCode, event);
+            }
+            invalidate();
+            return true;
+        }
+        @Override protected void onFocusChanged(boolean focused, int direction, Rect previous) {
+            super.onFocusChanged(focused, direction, previous);
+            if (focused) keyboardSelection = !isInTouchMode();
+            invalidate();
+        }
         public boolean onTouchEvent(android.view.MotionEvent e) {
-            if (e.getAction() == MotionEvent.ACTION_DOWN) return true;
+            if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                keyboardSelection = false;
+                invalidate();
+                return true;
+            }
             if (e.getAction() == MotionEvent.ACTION_UP) {
                 if (!paused && !resultShown && (difficulty == 0 || g.turn == 1) && cell > 0
                     && e.getX() >= left && e.getY() >= top) {

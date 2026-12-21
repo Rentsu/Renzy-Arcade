@@ -43,6 +43,29 @@ for name in ("GeometryScreen", "RhythmScreen", "TowerScreen"):
 chess = (java / "ChessScreen.java").read_text()
 check('active ? ArcadeStyle.SELECTED : ArcadeStyle.RAISED' in chess,
       "Chess clocks must follow the chosen palette.")
+hub = (java / "ArcadeHubUi.java").read_text()
+lobby = (java / "ArcadeScreen.java").read_text()
+review = (java / "ConnectReviewDialog.java").read_text()
+board = (java / "BoardGameScreen.java").read_text()
+tower = (java / "TowerScreen.java").read_text()
+dialogs = (java / "ArcadeDialogs.java").read_text()
+check("state_focused" in style and "dp(c, 2)" in style, "Shared focused outline missing.")
+check("ArcadeStyle.interactiveBackground" in hub and "chip.setMinHeight(dp(48))" in hub,
+      "Hub focus or category touch targets regressed.")
+check("Math.min(available, dp(680))" in lobby and "cover.setMaxHeight(dp(220))" in lobby,
+      "Lobby must cap width and cover size.")
+block = lobby[lobby.index("private void boardLobby"):lobby.index("private void openTower")]
+check(block.index("if (difficulty > 0 && !rustAvailable)") < block.index("sessionCard(content"),
+      "Unavailable AI must be handled before any saved-session dialog.")
+check('modeCard(content, labels[i], "Requires the ARM64 Rust engine", "Unavailable", null)' in block
+      and "mode.setEnabled(false)" in lobby, "Unavailable modes must be non-interactive.")
+check("screenWidthDp" in review and "dialog.setContentView(scroll)" in review
+      and "t.setMinHeight(dp(48))" in review, "Connect review must reflow and keep reachable controls.")
+check("KEYCODE_DPAD_LEFT" in board and "KEYCODE_ENTER" in board
+      and "ACCESSIBILITY_LIVE_REGION_POLITE" in board, "Board keyboard/status accessibility missing.")
+check("control.setMinHeight(dp(48))" in tower, "Tower action minimum height missing.")
+check("choice.setMinimumHeight" in dialogs and "ArcadeStyle.clickable(choice" in dialogs,
+      "Choice actions must have focus and feedback.")
 if failures:
     for error in failures:
         print("FAIL", error)

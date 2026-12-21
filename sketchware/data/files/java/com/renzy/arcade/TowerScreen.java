@@ -99,6 +99,12 @@ final class TowerScreen {
         sell = v("tower_sell");
         speed = v("tower_speed");
         sound = v("tower_sound");
+        for (TextView control : new TextView[]{upgrade, sell, speed, sound, start}) {
+            control.setMinHeight(dp(48));
+            ViewGroup.LayoutParams params = control.getLayoutParams();
+            params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            control.setLayoutParams(params);
+        }
         bind("tower_sound", new Runnable() {
             public void run() {
                 art.enabled = !art.enabled;

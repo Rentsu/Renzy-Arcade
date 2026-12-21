@@ -39,6 +39,13 @@ final class ArcadeDialogs {
         TextView t = ArcadeLayouts.view(page, id);
         t.setText(value);
         t.setLineSpacing(ArcadeStyle.dp(t.getContext(), 2), 1f);
+        if ("dialog_ok".equals(id) || "dialog_cancel".equals(id) || "choices_cancel".equals(id)) {
+            boolean primary = "dialog_ok".equals(id);
+            int fill = primary ? ArcadeStyle.FILL : ArcadeStyle.PANEL;
+            t.setMinHeight(ArcadeStyle.dp(t.getContext(), 48));
+            t.setTextColor(primary ? ArcadeStyle.INK : ArcadeStyle.FG);
+            ArcadeStyle.clickable(t, fill, fill, 12);
+        }
     }
     private static Dialog scrollableChoices(Activity a, View page) {
         ScrollView scroll = new ScrollView(a);
@@ -92,6 +99,7 @@ final class ArcadeDialogs {
         text(page, "dialog_title", title);
         text(page, "dialog_message", message);
         text(page, "dialog_ok", action);
+        text(page, "dialog_cancel", "Cancel");
         View cancel = ArcadeLayouts.view(page, "dialog_cancel");
         cancel.setVisibility(run == null ? View.GONE:View.VISIBLE);
         cancel.setOnClickListener(new View.OnClickListener() {
@@ -150,7 +158,10 @@ final class ArcadeDialogs {
             final int n = i;
             View row = ArcadeLayouts.inflate(a, "arcade_choice", list);
             text(row, "choice_label", options[i]);
-            ArcadeLayouts.view(row, "choice_root").setOnClickListener(new View.OnClickListener() {
+            View choice = ArcadeLayouts.view(row, "choice_root");
+            ArcadeStyle.clickable(choice, ArcadeStyle.PANEL, ArcadeStyle.PANEL, 12);
+            choice.setMinimumHeight(ArcadeStyle.dp(a, 52));
+            choice.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     d.dismiss();
                     pick.selected(n);

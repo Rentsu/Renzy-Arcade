@@ -939,6 +939,24 @@ public final class ArcadeScreen {
         cover.setClipToOutline(true);
         cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
         cover.setAdjustViewBounds(true);
+        cover.setMaxHeight(dp(220));
+        cover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        final ScrollView lobbyScroll = v(page, "lobby_scroll");
+        final LinearLayout lobbyBody = v(page, "lobby_body");
+        lobbyScroll.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            public void onLayoutChange(View view, int left, int top, int right, int bottom,
+                    int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                int available = right - left - view.getPaddingLeft() - view.getPaddingRight();
+                if (available <= 0) return;
+                FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) lobbyBody.getLayoutParams();
+                int width = Math.min(available, dp(680));
+                if (params.width != width || params.gravity != Gravity.CENTER_HORIZONTAL) {
+                    params.width = width;
+                    params.gravity = Gravity.CENTER_HORIZONTAL;
+                    lobbyBody.setLayoutParams(params);
+                }
+            }
+        });
         cover.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
         cover.requestLayout();
         click(page, "lobby_back", new View.OnClickListener() {
@@ -955,10 +973,19 @@ public final class ArcadeScreen {
         set(card, "mode_title", title);
         set(card, "mode_detail", detail.length() > 40 ? detail.replace(" · ", "\n").replace(" | ", "\n") : detail);
         visible(card, "mode_detail", !detail.isEmpty());
-        set(card, "mode_action", action+"  ›");
+        boolean available = listener != null;
+        set(card, "mode_action", available ? action + "  ›" : action);
         View mode = v(card, "mode_root");
-        mode.setOnClickListener(listener);
-        mode.setFocusable(true);
+        mode.setMinimumHeight(dp(64));
+        if (available) {
+            ArcadeStyle.clickable(mode, ArcadeStyle.PANEL, ArcadeStyle.PANEL, 14);
+            mode.setOnClickListener(listener);
+        } else {
+            mode.setEnabled(false);
+            mode.setClickable(false);
+            mode.setFocusable(false);
+            ((TextView) v(card, "mode_action")).setTextColor(ArcadeStyle.MUTED);
+        }
         content.addView(card);
     }
     private void sessionCard(LinearLayout content, String title, String detail, final String slot,
@@ -1212,15 +1239,13 @@ public final class ArcadeScreen {
                     "Tactical opponent", "Full game-tree minimax"};
         for (int i = 0; i < labels.length; i++) {
             final int difficulty = i;
-            sessionCard(content, labels[i], i > 0 && !rustAvailable
-                    ? "Requires the ARM64 Rust engine" : descriptions[i],
+            if (difficulty > 0 && !rustAvailable) {
+                modeCard(content, labels[i], "Requires the ARM64 Rust engine", "Unavailable", null);
+                continue; // Do not offer Resume or Start new for saved AI sessions.
+            }
+            sessionCard(content, labels[i], descriptions[i],
                     ArcadeSessions.key(connect?"connect4":"tictactoe", difficulty), new View.OnClickListener() {
                 public void onClick(View v) {
-                    if (difficulty > 0 && !rustAvailable) {
-                        ArcadeDialogs.info(activity, "Engine unavailable",
-                                "Import the ARM64 Renzy Arcade build to play Connect Four against AI.");
-                        return;
-                    }
                     resetRoot();
                     new BoardGameScreen(activity, root, prefs, profile, connect, difficulty,
                         new Runnable() {

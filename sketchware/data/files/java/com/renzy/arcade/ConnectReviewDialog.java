@@ -48,7 +48,7 @@ final class ConnectReviewDialog {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout root = column();
         root.setBackgroundColor(ArcadeStyle.BG);
-        root.setPadding(dp(16), dp(12), dp(16), dp(12));
+        root.setPadding(dp(12), dp(12), dp(12), dp(12));
         LinearLayout header = row();
         TextView title = text("CONNECT 4 / REVIEW", 18, fg);
         title.setTypeface(null, Typeface.BOLD);
@@ -61,17 +61,21 @@ final class ConnectReviewDialog {
         root.addView(header);
         progress = text("", 12, muted);
         root.addView(progress);
-        boolean wide = a.getResources().getConfiguration().orientation == 2;
+        int width = a.getResources().getConfiguration().screenWidthDp;
+        int height = a.getResources().getConfiguration().screenHeightDp;
+        boolean wide = width >= 600 || (width >= 480 && height < 420);
+        int boardHeight = wide ? Math.max(220, Math.min(480, height - 210))
+                : Math.max(220, Math.min(480, width - 48));
         LinearLayout body = wide ? row() : column();
-        root.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(body, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout visual = column();
-        body.addView(visual, wide ? new LinearLayout.LayoutParams(0, -1, 1) : new LinearLayout.LayoutParams(-1, 0, 1));
+        body.addView(visual, wide ? new LinearLayout.LayoutParams(0, -2, 1) : new LinearLayout.LayoutParams(-1, -2));
         board = new ReviewBoard();
-        visual.addView(board, new LinearLayout.LayoutParams(-1, 0, 1));
+        visual.addView(board, new LinearLayout.LayoutParams(-1, dp(boardHeight)));
         graph = new Graph();
         visual.addView(graph, new LinearLayout.LayoutParams(-1, dp(48)));
         LinearLayout analysis = column();
-        body.addView(analysis, wide ? new LinearLayout.LayoutParams(0, -1, 1) : new LinearLayout.LayoutParams(-1, -2));
+        body.addView(analysis, wide ? new LinearLayout.LayoutParams(0, -2, 1) : new LinearLayout.LayoutParams(-1, -2));
         info = text("", 17, lime);
         info.setTypeface(null, Typeface.BOLD);
         analysis.addView(info);
@@ -104,6 +108,8 @@ final class ConnectReviewDialog {
         analysis.addView(compare);
         timeline = new SeekBar(a);
         timeline.setMax(review.size());
+        timeline.setContentDescription("Select move in game history");
+        timeline.setMinimumHeight(dp(48));
         timeline.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int value, boolean user) {
                 if (user && !updating) {
@@ -155,7 +161,10 @@ final class ConnectReviewDialog {
             }
         });
         root.addView(controls);
-        dialog.setContentView(root);
+        ScrollView scroll = new ScrollView(a);
+        scroll.setFillViewport(true);
+        scroll.addView(root, new ScrollView.LayoutParams(-1, -2));
+        dialog.setContentView(scroll);
         dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
             public void onDismiss(DialogInterface d) {
                 ui.removeCallbacks(tick);
@@ -189,7 +198,8 @@ final class ConnectReviewDialog {
     private TextView button(String label, final Runnable action) {
         TextView t = text(label, 13, fg);
         t.setGravity(Gravity.CENTER);
-        t.setMinHeight(dp(44));
+        t.setMinHeight(dp(48));
+        t.setMinWidth(dp(48));
         t.setFocusable(true);
         ArcadeStyle.clickable(t, panel, ArcadeStyle.RAISED, 8);
         t.setOnClickListener(new View.OnClickListener() {
@@ -201,7 +211,11 @@ final class ConnectReviewDialog {
     }
     private TextView add(LinearLayout l, String label, Runnable action) {
         TextView t = button(label, action);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(44), 1);
+        if ("|<".equals(label)) t.setContentDescription("First move");
+        else if ("<".equals(label)) t.setContentDescription("Previous move");
+        else if (">".equals(label)) t.setContentDescription("Next move");
+        else if (">|".equals(label)) t.setContentDescription("Last move");
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
         lp.setMargins(dp(2), dp(3), dp(2), dp(3));
         l.addView(t, lp);
         return t;
