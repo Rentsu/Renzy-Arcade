@@ -26,7 +26,6 @@ fi
   "$J"/"CompletePortableStates.java" \
   "$J"/"SessionSnapshot.java" \
   "$J"/"BoardGame.java" \
-  "$J"/"PonsSolver.java" \
   "$J"/"ChessGame.java" \
   "$J"/"ChessMatchDisplay.java" \
   "$J"/"ChessMotion.java" \

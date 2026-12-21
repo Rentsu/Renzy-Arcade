@@ -30,7 +30,7 @@ final class PortableSessions {
         return k.matches("session_v1_(?:(?:connect4|tictactoe)_[0-3]|(?:mine|sudoku)_[0-2]|rhythm_[0-5])");
     }
     static boolean supported(String k) {
-        return legacySupported(k) || k.matches("session_v1_(?:solitaire_[13]|rush_[0-5]|tower_[0-2])");
+        return legacySupported(k) || k.matches("session_v1_(?:connect4_[45]|solitaire_[13]|rush_[0-5]|tower_[0-2])");
     }
     static boolean legacy(byte[] data) {
         return data.length >= 4 && data[0] == 0x50 && data[1] == 0x53 && data[2] == 0x31 && data[3] == 0x31;
@@ -72,7 +72,7 @@ final class PortableSessions {
         DataInputStream in = new DataInputStream(new ByteArrayInputStream(data));
         int version = in.readInt();
         require(version == MAGIC || version == LEGACY_MAGIC);
-        int count = range(in.readInt(), 0, version == LEGACY_MAGIC?20:31);
+        int count = range(in.readInt(), 0, version == LEGACY_MAGIC?20:33);
         Map<String, Object> result = new TreeMap<String, Object>();
         for(int i=0;i<count;i++) {
             String k = in.readUTF();

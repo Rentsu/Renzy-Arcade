@@ -14,19 +14,20 @@ public final class NativeConnectRegression {
         return board;
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         boolean bookExpected = args.length == 1 && "native-book".equals(args[0]);
         boolean nativeExpected = bookExpected || (args.length == 1 && "native".equals(args[0]));
         NativeConnectPlayer player = new NativeConnectPlayer();
         Random random = new Random(42);
         int[] history = {0, 1, 0, 1, 0, 2};
         BoardGame board = replay(history);
+        check(NativeConnectPlayer.available() == nativeExpected, "Native availability");
         try {
-            for (int difficulty = 1; difficulty <= 3; difficulty++) {
-                check(player.choose(board.copy(), history, difficulty, random) == 0,
+            for (int difficulty = 1; difficulty <= 5; difficulty++) {
+                check(player.choose(board.copy(), history, difficulty, random) == (nativeExpected ? 0 : -1),
                         "Immediate win at difficulty " + difficulty);
                 check(player.backendLabel().equals(nativeExpected ? "Renzy Rust"
-                        : "Pons (Java fallback)"), "Unexpected backend");
+                        : "Rust unavailable"), "Unexpected backend");
             }
             check(board.moves == history.length && board.outcome() == 0, "Board mutated");
             if (nativeExpected) {
@@ -40,20 +41,20 @@ public final class NativeConnectRegression {
                                 new int[0], 8, 60_000, 350, 0);
                         check(opening != null && opening.fromOpeningBook, "Expected book hit");
                         check(player.choose(new BoardGame(true), new int[0], 2, random)
-                                == opening.column, "Medium opening recommendation");
+                                == opening.column, "Normal opening recommendation");
                     }
                 }
             }
-            check(player.choose(board.copy(), new int[0], 2, random) == 0,
-                    "Mismatched history must use legal Java fallback");
-            check(player.backendLabel().contains("fallback"), "History fallback not selected");
+            check(player.choose(board.copy(), new int[0], 2, random) == -1,
+                    "Mismatched history must not select a move");
+            check(player.backendLabel().equals("Rust unavailable"), "History mismatch label");
 
             int[] restored = {5, 5, 1, 6, 1, 3, 2, 6, 2, 3, 6, 0, 0, 6};
             BoardGame resumed = replay(restored);
             int action = player.choose(resumed.copy(), restored, 2, random);
-            check(resumed.spot(action) >= 0, "Invalid resumed move");
+            check(nativeExpected ? resumed.spot(action) >= 0 : action == -1, "Invalid resumed move");
             check(player.backendLabel().equals(nativeExpected ? "Renzy Rust"
-                    : "Pons (Java fallback)"), "Backend after resume");
+                    : "Rust unavailable"), "Backend after resume");
 
             Thread.currentThread().interrupt();
             check(player.choose(board.copy(), history, 3, random) == -1, "Cancelled move");
@@ -67,6 +68,19 @@ public final class NativeConnectRegression {
             player.close();
         }
         check(player.choose(board, history, 3, random) == -1, "Closed player");
-        System.out.println("NativeConnectRegression passed: " + (nativeExpected ? "native" : "fallback"));
+        check(board.choose(2, random) == -1, "No Java Connect Four AI");
+        ConnectReview review = new ConnectReview();
+        try {
+            review.append(3);
+            long deadline = System.nanoTime() + 5_000_000_000L;
+            while (!review.finished(0) && System.nanoTime() < deadline) Thread.sleep(10);
+            check(review.finished(0), "Review did not finish");
+            check(review.position(1).moves == 1, "Replay move missing");
+            check((review.analysis(0) != null) == nativeExpected, "Native review availability");
+            if (nativeExpected) check(review.analysis(0).assessMove(3) != null, "Played move missing");
+        } finally {
+            review.close();
+        }
+        System.out.println("NativeConnectRegression passed: " + (nativeExpected ? "native" : "unavailable"));
     }
 }

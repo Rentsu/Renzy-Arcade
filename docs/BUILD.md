@@ -10,9 +10,9 @@ python3 tools/repack_swb.py
 
 Import `RenzyArcade_v1.0-alpha.1_compact.swb` into Sketchware Pro. Build and sign the
 APK. This native-free variant contains all ten games, including Chess with
-local multiplayer and Classic AI. It avoids an ARM64-only native dependency.
+local multiplayer and Classic AI. Connect Four supports local multiplayer and replay only without the Rust library. It avoids an ARM64-only native dependency.
 
-## Optional Rust Connect Four (ARM64 only)
+## Rust Connect Four AI (ARM64 only)
 
 Use the ARM64 artifact from [Renzy Connect Four Engine Build 030 RC 1](https://github.com/Rentsu/RenzyConnectFourEngine/actions).
 Verify its `SHA256SUMS.txt` and check `BUILD_INFO.txt` for the pinned source
@@ -26,14 +26,20 @@ python3 tools/repack_swb.py RenzyArcade_connect4_arm64.swb \
 
 The packer validates ARM64 ELF headers and 16 KiB LOAD alignment. The source
 already contains the matching Java JNI wrapper. Connect Four AI loads the Rust
-engine on its background worker; if unavailable or incompatible, the existing
-Java Pons solver runs instead. Local multiplayer, saved games, and Pons
-post-game analysis are unchanged. The Rust engine uses the same three UI
-levels with bounded search: depth 2/8/10, node limits 128/60,000/1,500,000,
-and time limits 100/350/1,800 ms. Easy native moves are deterministic rather
-than randomized. Medium can use the embedded depth-8 opening book and falls
-back to live search when it is absent or misses. Hard enables exact proofs
-with up to 14 empty cells. The existing Pons fallback is unchanged.
+engine on its background worker for all five AI levels and post-game analysis.
+No Java Connect Four solver is used. If the library is unavailable, local
+multiplayer and replay still work.
+
+| Difficulty | Depth | Nodes | Time (ms) | Exact endgame threshold |
+|---|---:|---:|---:|---:|
+| Easy | 2 | 128 | 100 | 0 |
+| Normal | 8 | 60,000 | 350 | 0 |
+| Hard | 10 | 1,500,000 | 1,800 | 14 |
+| Expert | 10 | 5,000,000 | 2,500 | 20 |
+| Impossible | 10 | 20,000,000 | 5,000 | 42 |
+
+Normal uses the embedded opening book when available. Impossible requests
+exact search subject to the node and time budgets; it is not guaranteed unbeatable.
 
 This optional build can be combined with `--stockfish arm64-v8a=...`. On
 devices without the Rust binary, use the compact build. Ensure the Android
@@ -42,7 +48,7 @@ APK alignment requirements independently of the ELF checks. Test AI turns,
 pause/resume, screen exit during search, and saved-session restoration on a
 physical ARM64 device, including a device with 16 KiB pages if available.
 The GitHub workflow validates desktop JVM JNI with and without the opening
-book, missing-library fallback and SWB packaging, not an installed Android APK. The previously published APK remains unchanged.
+book, missing-library behavior and SWB packaging, not an installed Android APK. The previously published APK remains unchanged.
 
 The exact Rust engine source is pinned to
 [e8e1e20](https://github.com/Rentsu/RenzyConnectFourEngine/tree/e8e1e206fa33e73048888198b27c740a435e3cfa).

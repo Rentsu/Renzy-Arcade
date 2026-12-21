@@ -1,14 +1,15 @@
 package com.renzy.arcade;
 
 import java.util.ArrayList;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import com.renzy.connectfour.RenzyConnectFourEngine;
+import java.util.Locale;
 
 /** A match-scoped cache. Replay is immediate; engine work is isolated. */
 final class ConnectReview {
     private final ArrayList<BoardGame> positions = new ArrayList<BoardGame>();
     private final ArrayList<Integer> moves = new ArrayList<Integer>();
-    private final ArrayList<PonsSolver.Analysis> results = new ArrayList<PonsSolver.Analysis>();
+    private final ArrayList<RenzyConnectFourEngine.AnalysisResult> results = new ArrayList<RenzyConnectFourEngine.AnalysisResult>();
+    private final ArrayList<Boolean> finished = new ArrayList<Boolean>();
     private final java.util.concurrent.ThreadPoolExecutor worker = createWorker();
     private static java.util.concurrent.ThreadPoolExecutor createWorker() {
         java.util.concurrent.ThreadPoolExecutor executor = new java.util.concurrent.ThreadPoolExecutor(
@@ -34,14 +35,32 @@ final class ConnectReview {
         BoardGame after = before.copy();
         if (!after.play(column)) throw new IllegalArgumentException("Invalid replay move");
         final int index = moves.size();
+        final int[] history = new int[index];
+        for (int i = 0; i < index; i++) history[i] = moves.get(i);
         moves.add(column);
         positions.add(after);
         results.add(null);
+        finished.add(false);
         worker.submit(new Runnable() {
             public void run() {
-                PonsSolver.Analysis value = PonsSolver.analyze(before);
+                RenzyConnectFourEngine.AnalysisResult value = null;
+                if (!Thread.currentThread().isInterrupted() && NativeConnectPlayer.available()) {
+                    try (RenzyConnectFourEngine engine = new RenzyConnectFourEngine(16384)) {
+                        RenzyConnectFourEngine.AnalysisResult result = engine.analyze(
+                                history, 6, 50_000, 150, 0, 7);
+                        if (result != null && result.completedDepth > 0
+                                && result.getLineCount() > 0 && result.assessMove(column) != null) {
+                            value = result;
+                        }
+                    } catch (LinkageError | RuntimeException unavailable) {
+                        // Replay remains usable without native analysis.
+                    }
+                }
                 synchronized (ConnectReview.this) {
-                    if (!closed) results.set(index, value);
+                    if (!closed) {
+                        results.set(index, value);
+                        finished.set(index, true);
+                    }
                 }
             }
         });
@@ -55,25 +74,26 @@ final class ConnectReview {
     synchronized BoardGame position(int ply) {
         return positions.get(ply).copy();
     }
-    synchronized PonsSolver.Analysis analysis(int index) {
+    synchronized RenzyConnectFourEngine.AnalysisResult analysis(int index) {
         return results.get(index);
+    }
+    synchronized boolean finished(int index) {
+        return finished.get(index);
     }
     synchronized int ready() {
         int count = 0;
-        for (PonsSolver.Analysis a : results) if (a != null) count++;
+        for (RenzyConnectFourEngine.AnalysisResult a : results) if (a != null) count++;
         return count;
     }
     synchronized void close() {
         closed = true;
         worker.shutdownNow();
     }
-    static String label(PonsSolver.Analysis a, int column) {
-        if (a == null) return "Pending";
-        int best = a.scores[a.best], actual = a.scores[column];
-        if (actual == best) return "Best";
-        if (best >= 1000 && actual < 1000) return "Missed win";
-        if (best > -1000 && actual <= -1000) return "Blunder";
-        int loss = best - actual;
-        return loss >= 60 ? "Mistake" : loss >= 24 ? "Inaccuracy" : "Good";
+    static String label(RenzyConnectFourEngine.AnalysisResult result, int column) {
+        if (result == null) return "Pending";
+        RenzyConnectFourEngine.AnalysisLine line = result.assessMove(column);
+        if (line == null) return "Unavailable";
+        String name = line.quality.name().toLowerCase(Locale.ROOT);
+        return name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
     }
 }

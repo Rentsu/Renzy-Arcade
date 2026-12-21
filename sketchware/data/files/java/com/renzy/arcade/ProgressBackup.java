@@ -23,7 +23,7 @@ final class ProgressBackup {
         keys('S', false, "game_history_v1 "+DailyChallenges.KEY);
         for (String game : new String[]{"tictactoe", "connect4"}) {
             for (String suffix : new String[]{"finished", "wins", "draws", "losses"}) keys('L', false, game+"_"+suffix);
-            for (int i=0;i<4;i++) slot(game,i);
+            for (int i=0;i<(game.equals("connect4") ? 6 : 4);i++) slot(game,i);
         }
         for (int i=0;i<3;i++) {
             keys('L', false,"mine_best_"+i+" sudoku_best_"+i);

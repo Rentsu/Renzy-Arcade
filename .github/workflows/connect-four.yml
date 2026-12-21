@@ -33,8 +33,8 @@ jobs:
         run: |
           j=sketchware/data/files/java/com/renzy
           mkdir -p "$RUNNER_TEMP/connect-test" "$RUNNER_TEMP/empty-native"
-          javac --release 8 -d "$RUNNER_TEMP/connect-test" "$j/connectfour/RenzyConnectFourEngine.java" "$j/arcade/BoardGame.java" "$j/arcade/PonsSolver.java" "$j/arcade/NativeConnectPlayer.java" tests/NativeConnectRegression.java
-          java -Djava.library.path="$RUNNER_TEMP/empty-native" -cp "$RUNNER_TEMP/connect-test" com.renzy.arcade.NativeConnectRegression fallback
+          javac --release 8 -d "$RUNNER_TEMP/connect-test" "$j/connectfour/RenzyConnectFourEngine.java" "$j/arcade/BoardGame.java" "$j/arcade/ConnectReview.java" "$j/arcade/NativeConnectPlayer.java" tests/NativeConnectRegression.java
+          java -Djava.library.path="$RUNNER_TEMP/empty-native" -cp "$RUNNER_TEMP/connect-test" com.renzy.arcade.NativeConnectRegression unavailable
       - name: Build host engine and test real JNI
         run: |
           rustup toolchain install stable --profile minimal
@@ -69,6 +69,7 @@ jobs:
           lib = Path("engine/target/aarch64-linux-android/release/librenzy_connect_four.so")
           with ZipFile("build-output/RenzyArcade_connect4_arm64.swb") as z:
               assert z.testzip() is None
+              assert not any(n.endswith('/PonsSolver.java') for n in z.namelist())
               entries = [n for n in z.namelist() if n.startswith("data/files/native_libs/")]
               assert entries == ["data/files/native_libs/arm64-v8a/librenzy_connect_four.so"]
               assert z.read(entries[0]) == lib.read_bytes()

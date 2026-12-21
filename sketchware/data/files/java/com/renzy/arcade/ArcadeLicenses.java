@@ -18,7 +18,7 @@ final class ArcadeLicenses {
         "Font Awesome Free icons - CC BY 4.0",
         "Kenney assets - CC0",
         "OpenGameArt 2048 assets - CC0",
-        "Phosphor Icons - MIT", "Board game source adaptations - MIT", "Pascal Pons Connect4 - AGPLv3 or later",
+        "Phosphor Icons - MIT", "Board game source adaptations - MIT",
                 "Orbit SudokuSolver - MIT", "Ashley Allen Solitaire - MIT", "Satie / Mutopia piano excerpt - CC0"
     };
 
@@ -31,9 +31,7 @@ final class ArcadeLicenses {
             "kenney/space.txt", "kenney/ui54.txt", "kenney/adventure54.txt"},
         {"opengameart/NOTICE.txt"},
         {"phosphor/LICENSE.txt"}, {"boardgames/NOTICE.txt", "boardgames/tictactoe.txt", "boardgames/connect4.txt"},
-        {
-            "pons/NOTICE.txt", "pons/LICENSE.txt"
-        }, {"sudoku/NOTICE.txt", "sudoku/LICENSE.txt"}, {"solitaire/NOTICE.txt", "solitaire/LICENSE.txt"},
+        {"sudoku/NOTICE.txt", "sudoku/LICENSE.txt"}, {"solitaire/NOTICE.txt", "solitaire/LICENSE.txt"},
                 {"music/NOTICE.txt"}
     };
 
@@ -51,8 +49,6 @@ final class ArcadeLicenses {
             + "https://opengameart.org/content/2048-2d-game-design",
         "Phosphor Icons (c) 2023, MIT. https://github.com/phosphor-icons/core",
         "Board game source adaptations: ak811 and Danuka Rangith kavinda (MIT).",
-        "Pascal Pons, Connect4 Game Solver, AGPLv3 or later. Java adaptation.\n"
-            + "https://github.com/PascalPons/connect4",
         "Orbit SudokuSolver (c) 2026, MIT. Java 8 adaptation. https://github.com/orbit-software-java/SudokuSolver",
         "Ashley Allen (c) 2017, MIT. Klondike rule adaptation. https://github.com/atjallen/solitaire",
         "Erik Satie, Gymnopédie No. 1. Public-domain composition; Mutopia CC0 score. Synthesized excerpt. https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37"

@@ -8,17 +8,19 @@ v1.0-alpha.1 preserves all component notices and license files in the existing S
 `data/files/assets/licenses/THIRD_PARTY_NOTICES.txt` and its subdirectories.
 Those files are the starting point for reviewing redistribution.
 
-They identify Stockfish 17.1 (GPLv3+), Pascal Pons' modified Connect4 solver
+The alpha.1 notices identify Stockfish 17.1 (GPLv3+), Pascal Pons' modified Connect4 solver
 (AGPLv3+), JBox2D (Simplified BSD), Chessnut (Apache-2.0), Font Awesome assets
 (CC BY 4.0), Kenney/OpenGameArt art (CC0), Phosphor (MIT), Orbit SudokuSolver
 (MIT), solitaire adaptation (MIT) and synthesized public-domain composition.
 Refer to the inherited notices for actual attributions and upstream links.
-No new third-party dependencies were added.
+Current source removes the modified Pons solver; previous releases retain
+all applicable notices and obligations. Confirm redistribution terms for the
+pinned Renzy Connect Four Engine before publishing a combined release.
 
 Before any public APK/SWB release, verify the inherited notices against each
 actual component, the exact Stockfish corresponding source and build inputs
 (the existing Stockfish notice references Stockfish_17.1_source.zip), the
-modified Pons source and the combined-work source completeness, and all other
+modified Pons source for older releases and the combined-work source completeness, and all other
 app/asset rights. Confirm any required source delivery and build instructions.
 The release source package is accompanied by Stockfish_17.1_source.zip.
 The archive includes the Makefile, license, source and both NNUE weight files.
@@ -29,5 +31,4 @@ Do not treat this checklist as legal clearance.
 The owner approved AGPL-3.0-or-later for Renzy Arcade's original application
 code. This does not grant a new license for the logo or brand assets.
 The owner supplied the selected logo image; the permitted distribution terms
-of its generated artwork remain to be confirmed by the owner. The existing
-third-party notices have not been replaced or silently relabeled.
+of its generated artwork remain to be confirmed by the owner. The existing third-party notices for retained components remain unchanged.

@@ -1,5 +1,6 @@
 package com.renzy.arcade;
 
+import com.renzy.connectfour.RenzyConnectFourEngine;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.DialogInterface;
@@ -230,7 +231,7 @@ final class ConnectReviewDialog {
     private void render() {
         progress.setText("Move " + ply + " / " + review.size() + "     •     Analyzed " + review.ready() + " / "
                 + review.size());
-        PonsSolver.Analysis result = ply == 0 ? null : review.analysis(ply-1);
+        RenzyConnectFourEngine.AnalysisResult result = ply == 0 ? null : review.analysis(ply-1);
         toggle.setEnabled(result != null);
         toggle.setAlpha(result != null ? 1f : .45f);
         if (ply == 0) {
@@ -241,10 +242,10 @@ final class ConnectReviewDialog {
         else {
             int col = review.column(ply-1);
             String side = ply % 2 == 1 ? "Red" : "Yellow";
-            info.setText(side + " · Column " + (col+1) + " · " + ConnectReview.label(result,col));
-            details.setText(result == null ? "Analysis pending…\nReplay is already available." :
-                "Played " + (col+1) + "   /   Best " + (result.best+1) + "   /   Depth " + result.depth + "\n" +
-                "Estimated score: " + result.scores[col] + " vs " + result.scores[result.best] + "\n" + (preview == 2
+            info.setText(side + " · Column " + (col+1) + " · " + (result == null && review.finished(ply-1) ? "Unavailable" : ConnectReview.label(result,col)));
+            details.setText(result == null ? (review.finished(ply-1) ? "Rust analysis unavailable.\nReplay is already available." : "Analysis pending…\nReplay is already available.") :
+                "Played " + (col+1) + "   /   Best " + (result.getLine(0).column+1) + "   /   Depth " + result.completedDepth + "\n" +
+                "Estimated score: " + result.assessMove(col).score + " vs " + result.getLine(0).score + "\n" + (preview == 2
                         ? "Showing suggested move" : preview == 1 ? "Showing position before move"
                         : "Showing actual move"));
         }
@@ -254,8 +255,8 @@ final class ConnectReviewDialog {
     private BoardGame shown() {
         BoardGame b = review.position(ply > 0 && preview != 0 ? ply-1 : ply);
         if (ply > 0 && preview == 2) {
-            PonsSolver.Analysis result = review.analysis(ply-1);
-            if (result != null) b.play(result.best);
+            RenzyConnectFourEngine.AnalysisResult result = review.analysis(ply-1);
+            if (result != null) b.play(result.getLine(0).column);
         }
         return b;
     }
@@ -307,13 +308,13 @@ final class ConnectReviewDialog {
             boolean prev = false;
             p.setStrokeWidth(dp(2));
             for (int i = 0; i<n; i++) {
-                PonsSolver.Analysis r = review.analysis(i);
+                RenzyConnectFourEngine.AnalysisResult r = review.analysis(i);
                 if (r == null) {
                     prev = false;
                     continue;
                 }
-                int score=r.scores[review.column(i)]*(i%2==0?1:-1);
-                float x=w*(i+1)/n, y=mid-(float)Math.tanh(score/100.0)*(mid-dp(3));
+                int score=r.assessMove(review.column(i)).score*(i%2==0?1:-1);
+                float x=w*(i+1)/n, y=mid-(float)Math.tanh(score/256.0)*(mid-dp(3));
                 p.setColor(lime);
                 if (prev)c.drawLine(lastX, lastY, x, y, p);
                 c.drawCircle(x, y, dp(2), p);

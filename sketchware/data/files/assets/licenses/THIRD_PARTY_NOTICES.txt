@@ -15,8 +15,6 @@ No license is declared for Renzy Arcade's own code by this notice.
 
 Board games: see boardgames/NOTICE.txt, tictactoe.txt and connect4.txt.
 
-Pascal Pons Connect4 solver: AGPLv3 or later, modified Java port. See pons/NOTICE.txt and pons/LICENSE.txt.
-
 Minesweeper: Kenney UI Pack CC0 checkmark marker; existing Phosphor navigation icons. Original game logic and cover.
 
 Sudoku: Orbit SudokuSolver (MIT), Java 8 adaptation; Kenney UI Pack CC0 erase icon; reused Phosphor navigation. Original cover composition. See sudoku/LICENSE.txt.

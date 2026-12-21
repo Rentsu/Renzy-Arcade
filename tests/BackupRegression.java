@@ -63,6 +63,11 @@ public class BackupRegression {
             slot(m, "tictactoe_"+i, new SessionSnapshot(new BoardGame(false), 0));
             slot(m, "connect4_"+i, new SessionSnapshot(new BoardGame(true), 0));
         }
+        for (int i = 4; i <= 5; i++) {
+            BoardGame game = new BoardGame(true);
+            game.play(3);
+            slot(m, "connect4_"+i, new SessionSnapshot(game, 0, 3));
+        }
         for(int i=0;i<3;i++){
             slot(m,"mine_"+i,new SessionSnapshot(new MinesweeperGame(i,new Random(10+i)),0,0));
             slot(m,"sudoku_"+i,new SessionSnapshot(new SudokuGame(i,new Random(10+i)),0,-1,0));
@@ -125,7 +130,7 @@ public class BackupRegression {
         reject(()->PortableBackup.prepare(noValid, 1, null), "nothing valid after filtering");
         Map<String, Object> all = new TreeMap<>(progress);
         mainSlots(all);
-        // Real game-state codecs for 28 non-Geometry slots (JBox2D is unavailable here).
+        // Real game-state codecs for 30 non-Geometry slots (JBox2D is unavailable here).
         for(Map.Entry<String,Object> e:all.entrySet())if(e.getKey().startsWith("session_v1_")){
             Map<String, Object> one = Collections.singletonMap(e.getKey(), e.getValue());
             PortableBackup.Export x = PortableBackup.prepare(one, 123, null);
@@ -136,7 +141,7 @@ public class BackupRegression {
         PortableBackup.Export full = PortableBackup.prepare(all, 123, key);
         check(full.omitted.isEmpty(), "full omissions: "+full.omitted);
         PortableBackup.Result r = PortableBackup.decode(full.bytes, null, null);
-        check(r.restoredSlots == 28, "slot count "+r.restoredSlots);
+        check(r.restoredSlots == 30, "slot count "+r.restoredSlots);
         for (String k:all.keySet())check(r.values.containsKey(k), "missing "+k);
         char[] pass="testing-only-password".toCharArray();
         byte[] rab2 = encrypted(progress, pass);
@@ -174,6 +179,6 @@ public class BackupRegression {
         PortableBackup.Export fallback = PortableBackup.prepare(progress, 123, invalidKey);
         check(PortableBackup.decode(fallback.bytes, null, null).values.equals(progress), "key fallback");
         System.out.println("PASS "+checks
-                +" assertions; 28 non-Geometry save slots round-tripped; JBox2D stub compile only.");
+                +" assertions; 30 non-Geometry save slots round-tripped; JBox2D stub compile only.");
     }
 }

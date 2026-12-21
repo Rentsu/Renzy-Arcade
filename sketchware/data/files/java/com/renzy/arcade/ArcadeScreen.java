@@ -1200,16 +1200,27 @@ public final class ArcadeScreen {
     }
     private void boardLobby(final boolean connect) {
         LinearLayout content = lobby(connect ? "Connect 4" : "Tic Tac Toe");
-        String[] labels = {"Local multiplayer", "Easy AI", "Normal AI", "Hard AI"};
-        String[] descriptions = {"Two players on this device",
-                connect ? "Pascal Pons - short search" : "Casual opponent",
-            connect ? "Pascal Pons - tactical search" : "Tactical opponent",
-            connect ? "Pascal Pons - deep search (time limited)" : "Full game-tree minimax"};
+        final boolean rustAvailable = !connect || NativeConnectPlayer.available();
+        String[] labels = connect
+                ? new String[]{"Local multiplayer", "Easy AI", "Normal AI", "Hard AI", "Expert AI", "Impossible AI"}
+                : new String[]{"Local multiplayer", "Easy AI", "Normal AI", "Hard AI"};
+        String[] descriptions = connect
+                ? new String[]{"Two players on this device", "Renzy Rust - short search",
+                    "Renzy Rust - opening book and tactical search", "Renzy Rust - deep search",
+                    "Renzy Rust - extended search", "Renzy Rust - maximum budget and exact proof attempt"}
+                : new String[]{"Two players on this device", "Casual opponent",
+                    "Tactical opponent", "Full game-tree minimax"};
         for (int i = 0; i < labels.length; i++) {
             final int difficulty = i;
-            sessionCard(content, labels[i], descriptions[i], ArcadeSessions.key(connect?"connect4":"tictactoe",
-                    difficulty), new View.OnClickListener() {
+            sessionCard(content, labels[i], i > 0 && !rustAvailable
+                    ? "Requires the ARM64 Rust engine" : descriptions[i],
+                    ArcadeSessions.key(connect?"connect4":"tictactoe", difficulty), new View.OnClickListener() {
                 public void onClick(View v) {
+                    if (difficulty > 0 && !rustAvailable) {
+                        ArcadeDialogs.info(activity, "Engine unavailable",
+                                "Import the ARM64 Renzy Arcade build to play Connect Four against AI.");
+                        return;
+                    }
                     resetRoot();
                     new BoardGameScreen(activity, root, prefs, profile, connect, difficulty,
                         new Runnable() {

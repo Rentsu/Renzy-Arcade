@@ -33,7 +33,7 @@ final class BoardGameScreen {
     private final View page;
     private final Board board;
     private final TextView status, score, mode;
-    private boolean paused, closed, resultShown;
+    private boolean paused, closed, resultShown, aiUnavailable;
     private int generation;
     private final java.util.ArrayList<Integer> history = new java.util.ArrayList<Integer>();
     private String slot() {
@@ -100,7 +100,7 @@ final class BoardGameScreen {
         ArcadeStyle.headerIcon(mode, GameHeaderIcon.SETTINGS, "Settings");
         mode.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
-                String[] levels = {"Local 2 player", "Easy AI", "Normal AI", "Hard AI"};
+                String[] levels = {"Local 2 player", "Easy AI", "Normal AI", "Hard AI", "Expert AI", "Impossible AI"};
                 ArcadeDialogs.info(BoardGameScreen.this.a, "Settings",
                         levels[difficulty] + (connectPlayer != null ? " / " + connectPlayer.backendLabel() : "")
                     + "\n\nWins: " + prefs.getLong(key + "_wins", 0) + " · Draws: " + prefs.getLong(key + "_draws", 0)
@@ -137,6 +137,7 @@ final class BoardGameScreen {
         g = new BoardGame(connect);
         history.clear();
         resultShown = false;
+        aiUnavailable = false;
         paused = false;
         profile.gamesStarted = ArcadeProfile.add(profile.gamesStarted, 1);
         SharedPreferences.Editor e = prefs.edit().putLong("started", profile.gamesStarted);
@@ -146,12 +147,11 @@ final class BoardGameScreen {
     }
     private void refresh() {
         if (g == null) return;
-        String[] levels = {"LOCAL 2 PLAYER", "EASY AI", "NORMAL AI", "HARD AI"};
         score.setText("W " + prefs.getLong(key + "_wins", 0) + "    D " + prefs.getLong(key + "_draws", 0)
             + "    L " + prefs.getLong(key + "_losses", 0));
         int out = g.outcome();
         String who = difficulty > 0 ? (g.turn == 1 ? "Your turn" : "AI thinking") : "Player " + g.turn + "'s turn";
-        status.setText(paused ? "Paused" : out == 3 ? "Draw" : out > 0 ? (difficulty == 0 ? "Player " + out + " wins"
+        status.setText(paused ? "Paused" : aiUnavailable ? "Rust engine unavailable" : out == 3 ? "Draw" : out > 0 ? (difficulty == 0 ? "Player " + out + " wins"
                 : out == 1 ? "Victory" : "Defeat") : who);
         status.setTextColor(g.turn == 1 ? ArcadeStyle.ACCENT : ArcadeStyle.WARNING);
         board.invalidate();
@@ -162,7 +162,7 @@ final class BoardGameScreen {
         task = null;
     }
     private void queueAI() {
-        if (!attached() || !board.hasWindowFocus() || paused || difficulty == 0 || g.turn != 2 || g.outcome() != 0
+        if (!attached() || !board.hasWindowFocus() || paused || aiUnavailable || difficulty == 0 || g.turn != 2 || g.outcome() != 0
                 || task != null) return;
         final BoardGame snapshot = g.copy();
         final int[] moveHistory = new int[history.size()];
@@ -176,7 +176,14 @@ final class BoardGameScreen {
                     public void run() {
                         if (token != generation || !attached()) return;
                         task = null;
-                        if (!paused && board.hasWindowFocus() && g.turn == 2 && action >= 0) move(action);
+                        if (!paused && g.turn == 2 && action < 0 && connect) {
+                            aiUnavailable = true;
+                            refresh();
+                            ArcadeDialogs.info(a, "Engine unavailable",
+                                    "Your game is saved. Return to the lobby and check the ARM64 engine.");
+                        } else if (!paused && board.hasWindowFocus() && g.turn == 2 && action >= 0) {
+                            move(action);
+                        }
                     }
                 });
             }
@@ -266,7 +273,7 @@ final class BoardGameScreen {
             e.putLong("xp", profile.xp);
         }
         ArcadeHistory.record(prefs, e, profile, key, GameHistory.competitive(out, difficulty > 0),
-            new String[]{"Local", "Easy AI", "Normal AI", "Hard AI"}[difficulty],
+            new String[]{"Local", "Easy AI", "Normal AI", "Hard AI", "Expert AI", "Impossible AI"}[difficulty],
             out == 3 ? "Draw" : difficulty > 0 ? (out == 1 ? "Victory" : "Defeat") : "Player "+out+" wins",
                     g.moves+" moves");
         e.apply();

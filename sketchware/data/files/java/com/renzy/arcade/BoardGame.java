@@ -82,7 +82,7 @@ final class BoardGame implements java.io.Serializable {
     }
     int choose(int difficulty, Random random) {
         if (outcome() != 0) return -1;
-        if (connect) return PonsSolver.choose(this, difficulty, random);
+        if (connect) return -1; // Connect Four AI requires the native engine.
         List<Integer> list = actions();
         if (difficulty == 1 && random.nextInt(3) != 0) return list.get(random.nextInt(list.size()));
         int depth = difficulty == 1 ? 2 : difficulty == 2 ? 4 : 9;
