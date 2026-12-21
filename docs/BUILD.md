@@ -12,6 +12,39 @@ Import `RenzyArcade_v1.0-alpha.1_compact.swb` into Sketchware Pro. Build and sig
 APK. This native-free variant contains all ten games, including Chess with
 local multiplayer and Classic AI. It avoids an ARM64-only native dependency.
 
+## Optional Rust Connect Four (ARM64 only)
+
+Use the ARM64 artifact from [Renzy Connect Four Engine Build 011](https://github.com/Rentsu/RenzyConnectFourEngine/actions/runs/50706979063).
+Extract `librenzy_connect_four.so` and package it with the canonical source:
+
+```bash
+python3 tools/repack_swb.py RenzyArcade_connect4_arm64.swb \
+  --connect-four /path/to/librenzy_connect_four.so
+```
+
+The packer validates ARM64 ELF headers and 16 KiB LOAD alignment. The source
+already contains the matching Java JNI wrapper. Connect Four AI loads the Rust
+engine on its background worker; if unavailable or incompatible, the existing
+Java Pons solver runs instead. Local multiplayer, saved games, and Pons
+post-game analysis are unchanged. The Rust engine uses the same three UI
+levels with bounded search: depth 2/8/10, node limits 128/60,000/1,500,000,
+and time limits 100/350/1,800 ms. Easy native moves are deterministic rather
+than randomized. Hard enables exact proofs with up to 14 empty cells.
+
+This optional build can be combined with `--stockfish arm64-v8a=...`. On
+devices without the Rust binary, use the compact build. Ensure the Android
+APK includes the ARM64 library, preserves JNI names if minified, and satisfies
+APK alignment requirements independently of the ELF checks. Test AI turns,
+pause/resume, screen exit during search, and saved-session restoration on a
+physical ARM64 device, including a device with 16 KiB pages if available.
+The GitHub workflow validates desktop JVM JNI and SWB packaging, not an
+installed Android APK. The previously published APK remains unchanged.
+
+The exact Rust engine source is pinned to
+[5e9d16e](https://github.com/Rentsu/RenzyConnectFourEngine/tree/5e9d16e8707432496b566e1eadf123957aa361cb).
+Confirm its redistribution terms and include applicable source and notices
+before publishing a new combined release.
+
 ## Optional Stockfish build
 
 The previous full build bundled Stockfish 17.1 for `arm64-v8a` only. Other

@@ -1,0 +1,78 @@
+package com.renzy.arcade;
+
+import com.renzy.connectfour.RenzyConnectFourEngine;
+import java.util.Arrays;
+import java.util.Random;
+
+/**
+ * Optional Rust engine for AI turns. Access choose() and close() only on the
+ * screen's single worker. The backend label is safe to read on the UI thread.
+ */
+final class NativeConnectPlayer {
+    private static final int[] DEPTH = {0, 2, 8, 10};
+    private static final long[] NODES = {0, 128, 60_000, 1_500_000};
+    private static final long[] TIME_MS = {0, 100, 350, 1800};
+
+    private RenzyConnectFourEngine engine;
+    private boolean unavailable;
+    private boolean closed;
+    private volatile String backend = "Automatic (Rust / Java fallback)";
+
+    String backendLabel() {
+        return backend;
+    }
+
+    int choose(BoardGame snapshot, int[] history, int difficulty, Random random) {
+        if (closed || Thread.currentThread().isInterrupted()) return -1;
+        if (!snapshot.connect || snapshot.outcome() != 0 || difficulty < 1 || difficulty > 3) {
+            return -1;
+        }
+        if (!unavailable && matches(snapshot, history)) {
+            try {
+                if (engine == null) engine = new RenzyConnectFourEngine();
+                RenzyConnectFourEngine.SearchResult result = engine.search(
+                        history, DEPTH[difficulty], NODES[difficulty],
+                        TIME_MS[difficulty], difficulty == 3 ? 14 : 0);
+                if (Thread.currentThread().isInterrupted()) return -1;
+                if (result != null && snapshot.spot(result.column) >= 0) {
+                    backend = "Renzy Rust";
+                    return result.column;
+                }
+            } catch (LinkageError | RuntimeException failure) {
+                // Missing library, incompatible JNI, or failed native session.
+                unavailable = true;
+                releaseNative();
+            }
+        }
+
+        if (Thread.currentThread().isInterrupted()) return -1;
+        backend = "Pons (Java fallback)";
+        return snapshot.choose(difficulty, random);
+    }
+
+    private static boolean matches(BoardGame snapshot, int[] history) {
+        if (history == null || history.length != snapshot.moves) return false;
+        BoardGame replay = new BoardGame(true);
+        for (int action : history) {
+            if (!replay.play(action)) return false;
+        }
+        return replay.turn == snapshot.turn && Arrays.equals(replay.cells, snapshot.cells);
+    }
+
+    private void releaseNative() {
+        if (engine != null) {
+            try {
+                engine.close();
+            } catch (LinkageError | RuntimeException ignored) {
+                // An incompatible native library cannot be used again.
+            } finally {
+                engine = null;
+            }
+        }
+    }
+
+    void close() {
+        closed = true;
+        releaseNative();
+    }
+}

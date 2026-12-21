@@ -1,0 +1,74 @@
+name: Connect Four integration
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Rentsu/RenzyConnectFourEngine
+          ref: 5e9d16e8707432496b566e1eadf123957aa361cb
+          path: engine
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check wrapper matches pinned engine
+        run: cmp engine/android/java/com/renzy/connectfour/RenzyConnectFourEngine.java sketchware/data/files/java/com/renzy/connectfour/RenzyConnectFourEngine.java
+      - name: Existing arcade JVM and packaging regressions
+        run: |
+          bash tests/run_non_geometry_jvm.sh sketchware
+          python3 tests/test_release_packaging.py
+      - name: Compile native adapter and tests
+        run: |
+          j=sketchware/data/files/java/com/renzy
+          mkdir -p "$RUNNER_TEMP/connect-test" "$RUNNER_TEMP/empty-native"
+          javac --release 8 -d "$RUNNER_TEMP/connect-test" "$j/connectfour/RenzyConnectFourEngine.java" "$j/arcade/BoardGame.java" "$j/arcade/PonsSolver.java" "$j/arcade/NativeConnectPlayer.java" tests/NativeConnectRegression.java
+          java -Djava.library.path="$RUNNER_TEMP/empty-native" -cp "$RUNNER_TEMP/connect-test" com.renzy.arcade.NativeConnectRegression fallback
+      - name: Build host engine and test real JNI
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable build --release --lib --manifest-path engine/Cargo.toml
+          java -Xcheck:jni -Djava.library.path="$PWD/engine/target/release" -cp "$RUNNER_TEMP/connect-test" com.renzy.arcade.NativeConnectRegression native
+      - name: Build Android ARM64 engine
+        shell: bash
+        run: |
+          rustup target add --toolchain stable aarch64-linux-android
+          archive="$RUNNER_TEMP/android-ndk.zip"
+          curl --fail --location --retry 3 --output "$archive" https://dl.google.com/android/repository/android-ndk-r30-linux.zip
+          echo "5107f898313790e449e87eee2183d9a20602dee9  $archive" | sha1sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP"
+          bin="$RUNNER_TEMP/android-ndk-r30/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$bin/aarch64-linux-android23-clang"
+          export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384"
+          cargo +stable build --release --lib --target aarch64-linux-android --manifest-path engine/Cargo.toml
+          lib=engine/target/aarch64-linux-android/release/librenzy_connect_four.so
+          "$bin/llvm-strip" --strip-unneeded "$lib"
+          python3 engine/android/check_elf.py "$lib"
+          mkdir -p build-output
+          python3 tools/repack_swb.py build-output/RenzyArcade_connect4_arm64.swb --connect-four "$lib"
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          lib = Path("engine/target/aarch64-linux-android/release/librenzy_connect_four.so")
+          with ZipFile("build-output/RenzyArcade_connect4_arm64.swb") as z:
+              assert z.testzip() is None
+              entries = [n for n in z.namelist() if n.startswith("data/files/native_libs/")]
+              assert entries == ["data/files/native_libs/arm64-v8a/librenzy_connect_four.so"]
+              assert z.read(entries[0]) == lib.read_bytes()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RenzyArcade-connect4-arm64-test
+          path: build-output/RenzyArcade_connect4_arm64.swb
+          if-no-files-found: error

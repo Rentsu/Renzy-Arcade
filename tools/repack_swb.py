@@ -25,11 +25,37 @@ def engine_entry(spec):
         raise ValueError(f"Engine ELF type or architecture does not match {abi}: {path}")
     return f"data/files/native_libs/{abi}/libstockfish.so", path
 
+def connect_four_entry(filename):
+    path = Path(filename)
+    data = path.read_bytes()
+    if len(data) < 64 or data[:7] != b"\x7fELF\x02\x01\x01":
+        raise ValueError("Connect Four requires an ELF64 little-endian ARM64 library.")
+    header = struct.unpack_from("<16sHHIQQQIHHHHHH", data)
+    if header[1:3] != (3, 183):
+        raise ValueError("Connect Four requires an AArch64 shared library.")
+    phoff, phentsize, phnum = header[5], header[9], header[10]
+    if phentsize != 56 or phoff + phentsize * phnum > len(data):
+        raise ValueError("Invalid Connect Four program headers.")
+    loads = 0
+    for index in range(phnum):
+        kind, _, offset, address, _, _, _, alignment = struct.unpack_from(
+            "<IIQQQQQQ", data, phoff + index * phentsize)
+        if kind == 1:
+            loads += 1
+            if (alignment < 16384 or alignment & (alignment - 1)
+                    or offset % 16384 != address % 16384):
+                raise ValueError("Connect Four LOAD segments must have 16 KiB alignment.")
+    if loads == 0:
+        raise ValueError("Connect Four library has no LOAD segments.")
+    return "data/files/native_libs/arm64-v8a/librenzy_connect_four.so", path
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", nargs="?", type=Path)
     parser.add_argument("--stockfish", action="append", default=[], metavar="ABI=PATH",
                         help="Optional locally built Stockfish executable; repeat per ABI")
+    parser.add_argument("--connect-four", type=Path, metavar="ARM64_SO",
+                        help="Optional Renzy Connect Four ARM64 shared library")
     args = parser.parse_args()
     target = args.output or root / "RenzyArcade_v1.0-alpha.1_compact.swb"
     if target.exists():
@@ -46,6 +72,9 @@ def main():
             name, path = engine_entry(spec)
             if name in files:
                 raise ValueError("Duplicate engine ABI: " + name)
+            files[name] = path
+        if args.connect_four:
+            name, path = connect_four_entry(args.connect_four)
             files[name] = path
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

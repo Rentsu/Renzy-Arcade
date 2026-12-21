@@ -86,6 +86,23 @@ class ReleasePackaging(unittest.TestCase):
             with self.assertRaises(ValueError):
                 repack.engine_entry(f"arm64-v8a={path}")
 
+    def test_connect_four_abi_and_alignment(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "librenzy_connect_four.so"
+            header = struct.pack("<16sHHIQQQIHHHHHH",
+                                 b"\x7fELF\x02\x01\x01", 3, 183, 1, 0, 64,
+                                 0, 0, 64, 56, 1, 0, 0, 0)
+            load = struct.pack("<IIQQQQQQ", 1, 5, 0, 0, 0, 120, 120, 16384)
+            path.write_bytes(header + load)
+            entry, _ = repack.connect_four_entry(path)
+            self.assertEqual(entry, "data/files/native_libs/arm64-v8a/librenzy_connect_four.so")
+            path.write_bytes(header + load[:-8] + struct.pack("<Q", 4096))
+            with self.assertRaises(ValueError):
+                repack.connect_four_entry(path)
+            path.write_bytes(header[:18] + struct.pack("<H", 62) + header[20:] + load)
+            with self.assertRaises(ValueError):
+                repack.connect_four_entry(path)
+
     def test_engine_absent_ui(self):
         dialogs = (JAVA / "ArcadeDialogs.java").read_text()
         panel = dialogs.split("static void eloPanel", 1)[1]

@@ -26,6 +26,8 @@ final class BoardGameScreen {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Random random = new Random();
     private Future<?> task;
+    private final NativeConnectPlayer connectPlayer;
+    private boolean workerClosed;
     private BoardGame g;
     private ConnectReview review;
     private final View page;
@@ -68,6 +70,7 @@ final class BoardGameScreen {
         this.profile = profile;
         this.connect = connect;
         this.difficulty = difficulty;
+        connectPlayer = connect && difficulty > 0 ? new NativeConnectPlayer() : null;
         this.lobby = lobby;
         this.home = home;
         key = connect ? "connect4" : "tictactoe";
@@ -99,7 +102,7 @@ final class BoardGameScreen {
             public void onClick(View view) {
                 String[] levels = {"Local 2 player", "Easy AI", "Normal AI", "Hard AI"};
                 ArcadeDialogs.info(BoardGameScreen.this.a, "Settings",
-                        levels[difficulty] + (connect && difficulty > 0 ? " / Pons" : "")
+                        levels[difficulty] + (connectPlayer != null ? " / " + connectPlayer.backendLabel() : "")
                     + "\n\nWins: " + prefs.getLong(key + "_wins", 0) + " · Draws: " + prefs.getLong(key + "_draws", 0)
                     + " · Losses: " + prefs.getLong(key + "_losses", 0) + "\n\nHow to play\n"
                     + (connect ? "Tap a column to drop a token. Connect four to win."
@@ -162,10 +165,13 @@ final class BoardGameScreen {
         if (!attached() || !board.hasWindowFocus() || paused || difficulty == 0 || g.turn != 2 || g.outcome() != 0
                 || task != null) return;
         final BoardGame snapshot = g.copy();
+        final int[] moveHistory = new int[history.size()];
+        for (int i = 0; i < moveHistory.length; i++) moveHistory[i] = history.get(i);
         final int token = generation;
         task = worker.submit(new Runnable() {
             public void run() {
-                final int action = snapshot.choose(difficulty, random);
+                final int action = connectPlayer == null ? snapshot.choose(difficulty, random)
+                        : connectPlayer.choose(snapshot, moveHistory, difficulty, random);
                 ui.post(new Runnable() {
                     public void run() {
                         if (token != generation || !attached()) return;
@@ -217,10 +223,24 @@ final class BoardGameScreen {
             }
         });
     }
+    private void shutdownWorker() {
+        if (workerClosed) return;
+        workerClosed = true;
+        cancelAI();
+        // Release JNI on the worker, after any interrupted native search returns.
+        // Never wait for the native session lock on the Android UI thread.
+        if (connectPlayer != null) {
+            worker.submit(new Runnable() {
+                public void run() {
+                    connectPlayer.close();
+                }
+            });
+        }
+        worker.shutdown();
+    }
     private void leave(Runnable target) {
         closed = true;
-        cancelAI();
-        worker.shutdownNow();
+        shutdownWorker();
         if (review != null) review.close();
         target.run();
     }
@@ -384,8 +404,7 @@ final class BoardGameScreen {
         @Override protected void onDetachedFromWindow() {
             super.onDetachedFromWindow();
             closed = true;
-            cancelAI();
-            worker.shutdownNow();
+            shutdownWorker();
             if (review != null) review.close();
         }
     }
