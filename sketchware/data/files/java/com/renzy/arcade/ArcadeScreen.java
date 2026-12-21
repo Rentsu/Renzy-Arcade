@@ -690,9 +690,9 @@ public final class ArcadeScreen {
         audio.addView(sound);
         hubUi.add(body, audio, 8);
         hubUi.section(body,"Games",null,null);
-        final String[] themes={"Classic","Pastel","Midnight","OpenGameArt","Illustrated"};
-        hubUi.rowCard(body, "2048 tile theme", themes[Math.max(0, Math.min(4, prefs.getInt("puzzle_tile_theme_054",
-                3)))], "Change", new View.OnClickListener() {
+        final String[] themes={"Classic","Pastel","Midnight","OpenGameArt","Illustrated","Follow board theme"};
+        hubUi.rowCard(body, "2048 tile theme", themes[Math.max(0, Math.min(5, prefs.getInt("puzzle_tile_theme_054",
+                5)))], "Change", new View.OnClickListener() {
             public void onClick(View v) {
             ArcadeDialogs.choices(activity, "Tile theme", "Choose your preferred tiles", themes,
                     new ArcadeDialogs.Pick() {
