@@ -40,7 +40,27 @@ final class GamePalette {
         return theme.light ? 0xff000000 : 0xffffffff;
     }
 
-    private static int mix(int from, int to, double amount) {
+    static int inkFor(int background) {
+        return contrast(0xff000000, background) >= contrast(0xffffffff, background)
+            ? 0xff000000 : 0xffffffff;
+    }
+
+    int chessSquare(int style, boolean light) {
+        if (style >= 0 && style < 3) {
+            return (light ? new int[]{0xffe7edf0, 0xffeeeed2, 0xfff2d9b5}
+                : new int[]{0xff7896ac, 0xff769656, 0xffa67857})[style];
+        }
+        return light ? mix(theme.panel, theme.text, theme.light ? .06 : .58)
+            : mix(theme.panel, theme.accent, theme.light ? .65 : .22);
+    }
+
+    int tileColor(int value) {
+        int level = Math.min(12, Math.max(1, Integer.numberOfTrailingZeros(value)));
+        return mix(theme.raised, level > 8 ? theme.secondary : theme.accent,
+            .15 + level * .065);
+    }
+
+    static int mix(int from, int to, double amount) {
         int result = 0xff000000;
         for (int shift = 0; shift <= 16; shift += 8) {
             int a = (from >> shift) & 255;

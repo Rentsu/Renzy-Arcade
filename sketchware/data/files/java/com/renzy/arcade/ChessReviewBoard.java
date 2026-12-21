@@ -33,8 +33,9 @@ final class ChessReviewBoard extends View {
 
     ChessReviewBoard(Context context, int theme, int pieceTheme) {
         super(context);
-        light = new int[] {0xffe7edf0, 0xffeeeed2, 0xfff2d9b5}[theme];
-        dark = new int[] {0xff7896ac, 0xff769656, 0xffa67857}[theme];
+        GamePalette palette = new GamePalette(ArcadeStyle.boardTheme());
+        light = palette.chessSquare(theme, true);
+        dark = palette.chessSquare(theme, false);
         for (int side : new int[] {-1, 1}) {
             for (int type = 1; type <= 6; type++) {
                 String name = (pieceTheme == 0 ? "ch54_" : "arc_piece_")
@@ -99,7 +100,7 @@ final class ChessReviewBoard extends View {
             if (piece != 0 && !(moving && i == to)) drawPiece(canvas, piece, x, y, cell);
             paint.setTypeface(Typeface.DEFAULT_BOLD);
             paint.setTextSize(cell * .17f);
-            paint.setColor((i / 8 + i % 8) % 2 == 0 ? dark : light);
+            paint.setColor(GamePalette.inkFor((i / 8 + i % 8) % 2 == 0 ? light : dark));
             paint.setTextAlign(Paint.Align.LEFT);
             if (i % 8 == 0) canvas.drawText(String.valueOf(8 - i / 8), x + 2, y + cell * .19f, paint);
             if (i / 8 == 7) canvas.drawText(String.valueOf((char) ('a' + i % 8)),
@@ -135,7 +136,7 @@ final class ChessReviewBoard extends View {
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setTypeface(Typeface.DEFAULT_BOLD);
         paint.setTextSize(9 * density);
-        paint.setColor(0xffeeeed2);
+        paint.setColor(ArcadeStyle.FG);
         canvas.drawText(score, x + w / 2, top + 13 * density, paint);
     }
 

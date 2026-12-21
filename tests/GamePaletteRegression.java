@@ -11,6 +11,15 @@ public final class GamePaletteRegression {
     public static void main(String[] args) {
         for (ArcadeTheme theme : ArcadeTheme.values()) {
             GamePalette palette = new GamePalette(theme);
+            int light = palette.chessSquare(3, true), dark = palette.chessSquare(3, false);
+            check(GamePalette.contrast(light, dark) >= 1.5, theme.id + " chess square distinction");
+            for (int square : new int[]{light, dark}) {
+                check(GamePalette.contrast(GamePalette.inkFor(square), square) >= 4.5, "Chess coordinates");
+            }
+            for (int level = 1; level <= 13; level++) {
+                int tile = palette.tileColor(1 << level);
+                check(GamePalette.contrast(GamePalette.inkFor(tile), tile) >= 4.5, "2048 tile text");
+            }
             check(palette.frame == theme.panel, theme.id + " board theme");
             check(palette.cell == theme.raised, theme.id + " cell theme");
             check(palette.mineClosed != palette.mineOpen, theme.id + " open/closed distinction");

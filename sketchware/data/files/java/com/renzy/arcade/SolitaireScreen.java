@@ -313,11 +313,12 @@ final class SolitaireScreen {
                     "solitaire_"+names[i]), true);
             setContentDescription("Solitaire board. Tap or drag a card to a destination.");
         }
+        private final GamePalette boardPalette = new GamePalette(ArcadeStyle.boardTheme());
         private void card(Canvas c,RectF r,int value,boolean back,boolean selected) {
-            p.setColor(back ? 0xff415740 : value < 0 ? ArcadeStyle.RAISED : 0xfff1efe6);
+            p.setColor(back ? boardPalette.theme.raised : value < 0 ? boardPalette.cell : 0xfff1efe6);
             c.drawRoundRect(r,dp(4),dp(4),p);
             if (back) {
-                p.setColor(0xffb9d98b);
+                p.setColor(boardPalette.theme.accent);
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(dp(1));
                 RectF in = new RectF(r);
@@ -343,13 +344,14 @@ final class SolitaireScreen {
             if (selected) {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(dp(2));
-                p.setColor(ArcadeStyle.ACCENT);
+                p.setColor(boardPalette.theme.accent);
                 c.drawRoundRect(r, dp(4), dp(4), p);
                 p.setStyle(Paint.Style.FILL);
             }
         }
         protected void onDraw(Canvas c) {
             super.onDraw(c);
+            c.drawColor(boardPalette.theme.bg);
             hits.clear();
             if (g == null) return;
             float gap = dp(4), w = (getWidth()-gap*8)/7f;
@@ -364,7 +366,7 @@ final class SolitaireScreen {
                 card(c,r,SolitaireGame.top(list),id==SolitaireGame.STOCK && !list.isEmpty(),source==id||target==id);
                 hits.add(new Hit(id,list.size()-1,r));
                 if(id==SolitaireGame.STOCK || (id>=7&&id<11&&list.isEmpty())) {
-                    p.setColor(ArcadeStyle.MUTED);
+                    p.setColor(boardPalette.theme.muted);
                     p.setTextAlign(Paint.Align.CENTER);
                     p.setTextSize(w*.26f);
                     c.drawText(id==SolitaireGame.STOCK?(list.isEmpty()?"↻":""+list.size()):"A",r.centerX(),

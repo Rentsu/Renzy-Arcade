@@ -335,26 +335,27 @@ final class RhythmScreen {
             super.performClick();
             return true;
         }
+        private final ArcadeTheme boardTheme = ArcadeStyle.boardTheme();
         @Override protected void onDraw(Canvas c) {
             super.onDraw(c);
             frame();
             float w = getWidth(), h = getHeight(), lane = w/4f, line = h*.80f, nh = Math.max(8, h*.035f);
             if (w <= 0 || h <= 0) return;
-            c.drawColor(0xff181c24);
+            c.drawColor(boardTheme.bg);
             long clock = g.time, real = SystemClock.uptimeMillis();
             for (int i = 0; i<4; i++) {
                 float x = i*lane;
-                p.setColor(i%2 == 0 ? 0xff202630:0xff191e27);
+                p.setColor(i%2 == 0 ? boardTheme.raised:boardTheme.panel);
                 c.drawRect(x, 0, x+lane, h, p);
-                p.setColor(real-flash[i]<150 ?(hitFlash[i] ? laneColors[i]:0xfff08291):0xff343e4a);
+                p.setColor(real-flash[i]<150 ?(hitFlash[i] ? laneColors[i]:boardTheme.error):boardTheme.track);
                 c.drawRect(x+3, line+nh, x+lane-3, h-3, p);
-                p.setColor(real-flash[i]<150 ? 0xff101318:0xfff5f4f2);
+                p.setColor(GamePalette.inkFor(real-flash[i]<150 ? (hitFlash[i] ? laneColors[i] : boardTheme.error) : boardTheme.track));
                 p.setTextAlign(Paint.Align.CENTER);
                 p.setTypeface(Typeface.DEFAULT_BOLD);
                 p.setTextSize(Math.min(lane*.34f, h*.07f));
                 c.drawText(String.valueOf(i+1), x+lane/2, (line+nh+h)/2-(p.ascent()+p.descent())/2,
                     p);
-                p.setColor(0xff343e4a);
+                p.setColor(boardTheme.track);
                 c.drawRect(x, 0, x+1, h, p);
             }
             for (int i = 0; i<g.total(); i++) {
@@ -366,14 +367,14 @@ final class RhythmScreen {
                 p.setColor(laneColors[g.lanes[i]]);
                 c.drawRoundRect(x+lane*.10f, y-nh/2, x+lane*.90f, y+nh/2, 5, 5, p);
             }
-            p.setColor(0xffb9f66c);
+            p.setColor(boardTheme.accent);
             c.drawRect(0, line-2, w, line+2, p);
-            p.setColor(0xff343e4a);
+            p.setColor(boardTheme.track);
             c.drawRect(0, 0, w, 5, p);
-            p.setColor(0xffb9f66c);
+            p.setColor(boardTheme.accent);
             c.drawRect(0, 0, w*g.percent()/100f, 5, p);
             if (running && clock<RhythmGame.COUNT_IN) {
-                p.setColor(0xfff5f4f2);
+                p.setColor(boardTheme.text);
                 p.setTextAlign(Paint.Align.CENTER);
                 p.setTextSize(w*.12f);
                 c.drawText(String.valueOf(Math.max(1, (RhythmGame.COUNT_IN-clock+799)/800)), w/2,
@@ -381,16 +382,16 @@ final class RhythmScreen {
             } else if (running && real-judgementAt<650) {
                 p.setTextAlign(Paint.Align.CENTER);
                 p.setTextSize(w*.065f);
-                p.setColor(g.feedback.equals("PERFECT") ? 0xffb9f66c:g.feedback.equals("GOOD") ? 0xffefbc65:0xfff08291);
+                p.setColor(g.feedback.equals("PERFECT") ? boardTheme.accent:g.feedback.equals("GOOD") ? boardTheme.warning:boardTheme.error);
                 c.drawText(g.feedback, w/2, line*.26f, p);
                 p.setTextSize(w*.045f);
-                p.setColor(0xfff5f4f2);
+                p.setColor(boardTheme.text);
                 c.drawText(g.combo+" COMBO", w/2, line*.35f, p);
             }
             if (!running && !g.finished) {
-                p.setColor(0xb0101318);
+                p.setColor((boardTheme.bg & 0xffffff) | 0xb0000000);
                 c.drawRect(0, 0, w, line-3, p);
-                p.setColor(0xfff5f4f2);
+                p.setColor(boardTheme.text);
                 p.setTextAlign(Paint.Align.CENTER);
                 p.setTextSize(Math.min(w*.075f, 32*a.getResources().getDisplayMetrics().scaledDensity));
                 c.drawText(base == 0 ? "READY?":"PAUSED", w/2, line*.48f, p);

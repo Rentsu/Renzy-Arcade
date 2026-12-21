@@ -26,6 +26,7 @@ import android.widget.TextView;
 
 final class ArcadeStyle {
     private static ArcadeTheme current = ArcadeTheme.ARCADE;
+    private static String boardId = ArcadeTheme.FOLLOW;
     static int BG, PANEL, FG, MUTED, ACCENT, FILL, INK, BORDER, RAISED;
     static int SELECTED, TRACK, SUCCESS, WARNING, ERROR, RIPPLE;
 
@@ -45,6 +46,28 @@ final class ArcadeStyle {
             // Invalid legacy values fall back to the default palette.
         }
         apply(ArcadeTheme.fromId(id));
+        boardId = ArcadeTheme.FOLLOW;
+        try {
+            String saved = prefs.getString(ArcadeTheme.BOARD_KEY, ArcadeTheme.FOLLOW);
+            for (ArcadeTheme theme : ArcadeTheme.values()) {
+                if (theme.id.equals(saved)) boardId = saved;
+            }
+        } catch (ClassCastException ignored) {
+            // Invalid board preferences follow the app.
+        }
+    }
+
+    static ArcadeTheme boardTheme() {
+        return ArcadeTheme.resolveBoard(boardId, current);
+    }
+
+    static boolean boardFollowsApp() {
+        return ArcadeTheme.FOLLOW.equals(boardId);
+    }
+
+    static void saveBoardTheme(SharedPreferences prefs, ArcadeTheme theme) {
+        boardId = theme == null ? ArcadeTheme.FOLLOW : theme.id;
+        prefs.edit().putString(ArcadeTheme.BOARD_KEY, boardId).apply();
     }
 
     static void saveTheme(SharedPreferences prefs, ArcadeTheme theme) {

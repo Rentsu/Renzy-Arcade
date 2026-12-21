@@ -457,18 +457,19 @@ final class GeometryScreen {
             float px =(float) g.x(), cx = anchor+GeometryGame.SIZE/2f,
                     cy = ground-g.centerY()-(g.mode() == GeometryGame.Mode.CUBE
                 ? 3.5f:0);
-            int accent = 0xffb9f66c;
-            int modeColor = g.mode()==GeometryGame.Mode.SHIP ? 0xff70dfe7 : g.mode()==GeometryGame.Mode.WAVE
-                    ? 0xffc9a3ff : accent;
-            c.drawColor(0xff101318);
+            ArcadeTheme boardTheme = ArcadeStyle.boardTheme();
+            int accent = boardTheme.accent;
+            int modeColor = g.mode()==GeometryGame.Mode.SHIP ? (boardTheme.light ? 0xff176681 : 0xff70dfe7) : g.mode()==GeometryGame.Mode.WAVE
+                    ? (boardTheme.light ? 0xff694199 : 0xffc9a3ff) : accent;
+            c.drawColor(boardTheme.bg);
             c.save();
             c.scale(scale, scale);
-            rect(c, 0, roof, vw, ground, 0xff171c22);
+            rect(c, 0, roof, vw, ground, boardTheme.panel);
             c.save();
             c.clipRect(0, roof, vw, ground);
             // Flat layered geometry and beat markers; keep hazards the brightest objects.
             for(float i=-(px*.18f%150);i<vw;i+=150) {
-                color(0xff202831);
+                color(boardTheme.raised);
                 shape.reset();
                 shape.moveTo(i, ground);
                 shape.lineTo(i+52, roof+76);
@@ -477,16 +478,16 @@ final class GeometryScreen {
                 c.drawPath(shape, p);
             }
             for(float i=anchor-(px%g.beatDistance());i<vw;i+=g.beatDistance()) {
-                if(i>=0) line(c,i,roof,i,ground,0xff303942,1);
+                if(i>=0) line(c,i,roof,i,ground,boardTheme.border,1);
             }
             for(float i=anchor-(px%32);i<vw;i+=32) {
-                if(i>=0) line(c,i,ground-5,i,ground,0xff708077,1);
+                if(i>=0) line(c,i,ground-5,i,ground,boardTheme.muted,1);
             }
             for (GeometryGame.Item item:g.items()) {
                 float x = anchor+item.x-px, top = ground-item.y-item.h, b = ground-item.y;
                 if (x+item.w<0 || x>vw) continue;
                 if (item.kind == GeometryGame.SPIKE) {
-                    triangle(c, x, b, item.w, item.h, 0xfff5f1e9);
+                    triangle(c, x, b, item.w, item.h, boardTheme.text);
                     triangle(c, x+4, b-2, item.w-8, item.h-9, 0xff59645e);
                 } else if (item.kind == GeometryGame.BLOCK || item.kind == GeometryGame.ROOF) {
                     rect(c, x, top, x+item.w, b, 0xff3a4654);
@@ -495,21 +496,21 @@ final class GeometryScreen {
                     for (float q = top+10; q<b-3; q += 12) line(c, x+4, q, x+item.w-4, q, 0xff3a4654,
                         1);
                 } else if (item.kind == GeometryGame.PAD) {
-                    rect(c, x, top, x+item.w, b, 0xfff5c85c);
-                    rect(c, x+4, top-3, x+item.w-4, top, 0xfff5c85c);
+                    rect(c, x, top, x+item.w, b, boardTheme.warning);
+                    rect(c, x+4, top-3, x+item.w-4, top, boardTheme.warning);
                 } else if (item.kind == GeometryGame.ORB) {
-                    color(0xfff5c85c);
+                    color(boardTheme.warning);
                     c.drawCircle(x+item.w/2, top+item.h/2, 12, p);
                     color(0xff202833);
                     c.drawCircle(x+item.w/2, top+item.h/2, 7, p);
                 } else {
-                    color(item.target == GeometryGame.Mode.SHIP ? 0xff70dfe7:item.target == GeometryGame.Mode.WAVE
-                        ? 0xffc9a3ff:0xffb9f66c);
+                    color(item.target == GeometryGame.Mode.SHIP ? (boardTheme.light ? 0xff176681 : 0xff70dfe7):item.target == GeometryGame.Mode.WAVE
+                        ? (boardTheme.light ? 0xff694199 : 0xffc9a3ff):boardTheme.accent);
                     p.setStyle(Paint.Style.STROKE);
                     p.setStrokeWidth(3);
                     c.drawOval(x, roof+15, x+item.w+15, ground-15, p);
                     p.setStyle(Paint.Style.FILL);
-                    text(c, item.target.name(), x-6, roof+12, 0xfff2f4f5, 10);
+                    text(c, item.target.name(), x-6, roof+12, boardTheme.text, 10);
                 }
             }
             if (lastAttempt != g.attempts() || px<lastX) {
@@ -570,7 +571,7 @@ final class GeometryScreen {
                     shape.lineTo(cx-12, cy+10);
                     shape.close();
                     c.drawPath(shape, p);
-                    rect(c, cx-16, cy-2, cx-10, cy+2, 0xfff5c85c);
+                    rect(c, cx-16, cy-2, cx-10, cy+2, boardTheme.warning);
                 }
                 c.restore();
             }
@@ -578,29 +579,29 @@ final class GeometryScreen {
             if (finish >= 0 && finish<vw) {
                 rect(c, finish, roof, finish+3, ground, accent);
                 for (int j = 0; j<12; j++) rect(c, finish+(j%2)*8, roof+j*10, finish+(j%2)*8+8, roof+j*10
-                    +10, 0xfff2f4f5);
+                    +10, boardTheme.text);
             }
             c.restore();
-            rect(c, 0, ground, vw, ground+18, 0xff252e39);
+            rect(c, 0, ground, vw, ground+18, boardTheme.raised);
             line(c, 0, ground, vw, ground, accent, 2);
-            line(c, 0, roof, vw, roof, 0xff455261, 1);
+            line(c, 0, roof, vw, roof, boardTheme.border, 1);
             text(c, g.mode().name(), 12, roof-10, modeColor, 12);
-            text(c, GeometryGame.BPM[level]+" BPM", vw-75, roof-10, 0xffa6b0bf, 12);
+            text(c, GeometryGame.BPM[level]+" BPM", vw-75, roof-10, boardTheme.muted, 12);
             float barLeft=84, barRight=vw-87;
-            rect(c,barLeft,roof-18,barRight,roof-11,0xff343e46);
+            rect(c,barLeft,roof-18,barRight,roof-11,boardTheme.track);
             rect(c,barLeft,roof-18,barLeft+(barRight-barLeft)*g.percent()/100f,roof-11,accent);
             if(practice && g.checkpoint()>0) {
                 float mark=barLeft+(barRight-barLeft)*(float)(g.checkpoint()/g.length());
-                rect(c,mark-1,roof-20,mark+1,roof-9,0xfff5c85c);
+                rect(c,mark-1,roof-20,mark+1,roof-9,boardTheme.warning);
             }
             float phase=(px%g.beatDistance())/g.beatDistance();
             rect(c,0,ground+19,vw*(1-phase),ground+22,accent);
-            text(c,"BEAT  "+(g.beatNumber()+1),12,ground+36,0xffa6b0bf,10);
-            text(c,practice?"PRACTICE":"NORMAL",vw-70,ground+36,0xffa6b0bf,10);
+            text(c,"BEAT  "+(g.beatNumber()+1),12,ground+36,boardTheme.muted,10);
+            text(c,practice?"PRACTICE":"NORMAL",vw-70,ground+36,boardTheme.muted,10);
             if (g.state() == GeometryGame.State.READY || paused) {
                 String label = paused ? "PAUSED":countdown>0 ? ""+Math.max(1, (countdown-SystemClock.uptimeMillis()
                     +999)/1000):"TAP TO START";
-                rect(c, vw/2-94, roof+78, vw/2+94, roof+158, 0xff101318);
+                rect(c, vw/2-94, roof+78, vw/2+94, roof+158, boardTheme.bg);
                 rect(c,vw/2-94,roof+78,vw/2+94,roof+81,accent);
                 color(accent);
                 p.setTypeface(labelFont);
@@ -608,7 +609,7 @@ final class GeometryScreen {
                 p.setTextAlign(Paint.Align.CENTER);
                 c.drawText(label, vw/2, roof+120, p);
                 p.setTextSize(10);
-                p.setColor(0xffa6b0bf);
+                p.setColor(boardTheme.muted);
                 c.drawText(paused ? "TAP TO RESUME" : "FOLLOW THE BEAT",vw/2,roof+144,p);
                 p.setTextAlign(Paint.Align.LEFT);
             }

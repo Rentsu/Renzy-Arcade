@@ -158,33 +158,57 @@ final class ArcadeHubUi {
         }
     }
 
-    void themeOption(LinearLayout body, final ArcadeTheme theme, View.OnClickListener select) {
-        boolean active = theme == ArcadeStyle.theme();
-        LinearLayout card = card();
-        styleClick(card, active ? ArcadeStyle.SELECTED : ArcadeStyle.PANEL,
-            active ? ArcadeStyle.ACCENT : ArcadeStyle.BORDER, 16);
-        LinearLayout heading = row();
-        TextView label = text(theme.label, 16, ArcadeStyle.FG, true);
-        heading.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
-        heading.addView(text(active ? "Selected" : "Apply", 12,
-            active ? ArcadeStyle.ACCENT : ArcadeStyle.MUTED, true));
-        card.addView(heading);
-        gap(card, 4);
-        card.addView(text(theme.description, 13, ArcadeStyle.MUTED, false));
-        gap(card, 10);
-        LinearLayout swatches = row();
-        for (int color : new int[]{theme.bg, theme.panel, theme.fill, theme.secondary}) {
-            View sample = new View(activity);
-            sample.setBackground(shape(color, ArcadeStyle.BORDER, 8));
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(29), 1);
-            params.rightMargin = dp(6);
-            swatches.addView(sample, params);
+    void themeStrip(LinearLayout body, final boolean boards, final Select select) {
+        body.addView(text(boards ? "Board theme" : "App theme", 18, ArcadeStyle.FG, true));
+        gap(body, 6);
+        final HorizontalScrollView strip = new HorizontalScrollView(activity);
+        strip.setHorizontalScrollBarEnabled(true);
+        strip.setFillViewport(false);
+        LinearLayout items = row();
+        strip.addView(items, new HorizontalScrollView.LayoutParams(-2, -2));
+        ArcadeTheme[] themes = ArcadeTheme.values();
+        View selected = null;
+        for (int i = 0; i < themes.length + (boards ? 1 : 0); i++) {
+            final int index = i;
+            boolean follow = boards && i == 0;
+            ArcadeTheme theme = follow ? ArcadeStyle.theme() : themes[boards ? i - 1 : i];
+            boolean active = boards
+                ? (follow ? ArcadeStyle.boardFollowsApp()
+                    : !ArcadeStyle.boardFollowsApp() && theme == ArcadeStyle.boardTheme())
+                : theme == ArcadeStyle.theme();
+            LinearLayout card = column();
+            card.setPadding(dp(10), dp(10), dp(10), dp(10));
+            card.setMinimumHeight(dp(80));
+            card.setSelected(active);
+            styleClick(card, active ? ArcadeStyle.SELECTED : ArcadeStyle.PANEL,
+                active ? ArcadeStyle.ACCENT : ArcadeStyle.BORDER, 12);
+            LinearLayout samples = row();
+            for (int color : new int[]{theme.bg, theme.raised, theme.accent}) {
+                View sample = new View(activity);
+                sample.setBackground(shape(color, ArcadeStyle.BORDER, 5));
+                LinearLayout.LayoutParams swatch = new LinearLayout.LayoutParams(0, dp(22), 1);
+                swatch.rightMargin = dp(3);
+                samples.addView(sample, swatch);
+            }
+            card.addView(samples);
+            gap(card, 6);
+            String label = follow ? "Follow app" : theme.label;
+            card.addView(text((active ? "✓ " : "") + label, 13, ArcadeStyle.FG, true));
+            card.setContentDescription(label + (follow ? "" : ", " + theme.description)
+                + (active ? ", selected" : ""));
+            card.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { select.choose(index); }
+            });
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(122), -2);
+            params.rightMargin = dp(8);
+            items.addView(card, params);
+            if (active) selected = card;
         }
-        card.addView(swatches);
-        card.setContentDescription(theme.label + ", " + theme.description
-            + (active ? ", selected" : ", apply theme"));
-        card.setOnClickListener(select);
-        add(body, card, 10);
+        add(body, strip, 14);
+        final View activeCard = selected;
+        if (activeCard != null) strip.post(new Runnable() {
+            public void run() { strip.scrollTo(activeCard.getLeft(), 0); }
+        });
     }
 
     int dp(float n) {

@@ -285,19 +285,20 @@ final class ConnectReviewDialog {
             float unit = Math.min((getWidth()-dp(12))/7f, (getHeight()-dp(12))/6f);
             if (unit <= 0) return;
             float x = (getWidth()-7*unit)/2, y = (getHeight()-6*unit)/2;
-            p.setColor(0xff34445c);
+            GamePalette palette = new GamePalette(ArcadeStyle.boardTheme());
+            p.setColor(palette.frame);
             c.drawRoundRect(x-dp(4), y-dp(4), x+7*unit+dp(4), y+6*unit+dp(4), dp(10), dp(10), p);
             int[] win = b.winningLine();
             for (int i=0;i<42;i++) {
                 float cx=x+(i%7+.5f)*unit, cy=y+(i/7+.5f)*unit;
-                p.setColor(b.cells[i]==1 ? 0xffef6666 : b.cells[i]==2 ? 0xfff9c96a : 0xff171b21);
+                p.setColor(b.cells[i]==1 ? 0xffef6666 : b.cells[i]==2 ? 0xfff9c96a : palette.cell);
                 c.drawCircle(cx,cy,unit*.39f,p);
                 boolean mark = i == b.last;
                 if (win != null) for (int w:win) if (w == i) mark = true;
                 if (mark) {
                     p.setStyle(Paint.Style.STROKE);
                     p.setStrokeWidth(dp(2));
-                    p.setColor(lime);
+                    p.setColor(palette.theme.accent);
                     c.drawCircle(cx, cy, unit*.44f, p);
                     p.setStyle(Paint.Style.FILL);
                 }

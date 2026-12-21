@@ -447,11 +447,11 @@ final class TowerScreen {
             c.save();
             c.translate(left, top);
             c.scale(cell, cell);
-            fill(c, -.11f, -.11f, TowerGame.COLS+.22f, TowerGame.ROWS+.22f, .22f, 0xff161e26);
-            if (!art.draw(c, "td_map_"+g.map, 0, 0, TowerGame.COLS, TowerGame.ROWS, p)) {
-                for (int y = 0; y<TowerGame.ROWS; y++) for (int x = 0; x<TowerGame.COLS; x++) fill(c,
-                    x+.035f, y+.035f, .93f, .93f, .08f, g.route(x, y) ? 0xff536169:0xff27343c);
-            }
+            ArcadeTheme boardTheme = ArcadeStyle.boardTheme();
+            fill(c, -.11f, -.11f, TowerGame.COLS+.22f, TowerGame.ROWS+.22f, .22f, boardTheme.panel);
+            for (int y = 0; y<TowerGame.ROWS; y++) for (int x = 0; x<TowerGame.COLS; x++) fill(c,
+                x+.035f, y+.035f, .93f, .93f, .08f,
+                g.route(x, y) ? GamePalette.mix(boardTheme.raised, boardTheme.accent, .40) : boardTheme.raised);
             int[] entry = g.path[0], exit = g.path[g.path.length-1];
             if (!art.draw(c, "td_entry", entry[0]+.12f, entry[1]+.12f, .76f, .76f, p)) circle(c,
                 entry[0]+.5f, entry[1]+.5f, .30f, 0xff69cce9);

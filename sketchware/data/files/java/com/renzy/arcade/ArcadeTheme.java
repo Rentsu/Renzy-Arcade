@@ -1,6 +1,6 @@
 package com.renzy.arcade;
 
-/** Shared semantic appearance palette. Game canvas colors remain independent. */
+/** Shared semantic palette for app chrome and customizable game boards. */
 enum ArcadeTheme {
     ARCADE("arcade", "Arcade", "Charcoal & lime",
         0xff0d0f12, 0xff20242d, 0xfff3f4f0, 0xffaeb6bf, 0xffb8ff5c,
@@ -46,7 +46,22 @@ enum ArcadeTheme {
         0xff141218, 0xff26212c, 0xfffff2f7, 0xffd1c0cb, 0xffff80ab,
         0xffff3d81, 0xff141218, 0xffffe14d, 0xff4f3c4b, 0xff332b38,
         0xff472c42, 0xff61445a, 0xffa7f3d0, 0xffffe14d, 0xffffb8bf,
+        false),
+    OLED("oled", "True OLED", "Pure black & lime",
+        0xff000000, 0xff0c0c0c, 0xfff5f5f5, 0xffb8b8b8, 0xffb8ff5c,
+        0xffb8ff5c, 0xff10150d, 0xffe3e3e3, 0xff383838, 0xff181818,
+        0xff242d19, 0xff383838, 0xffb8ff5c, 0xffffc44d, 0xffff9292,
         false);
+
+    static final String BOARD_KEY = "appearance_board_theme";
+    static final String FOLLOW = "follow";
+
+    static ArcadeTheme resolveBoard(String id, ArcadeTheme app) {
+        for (ArcadeTheme theme : values()) {
+            if (theme.id.equals(id)) return theme;
+        }
+        return app;
+    }
 
     static final String KEY = "appearance_theme";
     final String id, label, description;

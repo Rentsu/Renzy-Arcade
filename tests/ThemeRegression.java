@@ -27,7 +27,7 @@ public final class ThemeRegression {
     }
 
     public static void main(String[] args) {
-        check(ArcadeTheme.values().length == 9, "Exactly nine themes");
+        check(ArcadeTheme.values().length == 10, "Exactly ten themes");
         check(ArcadeTheme.fromId(null) == ArcadeTheme.ARCADE, "Null preference fallback");
         check(ArcadeTheme.fromId("") == ArcadeTheme.ARCADE, "Empty preference fallback");
         check(ArcadeTheme.fromId("invalid") == ArcadeTheme.ARCADE, "Unknown preference fallback");
@@ -46,6 +46,10 @@ public final class ThemeRegression {
         check(ArcadeTheme.PULSE.bg == 0xff141218, "Pulse background");
         check(ArcadeTheme.PULSE.fill == 0xffff3d81, "Pulse primary fill");
         check(ArcadeTheme.PULSE.secondary == 0xffffe14d, "Pulse secondary");
+        check(ArcadeTheme.OLED.bg == 0xff000000, "True OLED background");
+        check(ArcadeTheme.resolveBoard("follow", ArcadeTheme.OLED) == ArcadeTheme.OLED, "Follow app");
+        check(ArcadeTheme.resolveBoard("invalid", ArcadeTheme.CYBER) == ArcadeTheme.CYBER, "Invalid follows app");
+        check(ArcadeTheme.resolveBoard("oled", ArcadeTheme.DAYLIGHT) == ArcadeTheme.OLED, "Independent board");
         for (ArcadeTheme theme : ArcadeTheme.values()) {
             check(ArcadeTheme.fromId(theme.id) == theme, "Preference round trip");
             check(theme.light == (theme == ArcadeTheme.DAYLIGHT || theme == ArcadeTheme.CRIMSON),

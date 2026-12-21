@@ -645,23 +645,29 @@ public final class ArcadeScreen {
     }
     private void showAppearance() {
         LinearLayout body = beginSubpage("Appearance");
-        for (final ArcadeTheme theme : ArcadeTheme.values()) {
-            hubUi.themeOption(body, theme, new View.OnClickListener() {
-                public void onClick(View v) {
-                    ArcadeStyle.saveTheme(prefs, theme);
-                    root.setBackgroundColor(ArcadeStyle.BG);
-                    ArcadeStyle.applyBars(activity);
-                    hubUi.refreshTheme();
-                    showAppearance();
-                }
-            });
-        }
+        hubUi.themeStrip(body, false, new ArcadeHubUi.Select() {
+            public void choose(int index) {
+                ArcadeStyle.saveTheme(prefs, ArcadeTheme.values()[index]);
+                root.setBackgroundColor(ArcadeStyle.BG);
+                ArcadeStyle.applyBars(activity);
+                hubUi.refreshTheme();
+                showAppearance();
+            }
+        });
+        hubUi.themeStrip(body, true, new ArcadeHubUi.Select() {
+            public void choose(int index) {
+                ArcadeStyle.saveBoardTheme(prefs, index == 0 ? null : ArcadeTheme.values()[index - 1]);
+                showAppearance();
+            }
+        });
+        body.addView(hubUi.text("Chess and 2048 can also use their own styles from game settings.",
+            13, ArcadeStyle.MUTED, false));
     }
 
     private void showSettings() {
         LinearLayout body=beginSubpage("Settings");
         hubUi.section(body,"Appearance",null,null);
-        hubUi.rowCard(body, "Color theme", ArcadeStyle.theme().label, "Change",
+        hubUi.rowCard(body, "Color theme", ArcadeStyle.theme().label + " · " + (ArcadeStyle.boardFollowsApp() ? "Boards follow app" : ArcadeStyle.boardTheme().label), "Change",
             new View.OnClickListener() {
                 public void onClick(View v) {
                     showAppearance();
@@ -1326,7 +1332,7 @@ public final class ArcadeScreen {
         if (!hasSave) start();
         resetRoot();
         root.setBackgroundColor(ArcadeStyle.BG);
-        puzzleTheme = Math.max(0, Math.min(4, prefs.getInt("puzzle_tile_theme_054", 3)));
+        puzzleTheme = Math.max(0, Math.min(5, prefs.getInt("puzzle_tile_theme_054", 5)));
         final View page = ArcadeLayouts.inflate(activity, "arcade_puzzle", root);
         ArcadeStyle.puzzleChrome(page);
         root.addView(page, new LinearLayout.LayoutParams(-1, -1));
@@ -1345,7 +1351,7 @@ public final class ArcadeScreen {
                         if (board == null || board.milestonePending || board.busy()) return;
                         if (n == 0) {
                             ArcadeDialogs.choices(activity, "Tile theme", "Choose your preferred tiles",
-                                    new String[]{"Classic", "Pastel", "Midnight", "OpenGameArt", "Illustrated"},
+                                    new String[]{"Classic", "Pastel", "Midnight", "OpenGameArt", "Illustrated", "Follow board theme"},
                                     new ArcadeDialogs.Pick() {
                                 public void selected(int theme) {
                                     puzzleTheme = theme;
@@ -1388,16 +1394,16 @@ public final class ArcadeScreen {
         v(page, "puzzle_controls").setVisibility(View.GONE);
         final TextView theme = v(page, "puzzle_theme");
         theme.setText("Tile theme  •  "+new String[] {
-            "Classic", "Pastel", "Midnight", "OpenGameArt", "Illustrated"
+            "Classic", "Pastel", "Midnight", "OpenGameArt", "Illustrated", "Follow board theme"
         }
         [puzzleTheme]);
         GamePolish.badge((TextView) v(page, "puzzle_best_label"), "pu53_badge");
         theme.setOnClickListener(new View.OnClickListener() {
             public void onClick(View view) {
-                puzzleTheme =(puzzleTheme+1)%5;
+                puzzleTheme =(puzzleTheme+1)%6;
                 prefs.edit().putInt("puzzle_tile_theme_054", puzzleTheme).apply();
                 theme.setText("Tile theme  •  "+new String[] {
-                    "Classic", "Pastel", "Midnight", "OpenGameArt", "Illustrated"
+                    "Classic", "Pastel", "Midnight", "OpenGameArt", "Illustrated", "Follow board theme"
                 }
                 [puzzleTheme]);
                 if (board != null) board.invalidate();
@@ -1638,7 +1644,9 @@ public final class ArcadeScreen {
                         0xff9964a1, 0xffb56986, 0xffbb7655, 0xffbc9346, 0xffaa677b
                 }
             };
+        private final GamePalette boardPalette = new GamePalette(ArcadeStyle.boardTheme());
         private int tileColor(int v) {
+            if (puzzleTheme == 5) return boardPalette.tileColor(v);
             int n = Math.min(11, Math.max(0, Integer.numberOfTrailingZeros(v)-1));
             return palettes[puzzleTheme >= 3 ? 0:puzzleTheme][n];
         }
@@ -1646,7 +1654,7 @@ public final class ArcadeScreen {
             float cell, float scale) {
             float x = left+gap+col*(cell+gap), y = top+gap+row*(cell+gap);
             float pad = cell*(1-scale)/2;
-            if (puzzleTheme >= 3 && value>0) {
+            if (puzzleTheme >= 3 && puzzleTheme < 5 && value>0) {
                 int i = Integer.numberOfTrailingZeros(value);
                 if (i >= 1 && i <= 13) {
                     Bitmap art = tileArt[puzzleTheme-3][i];
@@ -1660,7 +1668,7 @@ public final class ArcadeScreen {
             }
             rect(c, x+pad, y+pad, x+cell-pad, y+cell-pad, dp(12), tileColor(value));
             String s = String.valueOf(value);
-            p.setColor(puzzleTheme == 2 ||(puzzleTheme == 0 || puzzleTheme >= 3) && value >= 32 || puzzleTheme == 1
+            p.setColor(puzzleTheme == 5 ? GamePalette.inkFor(tileColor(value)) : puzzleTheme == 2 ||(puzzleTheme == 0 || puzzleTheme >= 3) && value >= 32 || puzzleTheme == 1
                 && value >= 1024 ? 0xffffffff:0xff503c2e);
             p.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
             p.setTextAlign(Paint.Align.CENTER);
@@ -1673,12 +1681,12 @@ public final class ArcadeScreen {
             float side = Math.min(getWidth(), getHeight()), left =(getWidth()-side)/2f, top = (getHeight()-side)/2f,
                 gap = side*.025f, cell =(side-5*gap)/4;
             if (cell <= 0) return;
-            rect(c, left, top, left+side, top+side, dp(18), puzzleTheme == 2 ? 0xff1a2334:puzzleTheme == 3
+            rect(c, left, top, left+side, top+side, dp(18), puzzleTheme == 5 ? boardPalette.frame : puzzleTheme == 2 ? 0xff1a2334:puzzleTheme == 3
                 ? 0xffbbada0:0xffd5bfa2);
             for (int i = 0; i<16; i++) {
                 float x = left+gap+(i%4)*(cell+gap), y = top+gap+(i/4)*(cell+gap);
                 rect(c, x, y, x+cell, y+cell, dp(12),
-                        puzzleTheme == 2 ? 0xff28354b:puzzleTheme == 3 ? 0xffcdc1b4:0xffe8d9c2);
+                        puzzleTheme == 5 ? boardPalette.cell : puzzleTheme == 2 ? 0xff28354b:puzzleTheme == 3 ? 0xffcdc1b4:0xffe8d9c2);
             }
             float t = animation == null ? 1:Math.min(1, (SystemClock.uptimeMillis()-begin)/(float) DURATION);
             if (animation != null && t<.56f) {

@@ -360,7 +360,7 @@ final class ArcadeDialogs {
         final Dialog d = make(a, page);
         text(page, "milestone_kicker", tile>0 ? "NEW HIGHEST TILE":"ACHIEVEMENT UNLOCKED");
         text(page, "milestone_value", tile>0 ? String.valueOf(tile):"★");
-        if (tile>0) {
+        if (tile>0 && tileTheme != 5) {
             ArcadeLayouts.view(page, "milestone_root").setBackgroundResource(ArcadeLayouts.id(a,
                 "drawable", "pu53_milestone"));
             ArcadeLayouts.view(page, "milestone_value").setBackgroundResource(ArcadeLayouts.id(a,
@@ -372,7 +372,7 @@ final class ArcadeDialogs {
             ((TextView) ArcadeLayouts.view(page, "milestone_message")).setTextColor(0xff503c2e);
             ((TextView) ArcadeLayouts.view(page, "milestone_value")).setTextColor(0xff503c2e);
         }
-        if (tileTheme >= 0) {
+        if (tileTheme >= 0 && tileTheme < 5) {
             ArcadeLayouts.view(page, "milestone_root").setBackgroundResource(ArcadeLayouts.id(a,
                 "drawable", "pu53_milestone"));
             for (String id:new String[] {
@@ -402,6 +402,13 @@ final class ArcadeDialogs {
                     }
                 }
             }
+        }
+        if (tileTheme == 5 && tile > 0) {
+            GamePalette palette = new GamePalette(ArcadeStyle.boardTheme());
+            TextView number = ArcadeLayouts.view(page, "milestone_value");
+            int color = palette.tileColor(tile);
+            number.setBackground(ArcadeStyle.panel(a, color, color, 12));
+            number.setTextColor(GamePalette.inkFor(color));
         }
         if (tile>0 && String.valueOf(tile).length()>6)((TextView) ArcadeLayouts.view(page, "milestone_value"))
             .setTextSize(28);

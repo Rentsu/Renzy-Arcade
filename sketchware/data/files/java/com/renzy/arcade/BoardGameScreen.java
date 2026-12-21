@@ -308,7 +308,7 @@ final class BoardGameScreen {
     private final class Board extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final Bitmap red, yellow;
-        private final GamePalette palette = new GamePalette(ArcadeStyle.theme());
+        private final GamePalette palette = new GamePalette(ArcadeStyle.boardTheme());
         private final RectF tokenRect = new RectF();
         private float cell, left, top;
         private int selectedColumn, selectedRow;
@@ -336,7 +336,7 @@ final class BoardGameScreen {
                 top + cell * g.rows + pad / 2, dp(14), dp(14), p);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(dp(1));
-            p.setColor(ArcadeStyle.BORDER);
+            p.setColor(palette.theme.border);
             canvas.drawRoundRect(left - pad / 2, top - pad / 2,
                 left + cell * g.cols + pad / 2, top + cell * g.rows + pad / 2,
                 dp(14), dp(14), p);
@@ -352,8 +352,8 @@ final class BoardGameScreen {
                 else canvas.drawRoundRect(cx-half, cy-half, cx+half, cy+half, dp(10), dp(10), p);
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(dp(winner || i == g.last ? 2 : 1));
-                p.setColor(winner ? ArcadeStyle.SUCCESS
-                    : i == g.last ? ArcadeStyle.ACCENT : palette.line);
+                p.setColor(winner ? palette.theme.success
+                    : i == g.last ? palette.theme.accent : palette.line);
                 if (connect) canvas.drawCircle(cx, cy, half, p);
                 else canvas.drawRoundRect(cx-half, cy-half, cx+half, cy+half,
                     dp(10), dp(10), p);
@@ -363,14 +363,14 @@ final class BoardGameScreen {
                 if (connect) {
                     float size = cell * .39f;
                     Bitmap token = value == 1 ? red : yellow;
-                    p.setColor(ArcadeStyle.FG);
+                    p.setColor(value == 1 ? 0xffef6666 : 0xfff9c96a);
                     canvas.drawCircle(cx, cy, size, p);
                     tokenRect.set(cx-size, cy-size, cx+size, cy+size);
                     p.setColor(0xffffffff);
                     if (token != null) canvas.drawBitmap(token, null, tokenRect, p);
                 } else {
                     float size = cell * .24f;
-                    p.setColor(value == 1 ? ArcadeStyle.ACCENT : ArcadeStyle.WARNING);
+                    p.setColor(value == 1 ? palette.theme.accent : palette.theme.warning);
                     p.setStrokeWidth(cell * .065f);
                     p.setStrokeCap(Paint.Cap.ROUND);
                     if (value == 1) {
@@ -386,7 +386,7 @@ final class BoardGameScreen {
             if (isFocused() && keyboardSelection) {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(dp(3));
-                p.setColor(ArcadeStyle.ACCENT);
+                p.setColor(palette.theme.accent);
                 float x = left + selectedColumn * cell;
                 float y = top + (connect ? 0 : selectedRow * cell);
                 canvas.drawRoundRect(x + dp(2), y + dp(2), x + cell - dp(2),
@@ -395,7 +395,7 @@ final class BoardGameScreen {
             }
             if (win != null && !connect) {
                 int first = win[0], last = win[win.length - 1];
-                p.setColor(ArcadeStyle.SUCCESS);
+                p.setColor(palette.theme.success);
                 p.setStrokeWidth(dp(4));
                 p.setStrokeCap(Paint.Cap.ROUND);
                 canvas.drawLine(left+(first%g.cols+.5f)*cell, top+(first/g.cols+.5f)*cell,

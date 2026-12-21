@@ -261,7 +261,7 @@ final class MinesweeperScreen {
         private float cell, left, top;
         private long down;
         private int downIndex;
-        private final GamePalette palette = new GamePalette(ArcadeStyle.theme());
+        private final GamePalette palette = new GamePalette(ArcadeStyle.boardTheme());
         private final PorterDuffColorFilter flagTint =
             new PorterDuffColorFilter(palette.mineMark, PorterDuff.Mode.SRC_IN);
         private final PorterDuffColorFilter hitTint =
@@ -288,8 +288,8 @@ final class MinesweeperScreen {
                 c.drawRoundRect(x+gap, y+gap, x+cell-gap, y+cell-gap, cell*.12f, cell*.12f, p);
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(dp(i == g.hit ? 2 : 1));
-                p.setColor(i == g.hit ? ArcadeStyle.ERROR
-                    : g.open[i] ? ArcadeStyle.BORDER : palette.line);
+                p.setColor(i == g.hit ? palette.theme.error
+                    : g.open[i] ? palette.theme.border : palette.line);
                 c.drawRoundRect(x+gap, y+gap, x+cell-gap, y+cell-gap,
                     cell*.12f, cell*.12f, p);
                 p.setStyle(Paint.Style.FILL);

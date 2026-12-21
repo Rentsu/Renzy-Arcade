@@ -337,7 +337,7 @@ final class SudokuScreen {
         }
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float cell, left, top;
-        private final GamePalette palette = new GamePalette(ArcadeStyle.theme());
+        private final GamePalette palette = new GamePalette(ArcadeStyle.boardTheme());
         Grid() {
             super(SudokuScreen.this.a);
             setContentDescription("Sudoku board. Select a cell, then choose a digit.");
@@ -360,12 +360,12 @@ final class SudokuScreen {
                 p.setColor(bg);
                 c.drawRect(x, y, x+cell, y+cell, p);
                 if (value > 0) {
-                    p.setColor(g.conflict(i) ? ArcadeStyle.ERROR : fixed ? ArcadeStyle.FG : ArcadeStyle.ACCENT);
+                    p.setColor(g.conflict(i) ? palette.theme.error : fixed ? palette.theme.text : palette.theme.accent);
                     p.setTypeface(fixed ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
                     p.setTextSize(cell*.60f);
                     c.drawText(String.valueOf(value), x+cell/2, y+cell/2-(p.ascent()+p.descent())/2, p);
                 } else if (g != null) {
-                    p.setColor(ArcadeStyle.MUTED);
+                    p.setColor(palette.theme.muted);
                     p.setTypeface(Typeface.DEFAULT);
                     p.setTextSize(cell*.23f);
                     for (int d = 1; d <= 9; d++) if ((g.notes[i] & (1<<d)) != 0) {
@@ -378,7 +378,7 @@ final class SudokuScreen {
             if (selected >= 0 && selected < 81) {
                 float x = left + selected % 9 * cell;
                 float y = top + selected / 9 * cell;
-                p.setColor(ArcadeStyle.ACCENT);
+                p.setColor(palette.theme.accent);
                 p.setStyle(Paint.Style.STROKE);
                 float inset = dp(1);
                 p.setStrokeWidth(dp(2));
@@ -387,7 +387,7 @@ final class SudokuScreen {
             }
             for (int i = 0; i <= 9; i++) {
                 p.setStrokeWidth(i%3 == 0 ? dp(2) : dp(.6f));
-                p.setColor(i%3 == 0 ? palette.line : ArcadeStyle.BORDER);
+                p.setColor(i%3 == 0 ? palette.line : palette.theme.border);
                 c.drawLine(left+i*cell, top, left+i*cell, top+9*cell, p);
                 c.drawLine(left, top+i*cell, left+9*cell, top+i*cell, p);
             }

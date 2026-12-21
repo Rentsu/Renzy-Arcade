@@ -65,7 +65,7 @@ public final class ChessScreen {
             elo = StockfishEngine.valid(choice) ? choice:0;
             depth = choice == 0 || elo != 0 ? 2:Math.min(3, choice);
         }
-        boardTheme = Math.max(0, Math.min(2, prefs.getInt("chess_board_theme", 1)));
+        boardTheme = Math.max(0, Math.min(3, prefs.getInt("chess_board_theme", 3)));
         if (choice<0 && fen != null) moves = prefs.getString("chess_history_053", "");
         pieceTheme = prefs.getInt("chess_piece_theme_054", 0) == 1 ? 1:0;
         restoreDisplay(choice, fen);
@@ -150,7 +150,7 @@ public final class ChessScreen {
         GamePolish.badge(mode, "ch53_badge");
         theme.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                boardTheme =(boardTheme+1)%3;
+                boardTheme =(boardTheme+1)%4;
                 ChessScreen.this.prefs.edit().putInt("chess_board_theme", boardTheme).apply();
                 refresh();
             }
@@ -324,7 +324,7 @@ public final class ChessScreen {
             ? "\nCapture history incomplete for this older saved game; new captures are tracked.":""));
         history.setText(historyRows());
         theme.setText("Board theme  •  "+new String[] {
-            "Slate", "Classic", "Walnut"
+            "Slate", "Classic", "Walnut", "Follow board theme"
         }
         [boardTheme]);
         pieceThemeLabel.setText("Piece set  •  "+(pieceTheme == 0 ? "Chessnut":"Minimal"));
@@ -793,6 +793,7 @@ public final class ChessScreen {
             float x = l+(from%8+(to%8-from%8)*u)*cell, y = t+(from/8+(to/8-from/8)*u)*cell;
             piece(c, v, x, y, cell, 255, 1+.035f*(float) Math.sin(Math.PI*u));
         }
+        private final GamePalette boardPalette = new GamePalette(ArcadeStyle.boardTheme());
         @Override protected void onDraw(Canvas c) {
             float size = size(), cell = size/8, l = left(), t = top();
             if (cell <= 0) return;
@@ -804,24 +805,18 @@ public final class ChessScreen {
             for (int i = 0; i<64; i++) {
                 int col = i%8, r = i/8, v = game.piece(i);
                 float x = l+col*cell, y = t+r*cell;
-                p.setColor((col+r)%2 == 0 ? new int[] {
-                    0xffe7edf0, 0xffeeeed2, 0xfff2d9b5
-                }
-                [boardTheme]:new int[] {
-                    0xff7896ac, 0xff769656, 0xffa67857
-                }
-                [boardTheme]);
+                p.setColor(boardPalette.chessSquare(boardTheme, (col+r)%2 == 0));
                 c.drawRect(x, y, x+cell, y+cell, p);
                 if (i == lastFrom || i == lastTo) {
-                    p.setColor(0xb8f5f568);
+                    p.setColor(boardTheme == 3 ? (boardPalette.theme.warning & 0xffffff) | 0x99000000 : 0xb8f5f568);
                     c.drawRect(x, y, x+cell, y+cell, p);
                 }
                 if (i == selected) {
-                    p.setColor(0xffb9e27c);
+                    p.setColor(boardTheme == 3 ? boardPalette.theme.fill : 0xffb9e27c);
                     c.drawRect(x, y, x+cell, y+cell, p);
                 }
                 if (check && v == game.turn()*ChessGame.K) {
-                    p.setColor(0xffe37a78);
+                    p.setColor(boardTheme == 3 ? boardPalette.theme.error : 0xffe37a78);
                     c.drawRect(x, y, x+cell, y+cell, p);
                 }
                 boolean target = false;
@@ -830,7 +825,7 @@ public final class ChessScreen {
                     break;
                 }
                 if (target) {
-                    p.setColor(0x99405036);
+                    p.setColor(boardTheme == 3 ? GamePalette.inkFor(boardPalette.chessSquare(boardTheme, (col+r)%2 == 0)) : 0x99405036);
                     float radius = cell*(v == 0 ?.13f:.43f)*(.65f+.35f*ArcadeModes.ease(selection));
                     if (v != 0) {
                         p.setStyle(Paint.Style.STROKE);
@@ -860,9 +855,9 @@ public final class ChessScreen {
             p.setTextSize(cell*.16f);
             p.setTextAlign(Paint.Align.LEFT);
             for (int i = 0; i<8; i++) {
-                p.setColor(i%2 == 0 ? 0xff334559:0xfff4f4e8);
+                p.setColor(boardTheme == 3 ? GamePalette.inkFor(boardPalette.chessSquare(boardTheme, i%2 == 0)) : i%2 == 0 ? 0xff334559:0xfff4f4e8);
                 c.drawText(String.valueOf(8-i), l+cell*.055f, t+i*cell+cell*.19f, p);
-                p.setColor(i%2 == 0 ? 0xfff4f4e8:0xff334559);
+                p.setColor(boardTheme == 3 ? GamePalette.inkFor(boardPalette.chessSquare(boardTheme, i%2 != 0)) : i%2 == 0 ? 0xfff4f4e8:0xff334559);
                 c.drawText(String.valueOf((char)('a'+i)), l+i*cell+cell*.80f, t+size-cell*.07f, p);
             }
             p.setTextAlign(Paint.Align.CENTER);
