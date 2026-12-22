@@ -225,7 +225,10 @@ final class MinesweeperScreen {
             g.won ? "Board cleared" : "Game over", time()+" · "+g.moves+" moves");
         e.apply();
         refresh();
-        ArcadeResults r = ArcadeResults.mines(g.won, MinesweeperGame.LEVELS[level], time(), g.moves, xp, flags);
+        boolean near = AlmostPolicy.unearned(g.revealed, g.open.length - g.count,
+            profile.achievementFlags(), ArcadeMilestones.MINE_WIN);
+        ArcadeResults r = ArcadeResults.mines(g.won, MinesweeperGame.LEVELS[level], time(), g.moves, xp, flags)
+            .withAlmost(near);
         ArcadeDialogs.result(a, r, "arcade_mines", "Play again", new Runnable() {
             public void run() {
                 if (attached()) start();

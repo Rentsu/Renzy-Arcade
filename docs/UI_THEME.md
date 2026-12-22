@@ -1,7 +1,8 @@
 # Appearance system
 
-The MagicPath-inspired native UI uses nine semantic palettes, shared with the
-portfolio and Renzy Arcade websites.
+The native Android UI uses eleven semantic palettes. The original nine are
+shared with the portfolio and Renzy Arcade websites; OLED and Sahur are
+Android palettes.
 
 | Palette | Background | Surface | Text | Accent |
 | --- | --- | --- | --- | --- |
@@ -14,9 +15,11 @@ portfolio and Renzy Arcade websites.
 | Crimson | #FAF4E8 | #FFFBF3 | #1C1C1C | #A41F30 |
 | Volt | #080F1F | #15233B | #E0F2FE | #85B7FF |
 | Pulse | #141218 | #26212C | #FFF2F7 | #FF80AB |
+| Sahur | #21170F | #342418 | #FFF1DC | #FFC77D |
+| True OLED | #000000 | #0C0C0C | #F5F5F5 | #B8FF5C |
 
 The Android palette source is `ArcadeTheme.java`. The website counterpart is
-`themes.css` in the Rentsu Pages repository. Both define the same 15 color roles.
+`themes.css` in the Rentsu Pages repository. Both use semantic color roles.
 Primary fills retain the exact brand colors. Text accents and button ink use
 contrast-safe shades. Dark themes use the secondary color for progress bars.
 
@@ -28,7 +31,8 @@ contrast-safe shades. Dark themes use the secondary color for progress bars.
 | Volt | #3B82F6 | #E0F2FE |
 | Pulse | #FF3D81 | #FFE14D |
 
-- Settings → Appearance previews all nine themes and applies immediately.
+- Settings → Appearance previews all eleven themes and applies immediately.
+- Sahur can use an optional local wallpaper; see [resource setup](SAHUR_THEME.md).
 - A local preference survives restart. Progress backups remain unchanged.
 - The hub, navigation, records, lobbies, game controls and custom dialogs use
   shared UI colors. Platform alerts use appropriate native light/dark styling.

@@ -351,7 +351,11 @@ final class GeometryScreen {
         recordResult();
         resultShown = true;
         boolean retry = g.state() == GeometryGame.State.CRASHED;
-        ArcadeDialogs.result(a, ArcadeResults.rush(g, resultBest, pendingFlags, record), "arcade_rush",
+        boolean near = AlmostPolicy.rush(g.percent(), resultBest, profile.achievementFlags(),
+            practice, record);
+        ArcadeResults result = ArcadeResults.rush(g, resultBest, pendingFlags, record).withAlmost(near);
+        if (result.almost && GamePolish.almostEnabled(a, prefs)) stopSound();
+        ArcadeDialogs.result(a, result, "arcade_rush",
             practice && retry ? "Retry checkpoint":"▶  Play Again", new Runnable() {
             public void run() {
                 if (g.state() == GeometryGame.State.CRASHED) g.retry();

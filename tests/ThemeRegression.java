@@ -27,7 +27,7 @@ public final class ThemeRegression {
     }
 
     public static void main(String[] args) {
-        check(ArcadeTheme.values().length == 10, "Exactly ten themes");
+        check(ArcadeTheme.values().length == 11, "Exactly eleven themes");
         check(ArcadeTheme.fromId(null) == ArcadeTheme.ARCADE, "Null preference fallback");
         check(ArcadeTheme.fromId("") == ArcadeTheme.ARCADE, "Empty preference fallback");
         check(ArcadeTheme.fromId("invalid") == ArcadeTheme.ARCADE, "Unknown preference fallback");
@@ -50,6 +50,13 @@ public final class ThemeRegression {
         check(ArcadeTheme.resolveBoard("follow", ArcadeTheme.OLED) == ArcadeTheme.OLED, "Follow app");
         check(ArcadeTheme.resolveBoard("invalid", ArcadeTheme.CYBER) == ArcadeTheme.CYBER, "Invalid follows app");
         check(ArcadeTheme.resolveBoard("oled", ArcadeTheme.DAYLIGHT) == ArcadeTheme.OLED, "Independent board");
+        check(ArcadeTheme.fromId("sahur") == ArcadeTheme.SAHUR, "Sahur preference");
+        // Worst-case white background after the 75% black scrim.
+        for (int ink : new int[]{ArcadeTheme.SAHUR.text, ArcadeTheme.SAHUR.muted,
+                ArcadeTheme.SAHUR.accent, ArcadeTheme.SAHUR.success, ArcadeTheme.SAHUR.warning,
+                ArcadeTheme.SAHUR.error}) {
+            contrast(ArcadeTheme.SAHUR, ink, 0xff3f3f3f);
+        }
         for (ArcadeTheme theme : ArcadeTheme.values()) {
             check(ArcadeTheme.fromId(theme.id) == theme, "Preference round trip");
             check(theme.light == (theme == ArcadeTheme.DAYLIGHT || theme == ArcadeTheme.CRIMSON),

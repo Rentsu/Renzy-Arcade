@@ -139,9 +139,9 @@ final class ArcadeHubUi {
     }
 
     void refreshTheme() {
-        shell.setBackgroundColor(ArcadeStyle.BG);
+        boolean wallpaper = SahurWallpaper.apply(shell);
         header.setBackgroundColor(ArcadeStyle.BG);
-        scroll.setBackgroundColor(ArcadeStyle.BG);
+        scroll.setBackgroundColor(wallpaper ? Color.TRANSPARENT : ArcadeStyle.BG);
         title.setTextColor(ArcadeStyle.FG);
         backButton.setTextColor(ArcadeStyle.FG);
         headerButton.setTextColor(ArcadeStyle.FG);

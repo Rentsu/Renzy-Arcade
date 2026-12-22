@@ -3,11 +3,16 @@ package com.renzy.arcade;
 /** Pure result presentation and record tracking, independent of Android. */
 public final class ArcadeResults {
     public static final int SCORE_RECORD = 1, TILE_RECORD = 2;
-    public final boolean chess;
+    public final boolean chess, almost;
     public final String title, detail, label1, value1, label2, value2, label3, value3, banner;
     private ArcadeResults(boolean c, String t, String d, String l1, String v1, String l2, String v2,
         String l3, String v3, String b) {
+        this(c, t, d, l1, v1, l2, v2, l3, v3, b, false);
+    }
+    private ArcadeResults(boolean c, String t, String d, String l1, String v1, String l2, String v2,
+        String l3, String v3, String b, boolean near) {
         chess = c;
+        almost = near;
         title = t;
         detail = d;
         label1 = l1;
@@ -17,6 +22,11 @@ public final class ArcadeResults {
         label3 = l3;
         value3 = v3;
         banner = b;
+    }
+    ArcadeResults withAlmost(boolean near) {
+        if (!near || ResultTone.of(title) != ResultTone.Tone.LOSS) return this;
+        return new ArcadeResults(chess, title, detail, label1, value1, label2, value2, label3, value3,
+            banner, true);
     }
     public static int records(int flags, long score, long previousScore, int tile, int previousTile) {
         return flags|(score>previousScore ? SCORE_RECORD:0)|(tile>previousTile ? TILE_RECORD:0);

@@ -538,8 +538,10 @@ final class ArcadeDialogs {
         show(a, d);
         if (d.isShowing()) {
             ArcadeStyle.enter(page);
-            String sound = ResultTone.sound(tone, artwork);
-            if (sound != null) GamePolish.sound(a, a.getSharedPreferences("renzy_arcade_v1", 0), sound);
+            android.content.SharedPreferences audioPrefs = a.getSharedPreferences("renzy_arcade_v1", 0);
+            String sound = result.almost && GamePolish.almostEnabled(a, audioPrefs)
+                ? GamePolish.ALMOST_SOUND : ResultTone.sound(tone, artwork);
+            if (sound != null) GamePolish.sound(a, audioPrefs, sound);
             DapithayaDialog.reveal(a, null);
         }
     }

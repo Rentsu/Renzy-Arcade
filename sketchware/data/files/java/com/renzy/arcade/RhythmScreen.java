@@ -278,7 +278,10 @@ final class RhythmScreen {
         if (resultShown || !track.isAttachedToWindow() || a.isFinishing() || a.isDestroyed()) return;
         recordResult();
         resultShown = true;
-        ArcadeDialogs.result(a, ArcadeResults.rhythm(g, resultBest, runFlags, resultRecord, resultXp), "arcade_rhythm",
+        boolean near = AlmostPolicy.rhythm(g.score, resultBest, g.bestCombo, g.accuracy(),
+            profile.achievementFlags(), practice, resultRecord);
+        ArcadeDialogs.result(a, ArcadeResults.rhythm(g, resultBest, runFlags, resultRecord, resultXp)
+            .withAlmost(near), "arcade_rhythm",
             "▶  Play Again", new Runnable() {
             public void run() {
                 g = new RhythmGame(level, practice);

@@ -268,7 +268,7 @@ public final class ArcadeScreen {
         activeTab = -1;
         root.removeAllViews();
         root.setOrientation(1);
-        root.setBackgroundColor(ArcadeStyle.BG);
+        SahurWallpaper.apply(root);
         ArcadeStyle.screenPadding(root);
     }
     private void hub() {
@@ -648,7 +648,7 @@ public final class ArcadeScreen {
         hubUi.themeStrip(body, false, new ArcadeHubUi.Select() {
             public void choose(int index) {
                 ArcadeStyle.saveTheme(prefs, ArcadeTheme.values()[index]);
-                root.setBackgroundColor(ArcadeStyle.BG);
+                SahurWallpaper.apply(root);
                 ArcadeStyle.applyBars(activity);
                 hubUi.refreshTheme();
                 showAppearance();
@@ -688,6 +688,19 @@ public final class ArcadeScreen {
             }
         });
         audio.addView(sound);
+        Switch almost = new Switch(activity);
+        almost.setText("Almost sound on near misses");
+        almost.setTextColor(ArcadeStyle.FG);
+        almost.setTextSize(14);
+        almost.setMinHeight(dp(48));
+        almost.setChecked(prefs.getBoolean(GamePolish.ALMOST_KEY, true));
+        almost.setThumbTintList(android.content.res.ColorStateList.valueOf(ArcadeStyle.ACCENT));
+        almost.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton button, boolean checked) {
+                prefs.edit().putBoolean(GamePolish.ALMOST_KEY, checked).apply();
+            }
+        });
+        audio.addView(almost);
         hubUi.add(body, audio, 8);
         hubUi.section(body,"Games",null,null);
         final String[] themes={"Classic","Pastel","Midnight","OpenGameArt","Illustrated","Follow board theme"};
@@ -1357,7 +1370,7 @@ public final class ArcadeScreen {
     private void openGame() {
         if (!hasSave) start();
         resetRoot();
-        root.setBackgroundColor(ArcadeStyle.BG);
+        SahurWallpaper.apply(root);
         puzzleTheme = Math.max(0, Math.min(5, prefs.getInt("puzzle_tile_theme_054", 5)));
         final View page = ArcadeLayouts.inflate(activity, "arcade_puzzle", root);
         ArcadeStyle.puzzleChrome(page);
@@ -1586,8 +1599,11 @@ public final class ArcadeScreen {
                 || activity.isDestroyed()) return;
         current.milestonePending = true;
         current.queued = null;
-        ArcadeResults result = ArcadeResults.puzzle(game, puzzleMode, prefs.getLong(puzzleMode.bestKey,
-            0), runRecords, runFlags);
+        long best = prefs.getLong(puzzleMode.bestKey, 0);
+        boolean near = AlmostPolicy.puzzle(game.score(), best, game.moves(), profile.achievementFlags(),
+            (runRecords & ArcadeResults.SCORE_RECORD) != 0);
+        ArcadeResults result = ArcadeResults.puzzle(game, puzzleMode, best, runRecords, runFlags)
+            .withAlmost(near);
         ArcadeDialogs.result(activity, result, new Runnable() {
             public void run() {
                 start();

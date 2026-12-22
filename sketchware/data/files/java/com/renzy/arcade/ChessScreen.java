@@ -112,7 +112,7 @@ public final class ChessScreen {
     private void build() {
         root.removeAllViews();
         root.setOrientation(1);
-        root.setBackgroundColor(ArcadeStyle.BG);
+        SahurWallpaper.apply(root);
         ArcadeStyle.screenPadding(root);
         View page = ArcadeLayouts.inflate(a, "arcade_chess", root);
         ArcadeStyle.chessChrome(page);

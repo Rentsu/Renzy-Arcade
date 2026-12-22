@@ -33,7 +33,8 @@ project uses `1.0-alpha.1`; it has not been rebuilt as a new release APK.
 
 - Offline play, saved sessions and game records
 - XP, achievements and optional daily challenges
-- Nine appearance themes, including light and dark
+- Eleven appearance themes, including True OLED and Sahur
+- Optional [Sahur wallpaper and Almost near-miss cue](docs/SAHUR_THEME.md) (current source; media supplied locally)
 - Portable progress backups (.rab)
 
 ## Screenshots

@@ -16,6 +16,15 @@ final class GamePolish {
             } catch (RuntimeException ignored) {
         }
     }
+    static final String ALMOST_SOUND = "arcade_almost";
+    static final String ALMOST_KEY = "almost_sound_enabled";
+
+    static boolean almostEnabled(Context c, SharedPreferences prefs) {
+        return prefs.getBoolean("game_sounds", true)
+            && prefs.getBoolean(ALMOST_KEY, true)
+            && c.getResources().getIdentifier(ALMOST_SOUND, "raw", c.getPackageName()) != 0;
+    }
+
     static void sound(Context c, SharedPreferences prefs, String name) {
         if (activeCue != null) releaseCue(activeCue);
         if (!prefs.getBoolean("game_sounds", true)) return;

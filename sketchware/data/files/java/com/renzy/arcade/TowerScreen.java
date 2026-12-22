@@ -351,10 +351,13 @@ final class TowerScreen {
         if (recorded) return;
         recorded = true;
         modal = true;
-        art.play(g.won ? "result":"error");
         int best = Math.max(g.score, prefs.getInt("tower_best_"+g.map, 0));
         if (!historyRecorded) storeWave();
-        ArcadeDialogs.result(a, ArcadeResults.tower(g, best), "arcade_tower", "Play again", new Runnable() {
+        boolean near = AlmostPolicy.tower(g.score, best, g.cleared, profile.achievementFlags());
+        ArcadeResults result = ArcadeResults.tower(g, best).withAlmost(near);
+        if (result.almost && GamePolish.almostEnabled(a, prefs)) art.stop();
+        else art.play(g.won ? "result":"error");
+        ArcadeDialogs.result(a, result, "arcade_tower", "Play again", new Runnable() {
             public void run() {
                 root.removeAllViews();
                 new TowerScreen(a, root, prefs, profile, g.map, modes, home);
