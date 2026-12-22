@@ -51,7 +51,7 @@ public final class ChessScreen {
                 vsAI = prefs.getBoolean("chess_ai", true);
                 depth = Math.max(1, Math.min(3, prefs.getInt("chess_depth", 2)));
                 elo = prefs.getInt("chess_elo", 0);
-                if (!StockfishEngine.valid(elo)) elo = 0;
+                if (!RenzyChessPlayer.validSavedMode(elo)) elo = 0;
                 counted = prefs.getBoolean("chess_counted", true);
                 matchFlags = prefs.getInt("chess_match_flags", 0);
                 lastFrom = prefs.getInt("chess_from", -1);
@@ -62,7 +62,7 @@ public final class ChessScreen {
         }
         if (choice >= 0) {
             vsAI = choice != 0;
-            elo = StockfishEngine.valid(choice) ? choice:0;
+            elo = RenzyChessPlayer.validSavedMode(choice) ? choice:0;
             depth = choice == 0 || elo != 0 ? 2:Math.min(3, choice);
         }
         boardTheme = Math.max(0, Math.min(3, prefs.getInt("chess_board_theme", 3)));
@@ -248,6 +248,9 @@ public final class ChessScreen {
     private java.io.File engineFile() {
         return new java.io.File(a.getApplicationInfo().nativeLibraryDir, "libstockfish.so");
     }
+    private java.io.File renzyEngineFile() {
+        return RenzyChessPlayer.executable(new java.io.File(a.getApplicationInfo().nativeLibraryDir));
+    }
     private void resetReview() {
         if (reviewCache != null) reviewCache.close();
         reviewCache = new ChessReviewCache(engineFile());
@@ -260,7 +263,7 @@ public final class ChessScreen {
         thinking = false;
         game = new ChessGame();
         vsAI = choice != 0;
-        elo = StockfishEngine.valid(choice) ? choice:0;
+        elo = RenzyChessPlayer.validSavedMode(choice) ? choice:0;
         depth = elo != 0 || choice == 0 ? 2:choice;
         selected = lastFrom = lastTo = -1;
         counted = false;
@@ -276,7 +279,7 @@ public final class ChessScreen {
         ArcadeDialogs.choices(a, "Start a new chess game?", "Your current match will be replaced.",
             new String[] {
             "Local two-player", "Stockfish - Choose Elo", "Classic AI - Easy", "Classic AI - Normal",
-                "Classic AI - Hard"
+                "Classic AI - Hard", "Renzy Chess - Choose difficulty"
         }, new ArcadeDialogs.Pick() {
             public void selected(int which) {
                 if (closed) return;
@@ -284,6 +287,18 @@ public final class ChessScreen {
                     ArcadeDialogs.elo(a, elo, new ArcadeDialogs.Pick() {
                         public void selected(int rating) {
                             newMatch(rating);
+                        }
+                    });
+                } else if (which == 5) {
+                    if (!StockfishEngine.available(renzyEngineFile())) {
+                        ArcadeDialogs.info(a, "Renzy Chess unavailable",
+                                "Install an ARM64 engine build. Your current match is unchanged.");
+                        return;
+                    }
+                    ArcadeDialogs.choices(a, "Renzy Chess", "Search presets; no calibrated Elo.",
+                            RenzyChessPlayer.options(), new ArcadeDialogs.Pick() {
+                        public void selected(int level) {
+                            newMatch(RenzyChessPlayer.EASY + level);
                         }
                     });
                 } else newMatch(which == 0 ? 0:which-1);
@@ -294,7 +309,7 @@ public final class ChessScreen {
         legal = game.legal();
         ChessGame.Status s = game.status();
         displayTerminal = ChessGame.terminal(s);
-        mode.setText(vsAI ?(elo != 0 ? StockfishEngine.label(elo):"Classic AI · "+new String[] {
+        mode.setText(vsAI ?(elo != 0 ? RenzyChessPlayer.label(elo):"Classic AI · "+new String[] {
             "Easy", "Normal", "Hard"
         }
         [depth-1]):"Local multiplayer");
@@ -329,8 +344,10 @@ public final class ChessScreen {
         [boardTheme]);
         pieceThemeLabel.setText("Piece set  •  "+(pieceTheme == 0 ? "Chessnut":"Minimal"));
         boolean live = !paused && !ChessGame.terminal(s);
-        blackPlayer.setText((vsAI ?(elo != 0 ?(elo == StockfishEngine.FULL ? "Stockfish (Full)":"Stockfish ("
-            +elo+")"):"Classic AI"):"Player 2")+(live && game.turn() == -1 ? "  •":""));
+        String opponent = !vsAI ? "Player 2" : elo == 0 ? "Classic AI"
+                : RenzyChessPlayer.valid(elo) ? RenzyChessPlayer.label(elo)
+                : elo == StockfishEngine.FULL ? "Stockfish (Full)" : "Stockfish (" + elo + ")";
+        blackPlayer.setText(opponent + (live && game.turn() == -1 ? "  •" : ""));
         whitePlayer.setText((vsAI ? "You":"Player 1")+(live && game.turn() == 1 ? "  •":""));
         skinPlayer(blackPlayer, live && game.turn() == -1);
         skinPlayer(whitePlayer, live && game.turn() == 1);
@@ -469,7 +486,7 @@ public final class ChessScreen {
             counted = true;
             int winner = s == ChessGame.Status.WHITE_WINS ? 1 : s == ChessGame.Status.BLACK_WINS ? 2 : 3;
             ArcadeHistory.record(prefs, e, profile, "chess", GameHistory.competitive(winner, vsAI),
-                vsAI ? (elo != 0 ? StockfishEngine.label(elo) : "Classic AI · Level "+depth) : "Local",
+                vsAI ? (elo != 0 ? RenzyChessPlayer.label(elo) : "Classic AI · Level "+depth) : "Local",
                 winner == 3 ? "Draw" : vsAI ? (winner == 1 ? "Victory" : "Defeat") : (winner == 1 ? "White wins"
                         : "Black wins"),
                 game.pliesPlayed()+" plies");
@@ -623,7 +640,7 @@ public final class ChessScreen {
             }
         }, new Runnable() {
             public void run() {
-                String opponent = vsAI ? (elo == 0 ? "Classic AI" : StockfishEngine.label(elo)) : "Player 2";
+                String opponent = vsAI ? (elo == 0 ? "Classic AI" : RenzyChessPlayer.label(elo)) : "Player 2";
                 ChessReviewDialog.show(a, reviewCache, moves, game.encode(), boardTheme, pieceTheme,
                     vsAI ? "You" : "Player 1", opponent);
             }
@@ -640,20 +657,23 @@ public final class ChessScreen {
         thinking = true;
         refresh();
         final int job = ++token, level = depth, rating = elo;
-        final java.io.File executable = engineFile();
+        final java.io.File executable = RenzyChessPlayer.valid(rating) ? renzyEngineFile() : engineFile();
         final ChessGame snapshot = game.copy();
+        final String moveHistory = moves;
         aiThread = new Thread(new Runnable() {
             public void run() {
                 ChessGame.Move pick = null;
                 String reason = "AI could not move";
                 try {
-                    pick = rating == 0 ? snapshot.bestMove(level):StockfishEngine.bestMove(executable,
-                        snapshot, rating, 1200);
+                    pick = rating == 0 ? snapshot.bestMove(level)
+                            : RenzyChessPlayer.valid(rating)
+                            ? RenzyChessPlayer.bestMove(executable, snapshot, moveHistory, rating)
+                            : StockfishEngine.bestMove(executable, snapshot, rating, 1200);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     return;
                 } catch (Exception e) {
-                    if (rating != 0) reason = "Stockfish: "+(e.getMessage() == null ? "Engine error":e.getMessage());
+                    if (rating != 0) reason = RenzyChessPlayer.label(rating) + ": "+(e.getMessage() == null ? "Engine error":e.getMessage());
                 }
                 if (Thread.currentThread().isInterrupted()) return;
                 final String failure = reason;

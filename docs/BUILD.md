@@ -55,6 +55,11 @@ The exact Rust engine source is pinned to
 Confirm its redistribution terms and include applicable source and notices
 before publishing a new combined release.
 
+## Optional Renzy Chess pilot
+
+See [Renzy Chess integration](RENZY_CHESS_INTEGRATION.md) for pinned source,
+ARM64 packaging, provisional presets and validation limits.
+
 ## Optional Stockfish build
 
 The previous full build bundled Stockfish 17.1 for `arm64-v8a` only. Other

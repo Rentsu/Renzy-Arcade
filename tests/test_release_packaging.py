@@ -103,6 +103,25 @@ class ReleasePackaging(unittest.TestCase):
             with self.assertRaises(ValueError):
                 repack.connect_four_entry(path)
 
+    def test_renzy_chess_executable(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "rce"
+            interp = b"/system/bin/linker64\0"
+            offset = 64 + 2 * 56
+            header = struct.pack("<16sHHIQQQIHHHHHH",
+                                 b"\x7fELF\x02\x01\x01", 3, 183, 1, 0, 64,
+                                 0, 0, 64, 56, 2, 0, 0, 0)
+            load = struct.pack("<IIQQQQQQ", 1, 5, 0, 0, 0, offset + len(interp),
+                               offset + len(interp), 16384)
+            program = struct.pack("<IIQQQQQQ", 3, 4, offset, 0, 0,
+                                  len(interp), len(interp), 1)
+            path.write_bytes(header + load + program + interp)
+            entry, _ = repack.renzy_chess_entry(path)
+            self.assertEqual(entry, "data/files/native_libs/arm64-v8a/librenzy_chess.so")
+            path.write_bytes(header + load + program + b"x" * len(interp))
+            with self.assertRaises(ValueError):
+                repack.renzy_chess_entry(path)
+
     def test_engine_absent_ui(self):
         dialogs = (JAVA / "ArcadeDialogs.java").read_text()
         panel = dialogs.split("static void eloPanel", 1)[1]

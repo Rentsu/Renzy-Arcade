@@ -1066,6 +1066,25 @@ public final class ArcadeScreen {
         int savedElo = prefs.getInt("chess_elo", 0);
         final boolean engineAvailable = StockfishEngine.available(
             new java.io.File(activity.getApplicationInfo().nativeLibraryDir, "libstockfish.so"));
+        final boolean renzyAvailable = StockfishEngine.available(RenzyChessPlayer.executable(
+                new java.io.File(activity.getApplicationInfo().nativeLibraryDir)));
+        modeCard(content, "Renzy Chess", renzyAvailable ? "Offline C++ engine · 3 difficulty presets"
+                : "Optional ARM64 engine unavailable", renzyAvailable ? "Play" : "Details",
+                new View.OnClickListener() {
+            public void onClick(View v) {
+                if (!renzyAvailable) {
+                    ArcadeDialogs.info(activity, "Renzy Chess unavailable",
+                            "Install a compatible ARM64 build. Classic AI remains available.");
+                    return;
+                }
+                ArcadeDialogs.choices(activity, "Renzy Chess", "Search presets; no calibrated Elo.",
+                        RenzyChessPlayer.options(), new ArcadeDialogs.Pick() {
+                    public void selected(int level) {
+                        startChessChoice(RenzyChessPlayer.EASY + level);
+                    }
+                });
+            }
+        });
         ArcadeDialogs.eloPanel(activity, content, savedElo, new ArcadeDialogs.Pick() {
             public void selected(int rating) {
                 startChessChoice(rating);
@@ -1079,17 +1098,24 @@ public final class ArcadeScreen {
             }
         });
         final boolean needsEngine = prefs.getBoolean("chess_ai", true) && StockfishEngine.valid(savedElo);
-        if (prefs.contains("chess_fen")) modeCard(content, "Saved match", needsEngine && !engineAvailable
+        final boolean needsRenzy = prefs.getBoolean("chess_ai", true) && RenzyChessPlayer.valid(savedElo);
+        if (prefs.contains("chess_fen")) modeCard(content, "Saved match", needsRenzy && !renzyAvailable
+            ? "Renzy Chess required · Saved match kept" : needsEngine && !engineAvailable
             ? "Stockfish required · Saved match kept"
-            : prefs.getBoolean("chess_ai", true) ? (needsEngine ? StockfishEngine.label(savedElo) : "Classic AI - "
+            : prefs.getBoolean("chess_ai", true) ? (needsEngine || needsRenzy ? RenzyChessPlayer.label(savedElo) : "Classic AI - "
             + new String[]{"Easy", "Normal", "Hard"}[Math.max(1, Math.min(3, prefs.getInt("chess_depth", 2)))-1])
-            : "Local multiplayer", needsEngine && !engineAvailable ? "Details" : chessSaveAction(),
+            : "Local multiplayer", (needsEngine && !engineAvailable || needsRenzy && !renzyAvailable) ? "Details" : chessSaveAction(),
             new View.OnClickListener() {
             public void onClick(View v) {
                 if (needsEngine && !engineAvailable) {
                     ArcadeDialogs.info(activity, "Stockfish required",
                         "This saved match needs Stockfish. It will remain saved until you install "
                             + "a compatible engine build or explicitly start a different match.");
+                    return;
+                }
+                if (needsRenzy && !renzyAvailable) {
+                    ArcadeDialogs.info(activity, "Renzy Chess required",
+                            "This saved match needs Renzy Chess. It will remain saved until you install the engine or start a different match.");
                     return;
                 }
                 openChess(-1);

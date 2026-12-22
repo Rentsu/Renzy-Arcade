@@ -19,15 +19,26 @@ jobs:
           ref: e8e1e206fa33e73048888198b27c740a435e3cfa
           path: engine
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Rentsu/Renzy-Chess-Engine
+          ref: 6d0524ade5df563bb6676f6e8c2944f3d71685f0
+          path: chess-engine
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - name: Check wrapper matches pinned engine
         run: cmp engine/android/java/com/renzy/connectfour/RenzyConnectFourEngine.java sketchware/data/files/java/com/renzy/connectfour/RenzyConnectFourEngine.java
+      - name: Build host Renzy Chess and verify UCI
+        run: |
+          cmake -S chess-engine -B chess-engine/build/host -DCMAKE_BUILD_TYPE=Release
+          cmake --build chess-engine/build/host --target rce --parallel 2
+          python3 chess-engine/tests/uci_tests.py chess-engine/build/host/rce
       - name: Existing arcade JVM and packaging regressions
         run: |
-          bash tests/run_non_geometry_jvm.sh sketchware
+          bash tests/run_non_geometry_jvm.sh sketchware "$PWD/chess-engine/build/host/rce"
           python3 tests/test_release_packaging.py
       - name: Compile native adapter and tests
         run: |
@@ -74,6 +85,45 @@ jobs:
               assert entries == ["data/files/native_libs/arm64-v8a/librenzy_connect_four.so"]
               assert z.read(entries[0]) == lib.read_bytes()
           PY
+      - name: Build Renzy Chess Android ARM64 and verify combined SWB
+        shell: bash
+        run: |
+          ndk="$RUNNER_TEMP/android-ndk-r30"
+          cmake -S chess-engine -B chess-engine/build/android-arm64 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 \
+            -DANDROID_STL=c++_static \
+            '-DCMAKE_EXE_LINKER_FLAGS=-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384'
+          cmake --build chess-engine/build/android-arm64 --target rce --parallel 2
+          rce=chess-engine/build/android-arm64/rce
+          lib=engine/target/aarch64-linux-android/release/librenzy_connect_four.so
+          "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" --strip-unneeded "$rce"
+          python3 tools/repack_swb.py build-output/RenzyArcade_engines_arm64_test.swb \
+            --connect-four "$lib" --renzy-chess "$rce"
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          from zipfile import ZipFile
+          expected = {
+              "data/files/native_libs/arm64-v8a/librenzy_connect_four.so":
+                  Path("engine/target/aarch64-linux-android/release/librenzy_connect_four.so"),
+              "data/files/native_libs/arm64-v8a/librenzy_chess.so":
+                  Path("chess-engine/build/android-arm64/rce"),
+          }
+          with ZipFile("build-output/RenzyArcade_engines_arm64_test.swb") as z:
+              assert z.testzip() is None
+              assert not any(n.endswith('/PonsSolver.java') for n in z.namelist())
+              entries = {n for n in z.namelist() if n.startswith("data/files/native_libs/")}
+              assert entries == set(expected)
+              for entry, path in expected.items():
+                  assert z.read(entry) == path.read_bytes()
+          PYCODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RenzyArcade-engines-arm64-test
+          path: build-output/RenzyArcade_engines_arm64_test.swb
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: RenzyArcade-connect4-arm64-test

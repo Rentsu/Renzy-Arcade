@@ -30,6 +30,7 @@ fi
   "$J"/"ChessMatchDisplay.java" \
   "$J"/"ChessMotion.java" \
   "$J"/"StockfishEngine.java" \
+  "$J"/"RenzyChessPlayer.java" \
   "$J"/"MinesweeperGame.java" \
   "$J"/"SudokuGame.java" \
   "$J"/"SudokuDlx.java" \
@@ -40,9 +41,10 @@ fi
   "$HERE/non_geometry_shim/GeometryGame.java" "$HERE"/"AchievementRegression.java" \
   "$HERE"/"BackupRegression.java" \
   "$HERE"/"BackupEdgeRegression.java" \
-  "$HERE"/"CatalogRegression.java" "$HERE"/"ThemeRegression.java" "$HERE"/"GamePaletteRegression.java"
+  "$HERE"/"CatalogRegression.java" "$HERE"/"ThemeRegression.java" "$HERE"/"GamePaletteRegression.java" "$HERE"/"RenzyChessRegression.java"
 for test in AchievementRegression BackupRegression BackupEdgeRegression CatalogRegression ThemeRegression GamePaletteRegression; do
   java -cp "$OUT" "com.renzy.arcade.$test"
 done
+java -cp "$OUT" com.renzy.arcade.RenzyChessRegression "${@:2}"
 python3 "$HERE/check_source_order.py" "$J"
 python3 "$HERE/ui_chrome_regression.py" "$(cd "$1" && pwd)"

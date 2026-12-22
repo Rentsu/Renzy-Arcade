@@ -2,7 +2,7 @@ package com.renzy.arcade;
 import java.io.*;
 import java.util.concurrent.*;
 
-/** UCI bridge. Runs the bundled Stockfish Android ARM64 executable over UCI. */
+/** Shared process-based UCI transport; retains the legacy Stockfish API. */
 public final class StockfishEngine {
     public static final int MIN = 1320, MAX = 3190, FULL = 3200;
     public static String label(int elo) {
@@ -37,7 +37,20 @@ public final class StockfishEngine {
     public static ChessGame.Move bestMove(File executable, ChessGame position, int elo, int millis) throws IOException,
         InterruptedException {
         if (!valid(elo)) throw new IOException("Invalid target Elo");
-        if (!available(executable)) throw new IOException("Stockfish executable is not installed");
+        return search(executable, position, "position fen " + position.encode(), elo,
+                millis, 0, 0, false);
+    }
+
+    static ChessGame.Move renzyMove(File executable, ChessGame position, String command,
+            int depth, long nodes, int millis) throws IOException, InterruptedException {
+        return search(executable, position, command, 0, millis, depth, nodes, true);
+    }
+
+    private static ChessGame.Move search(File executable, ChessGame position, String command,
+            int elo, int millis, int depth, long nodes, boolean renzy)
+            throws IOException, InterruptedException {
+        if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+        if (!available(executable)) throw new IOException("Engine executable is not installed");
         if (ChessGame.terminal(position.status())) return null;
         final Process process = new ProcessBuilder(executable.getAbsolutePath()).directory(executable.getParentFile())
             .redirectErrorStream(true).start();
@@ -53,7 +66,7 @@ public final class StockfishEngine {
                     output.offer(EOF);
                 }
             }
-        }, "StockfishReader");
+        }, "ChessUciReader");
         reader.setDaemon(true);
         reader.start();
         BufferedWriter w = new BufferedWriter(new OutputStreamWriter(process.getOutputStream(), "UTF-8"));
@@ -61,9 +74,10 @@ public final class StockfishEngine {
             long end = System.nanoTime()+TimeUnit.SECONDS.toNanos(15);
             send(w, "uci");
             int min = -1, max = -1;
-            boolean limit = false;
+            boolean limit = false, renzyIdentity = false;
             String line;
             while (!"uciok".equals(line = next(output, end))) {
+                if (line.startsWith("id name Renzy Chess Engine ")) renzyIdentity = true;
                 if (line.startsWith("option name UCI_LimitStrength type check")) limit = true;
                 if (line.startsWith("option name UCI_Elo type spin")) {
                     String[] parts = line.split(" +");
@@ -73,19 +87,24 @@ public final class StockfishEngine {
                     }
                 }
             }
-            send(w, "setoption name Threads value 1");
-            send(w, "setoption name Hash value 32");
-            send(w, "setoption name Skill Level value 20");
-            if (elo != FULL) {
-                if (!limit || elo<min || elo>max) throw new IOException("Engine does not support requested Elo");
-                send(w, "setoption name UCI_Elo value "+elo);
+            if (renzy) {
+                if (!renzyIdentity) throw new IOException("Unexpected Renzy Chess engine identity");
+                send(w, "setoption name Hash value 4");
+            } else {
+                send(w, "setoption name Threads value 1");
+                send(w, "setoption name Hash value 32");
+                send(w, "setoption name Skill Level value 20");
+                if (elo != FULL) {
+                    if (!limit || elo < min || elo > max) throw new IOException("Engine does not support requested Elo");
+                    send(w, "setoption name UCI_Elo value " + elo);
+                }
+                if (limit) send(w, "setoption name UCI_LimitStrength value " + (elo != FULL));
             }
-            if (limit) send(w, "setoption name UCI_LimitStrength value "+(elo != FULL));
             send(w, "ucinewgame");
             ready(w, output, end);
-            send(w, "position fen "+position.encode());
+            send(w, command);
             int time = Math.max(100, Math.min(5000, millis));
-            send(w, "go movetime "+time);
+            send(w, "go " + (renzy ? "depth " + depth + " nodes " + nodes + " " : "") + "movetime " + time);
             end = System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(time+12000L);
             while (!(line = next(output, end)).startsWith("bestmove ")) {
             }

@@ -247,7 +247,7 @@ final class CompletePortableStates {
             int depth = range((Integer)source.getOrDefault("chess_depth", 2), 1, 3),
                     elo = (Integer)source.getOrDefault("chess_elo", 0),
                     flags = range((Integer)source.getOrDefault("chess_match_flags", 0), 0, 4194303);
-            need(elo == 0 || StockfishEngine.valid(elo));
+            need(RenzyChessPlayer.validSavedMode(elo));
             boolean ai = (Boolean)source.getOrDefault("chess_ai", true);
             need(ai || elo == 0);
             long white = (Long)source.getOrDefault("chess_white_ms_057", 0L),
