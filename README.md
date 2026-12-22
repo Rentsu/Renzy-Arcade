@@ -58,7 +58,11 @@ project uses `1.0-alpha.1`; it has not been rebuilt as a new release APK.
 
 ## License
 
-[AGPL-3.0-or-later](LICENSE) · [Third-party notices](NOTICE.md)
+[MIT License](LICENSE) · [Third-party notices](NOTICE.md)
+
+The MIT license applies to original application code for which the project
+holds relicensing rights. Third-party components retain their own licenses.
+Earlier releases retain their original license terms.
 
 Stockfish 17.1 is a separate GPL-licensed engine. Its corresponding source
 is distributed as `Stockfish_17.1_source.zip` alongside the APK.

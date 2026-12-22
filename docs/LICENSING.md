@@ -1,8 +1,9 @@
 # Licensing and distribution gate
 
-Approved application code license: **AGPL-3.0-or-later**. See the root
-LICENSE and NOTICE.md. This scope applies to Renzy Arcade original code
-and the integrated AGPL-covered application; preserve all component terms.
+Approved original application code license: **MIT**, for code the project
+has the right to relicense. See the root LICENSE and NOTICE.md. Preserve
+all third-party component terms; earlier AGPL-3.0-or-later releases are
+unchanged.
 
 v1.0-alpha.1 preserves all component notices and license files in the existing SWB:
 `data/files/assets/licenses/THIRD_PARTY_NOTICES.txt` and its subdirectories.
@@ -28,7 +29,8 @@ Both complete weight files match bytes embedded in the APK engine.
 The engine was not independently rebuilt from source.
 Do not treat this checklist as legal clearance.
 
-The owner approved AGPL-3.0-or-later for Renzy Arcade's original application
-code. This does not grant a new license for the logo or brand assets.
+On 2026-12-22, the owner requested MIT for Renzy Arcade's original application
+code. The change does not relicense third-party material or grant a new
+license for the logo or brand assets.
 The owner supplied the selected logo image; the permitted distribution terms
 of its generated artwork remain to be confirmed by the owner. The existing third-party notices for retained components remain unchanged.

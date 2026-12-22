@@ -11,7 +11,9 @@ Phosphor Icons (c) 2023 - MIT; bold SVG paths converted to Android vector paths.
 https://github.com/phosphor-icons/core
 
 See the component directories for notices, license terms and upstream links.
-No license is declared for Renzy Arcade's own code by this notice.
+Renzy Arcade original application code for which the project holds relicensing
+rights: MIT; see RENZY_ARCADE_LICENSE.txt. Earlier releases retain their
+original license terms. Third-party materials retain their own licenses.
 
 Board games: see boardgames/NOTICE.txt, tictactoe.txt and connect4.txt.
 

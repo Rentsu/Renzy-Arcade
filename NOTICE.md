@@ -1,8 +1,9 @@
 # Renzy Arcade — License notice
 
-Renzy Arcade's original application code is licensed under the GNU Affero
-General Public License, version 3 or (at your option) any later version
-(SPDX: AGPL-3.0-or-later). See LICENSE for the complete v3 license text.
+Renzy Arcade's original application code for which the project holds
+relicensing rights is licensed under the MIT License (SPDX: MIT).
+See LICENSE for the full text. Earlier AGPL-3.0-or-later releases remain
+available under their original terms; this change does not revoke those rights.
 
 Earlier releases included a modified Java adaptation of Pascal Pons' Connect4
 Game Solver. Their original notices and applicable source obligations remain.
