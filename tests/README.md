@@ -11,4 +11,11 @@ bash tests/run_non_geometry_jvm.sh sketchware
 ```
 
 The script never modifies the extracted application. The shim is not app code.
-All five Java suites and source-order checks run, excluding Geometry physics.
+The harness runs seven Java suites plus Renzy Chess regression and the source
+checks, excluding Geometry physics. Pass a host Renzy Chess executable as the
+second argument to exercise actual UCI calls, as CI does.
+
+`last_run.txt` and `source_archive_run.txt` are historical release-baseline
+outputs, not the latest CI results. See [QA evidence](../docs/QA_RECORD.md).
+CI preserves raw JVM and packaging output and generates `QA_REPORT.md` from
+successful commands; failed or incomplete output must not be treated as a pass.

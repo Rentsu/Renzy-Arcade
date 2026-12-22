@@ -75,3 +75,18 @@ and use test progress where possible.
 - [ ] Install native-free build on 32-bit and 64-bit devices.
 - [ ] Verify Classic AI works without Stockfish; a saved Stockfish match is preserved.
 - [ ] For engine builds, test execution on each packaged ABI and verify corresponding source.
+
+## Current-source additions (not yet device-tested)
+- [ ] Records: new personal best updates; worse or equal result retains prior best.
+- [ ] Time-based records use the correct comparison; zero/unset values are handled.
+- [ ] Records persist after relaunch and .rab round trip; unrelated games remain unchanged.
+- [ ] Verify history and record values agree with completed games; duplicate result callbacks
+  and practice sessions do not award unintended progression.
+- [ ] Renzy Chess and Rust Connect Four: run on physical ARM64; cancel/resume AI and
+  confirm saved matches survive missing-engine and restart scenarios.
+- [ ] Sahur: confirm media import, wallpaper contrast, near-miss cue at the intended
+  threshold and no cue in practice mode or without the resource.
+
+Use [QA evidence](QA_RECORD.md) for verified host checks. Do not mark a device
+checkbox from a host CI result. Attach device/build identifiers and observations
+when completing any manual item.

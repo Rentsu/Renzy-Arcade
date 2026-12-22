@@ -1,4 +1,8 @@
-# v1.0-alpha.1 test report
+# v1.0-alpha.1 test report (historical release baseline)
+
+This report describes the original release source, not the latest `main`.
+See [current source QA evidence](QA_RECORD.md) and the per-run CI artifact.
+The published APK has not been rebuilt by later source-only changes.
 
 Release source: Build 033 Java 7 compatibility hotfix, version code 33.
 

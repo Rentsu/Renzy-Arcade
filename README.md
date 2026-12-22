@@ -7,7 +7,8 @@
 <p align="center">
   <a href="https://github.com/Rentsu/Renzy-Arcade/releases">Downloads</a> ·
   <a href="https://rentsu.github.io/Renzy-Arcade/">Website</a> ·
-  <a href="docs/BUILD.md">Build from source</a>
+  <a href="docs/BUILD.md">Build from source</a> ·
+  <a href="docs/QA_RECORD.md">QA evidence</a>
 </p>
 
 ## v1.0-alpha.1

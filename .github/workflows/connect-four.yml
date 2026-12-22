@@ -37,9 +37,23 @@ jobs:
           cmake --build chess-engine/build/host --target rce --parallel 2
           python3 chess-engine/tests/uci_tests.py chess-engine/build/host/rce
       - name: Existing arcade JVM and packaging regressions
+        shell: bash
         run: |
-          bash tests/run_non_geometry_jvm.sh sketchware "$PWD/chess-engine/build/host/rce"
-          python3 tests/test_release_packaging.py
+          set -euo pipefail
+          mkdir -p qa-output
+          bash tests/run_non_geometry_jvm.sh sketchware "$PWD/chess-engine/build/host/rce" 2>&1 | tee qa-output/jvm.txt
+          python3 tests/test_release_packaging.py 2>&1 | tee qa-output/packaging.txt
+          python3 tests/generate_qa_report.py qa-output/jvm.txt qa-output/packaging.txt qa-output/QA_REPORT.md \
+            --commit "$GITHUB_SHA" --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          cat qa-output/QA_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload host QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RenzyArcade-host-qa
+          path: qa-output/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Compile native adapter and tests
         run: |
           j=sketchware/data/files/java/com/renzy
